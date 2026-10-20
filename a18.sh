@@ -1,4 +1,4 @@
-rm -rf .repo/local_manifests/
+erm -rf .repo/local_manifests/
 rm -rf device/lge vendor/lineage-priv/keys
 rm -rf vendor/lge/ kernel/lge/msm8996
 rm -rf hardware/qcom-caf/msm8996
@@ -93,6 +93,9 @@ source build/envsetup.sh
 
 
 lunch lineage_h872-cp2a-eng
+
+export JAVA_HOME=$PWD/prebuilts/jdk/jdk21/linux-x86
+export PATH=$JAVA_HOME/bin:$PATH
 # export PATH="$PWD/prebuilts/jdk/jdk21/linux-x86/bin:$PATH"
 # hash -r
 # java -version 2>&1 | head -1
