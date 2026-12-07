@@ -217,12 +217,10 @@ if [ $? -ne 0 ]; then
 fi
 
 # Sync the repositories using the Crave sync script
-print_step "resync the source and device tree"
-/opt/crave/resync.sh
-if [ $? -ne 0 ]; then
-    print_exit "Crave sync failed. Exiting."
-fi
 
+
+         curl -sf https://raw.githubusercontent.com/xc112lg/lg_releases/refs/heads/main/resync.sh | bash
+    source <(curl -sf https://raw.githubusercontent.com/xc112lg/lg_releases/refs/heads/main/rbe_env.sh) >/dev/null 2>&1
 # Reset version.mk before applying changes for this iteration
 if [ -d "vendor/lineage" ]; then
     git -C vendor/lineage checkout config/version.mk 2>/dev/null || true
