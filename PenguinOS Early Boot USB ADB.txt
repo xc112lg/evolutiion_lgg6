@@ -1,0 +1,97 @@
+PenguinOS on Redmi 9A (blossom)
+Capturing USB ADB logs before Android finishes booting
+
+This procedure documents the Recovery-side method from the GSI repair notes.
+The PenguinOS logs confirm early adbd startup. They do not establish which
+authentication path accepted the computer. Use this only on your own
+unlocked test phone and restore the original settings after collecting logs.
+
+1. Enter Recovery and mount the installed Android system.
+
+Connect the phone by USB. On the computer, run "adb devices" and open
+"adb shell" if Recovery exposes ADB. If Silex exposes its own terminal or
+SSH shell instead, run the Recovery-side commands there.
+
+In TWRP, run:
+
+    twrp mount system
+    mount -o remount,rw /system_root
+
+On Silex, use its shell to mount the installed Android system read-write.
+The commands below assume Android's build.prop is reachable at
+/system_root/system/build.prop. Check that path before editing. Stop if
+the system remains read-only. Do not edit Recovery's own filesystem.
+
+2. Back up and modify the Android properties.
+
+Run in the Recovery shell:
+
+    cd /system_root/system || exit 1
+    grep -E '^ro\.(debuggable|adb\.secure)=' build.prop
+    test ! -e build.prop.pre-early-adb || exit 1
+    test ! -e etc/init/zz_force_adb.rc || exit 1
+    cp -p build.prop build.prop.pre-early-adb || exit 1
+    sed -i 's/^ro.debuggable=0$/ro.debuggable=1/; s/^ro.adb.secure=1$/ro.adb.secure=0/' build.prop
+    grep -E '^ro\.(debuggable|adb\.secure)=' build.prop
+
+For the build in the repair notes, the first check should show
+ro.debuggable=0 and ro.adb.secure=1. The second should show
+ro.debuggable=1 and ro.adb.secure=0. If the initial values differ, check
+the ROM's configuration before applying the edit.
+
+3. Enable ADB in Android's early USB configuration.
+
+Run in the Recovery shell, still in /system_root/system:
+
+    cat > etc/init/zz_force_adb.rc <<'EOF'
+    on post-fs-data
+        setprop persist.sys.usb.config adb
+        setprop sys.usb.config adb
+
+    on boot && property:sys.usb.configfs=1
+        setprop persist.sys.usb.config adb
+        setprop sys.usb.config adb
+
+    on property:sys.usb.config=mtp && property:sys.usb.configfs=1
+        setprop sys.usb.config none
+        setprop sys.usb.config mtp,adb
+
+    on property:sys.usb.config=ptp && property:sys.usb.configfs=1
+        setprop sys.usb.config none
+        setprop sys.usb.config ptp,adb
+    EOF
+    chmod 0644 etc/init/zz_force_adb.rc
+    sync
+
+When pasting the block, remove the four common spaces at the beginning
+of each line. The closing EOF must start at column one.
+Reboot from Recovery into Android.
+
+4. Collect logs from the computer.
+
+Run on the computer while the phone is starting:
+
+    adb devices -l
+    adb shell getprop sys.boot_completed
+    adb logcat -b all -d > logcat_all.txt
+    adb logcat -b crash -d > logcat_crash.txt
+
+The ADB device should be listed as "device". An empty boot-completed
+property means Android has not reported boot completion yet. If ADB
+reports "unauthorized", the ROM still requires authentication. If the
+list is empty, check whether the Android USB interface has enumerated.
+A USB interface in Recovery only confirms the Recovery connection.
+
+5. Restore the original settings.
+
+Return to Recovery, mount the installed system read-write again, and run:
+
+    cd /system_root/system || exit 1
+    test -f build.prop.pre-early-adb || exit 1
+    mv -f build.prop.pre-early-adb build.prop
+    rm -f etc/init/zz_force_adb.rc
+    sync
+
+Reboot into Android. Once the UI is usable, turn off USB debugging in
+Developer options and choose your preferred USB mode. The init script
+sets a persistent USB property, so also check the USB mode after reboot.
