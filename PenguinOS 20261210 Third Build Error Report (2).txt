@@ -1,0 +1,70 @@
+PenguinOS Third Build Error Report
+Redmi 9A (dandelion / blossom)
+Package: PenguinOS-celerity-20261210-gms-blossom_3.zip
+Android 17, build 1796876457
+Inspection date: 2026-12-10
+
+Installation and inspection
+The package passed SHA-256 verification and installation preflight. Written
+partitions passed readback verification. Userdata was preserved.
+Silex Recovery 0.1.2 retained its verified SHA-256:
+bf727760ecc72b46fedc6d51f619fdd29ffcec76f427041041ee170144fa2be2
+
+ADB confirmed build 1796876457, sys.boot_completed=1, and stopped boot
+animation. Power HAL and AudioFlinger were registered. USB HAL, camera HAL,
+vtservice, and system_server processes were running.
+
+Errors observed in this boot
+
+1. Hardware-backed key attestation
+Keystore reported failure to obtain the trusted-environment RPC,
+HARDWARE_TYPE_UNAVAILABLE, and an error while generating a key with an
+attestation request. This points to the local key attestation path.
+The Play Integrity verdict was not tested.
+
+2. Qualcomm file references on a MediaTek device
+PinnerService attempted to pin missing QPerformance.jar, QXPerformance.jar,
+UxPerformance.jar, and Adreno graphics libraries. These entries remain in
+the build configuration. Their actual performance impact was not measured.
+
+3. Google service binding
+The boot log included Bad service name errors for Google Autofill,
+AiAiAugmentedAutofillService, and AiAiContentCaptureService.
+Similar records were present in the second build before upgrading, so
+these have not been established as regressions introduced by build three.
+Network unavailability may affect Google initialization, but these messages
+alone do not establish a network cause. Local component availability,
+enabled state, and service declarations were not fully verified.
+
+4. Wi-Fi and cellular initialization
+The Wi-Fi HAL logged Unknown iface name: wlan0. Wi-Fi was enabled but not
+connected at the time of inspection. A working Wi-Fi connection was not
+tested.
+RIL logged unexpected responses and Service not connected errors. Both SIM
+slots reported ABSENT. Calls and cellular data were not tested.
+
+5. Camera initialization
+Kernel/vendor logs included repeated I2C transfer errors and
+[imgsensor][regulator_set] regulator == NULL messages.
+The camera HAL remained running. Photo capture and video recording were
+not retested on this build. The owner's earlier confirmation of working
+photos and video applied to an earlier build.
+
+6. Fingerprint configuration warning
+AuthService reported a fingerprint configuration with no FingerprintService.
+The owner confirmed that this phone has no fingerprint hardware. This is
+a configuration warning.
+
+Comparison and limitations
+No third-build-only error was confirmed.
+The inspected logs contained no fatal app exception, fatal native signal,
+ANR, system_server watchdog restart, or set_policy_failed startup failure.
+The previous cgroup write errors, Qualcomm Servicetracker denials,
+vtservice linker failures, display frame warnings, and PCM timestamp
+errors were not seen in this brief post-boot sample. Their absence does not
+establish that the underlying issues are fixed, since equivalent camera,
+audio, and extended usage tests were not repeated.
+
+ADB disconnected during the follow-up checks. The cause was not determined,
+and a reboot or long-term stability issue was not confirmed. This prevented
+completion of the follow-up component and sensor checks.
