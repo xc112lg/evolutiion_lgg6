@@ -1,0 +1,358 @@
+--------- beginning of events
+12-11 08:49:16.732   225   225 I [1397638484]: [121035042,-1,]
+12-11 08:49:16.732   226   226 I [1397638484]: [121035042,-1,]
+--------- beginning of main
+12-11 08:49:16.732   226   226 I SELinux : SELinux: Loaded service_contexts from:
+12-11 08:49:16.732   226   226 I SELinux :     /vendor/etc/selinux/vndservice_contexts
+12-11 08:49:16.733   226   226 E SELinux : avc:  denied  { add } for pid=226 uid=0 name=manager scontext=u:r:recovery:s0 tcontext=u:object_r:service_manager_vndservice:s0 tclass=service_manager permissive=1
+12-11 08:49:16.734   225   225 I SELinux : SELinux: Loaded service_contexts from:
+12-11 08:49:16.734   225   225 I [1003]  : SELinux: Loaded service_contexts from:
+12-11 08:49:16.734   225   225 I SELinux :     /system/etc/selinux/plat_service_contexts
+12-11 08:49:16.734   225   225 I [1003]  :     /system/etc/selinux/plat_service_contexts
+12-11 08:49:16.735   225   225 E SELinux : avc:  denied  { add } for pid=225 uid=0 name=manager scontext=u:r:recovery:s0 tcontext=u:object_r:service_manager_service:s0 tclass=service_manager permissive=1
+12-11 08:49:16.735   225   225 I [1003]  : avc:  denied  { add } for pid=225 uid=0 name=manager scontext=u:r:recovery:s0 tcontext=u:object_r:service_manager_service:s0 tclass=service_manager permissive=1
+12-11 08:49:16.760   224   224 E SELinux : avc:  denied  { add } for interface=android.hidl.base::IBase sid=u:r:recovery:s0 pid=224 scontext=u:r:recovery:s0 tcontext=u:object_r:hidl_base_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.760   224   224 I [1003]  : avc:  denied  { add } for interface=android.hidl.base::IBase sid=u:r:recovery:s0 pid=224 scontext=u:r:recovery:s0 tcontext=u:object_r:hidl_base_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.760   224   224 E SELinux : avc:  denied  { add } for interface=android.hidl.manager::IServiceManager sid=u:r:recovery:s0 pid=224 scontext=u:r:recovery:s0 tcontext=u:object_r:hidl_manager_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.760   224   224 I [1003]  : avc:  denied  { add } for interface=android.hidl.manager::IServiceManager sid=u:r:recovery:s0 pid=224 scontext=u:r:recovery:s0 tcontext=u:object_r:hidl_manager_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.761   224   224 I hwservicemanager: getFrameworkHalManifest: Reading VINTF information.
+12-11 08:49:16.761   224   224 I hwservicemanager: getDeviceHalManifest: Reading VINTF information.
+12-11 08:49:16.762   224   224 I hwservicemanager: getDeviceHalManifest: Successfully processed VINTF information
+12-11 08:49:16.762   224   224 I hwservicemanager: getFrameworkHalManifest: Successfully processed VINTF information
+12-11 08:49:16.762   224   224 E SELinux : avc:  denied  { add } for interface=android.hidl.token::ITokenManager sid=u:r:recovery:s0 pid=224 scontext=u:r:recovery:s0 tcontext=u:object_r:hidl_token_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.762   224   224 I [1003]  : avc:  denied  { add } for interface=android.hidl.token::ITokenManager sid=u:r:recovery:s0 pid=224 scontext=u:r:recovery:s0 tcontext=u:object_r:hidl_token_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.764   224   224 I hwservicemanager: hwservicemanager is ready now.
+12-11 08:49:16.766   232   232 I [mTEE]  : daemon version [tag.base.dbg.3.5.0]
+12-11 08:49:16.767   232   232 I [mTEE]  : [main][1064]TA UUID[08030000000000000000000000000000]
+12-11 08:49:16.768   232   232 I [mTEE]  : [main][1064]TA UUID[85f630e0f0964c5fa2cc268ce04e3da3]
+12-11 08:49:16.768   232   232 I [mTEE]  : [main][1064]TA UUID[98fb95bcb4bf42d26473eae48690d7ea]
+12-11 08:49:16.768   232   232 I [mTEE]  : [main][1064]TA UUID[7b66512021214487ba710a51d7ea78fe]
+12-11 08:49:16.768   232   232 I [mTEE]  : [main][1064]TA UUID[09010000000000000000000000000000]
+12-11 08:49:16.768   232   236 I [mTEE]  : come in load tee thread
+12-11 08:49:16.768   232   235 I [mTEE]  : come in init soter thread
+12-11 08:49:16.785   234   234 E cutils-trace: Error opening trace file: No such file or directory (2)
+12-11 08:49:16.790   224   224 E cutils-trace: Error opening trace file: No such file or directory (2)
+12-11 08:49:16.791   224   224 E SELinux : avc:  denied  { find } for interface=android.hardware.health::IHealth sid=u:r:recovery:s0 pid=234 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_health_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.791   224   224 I [1003]  : avc:  denied  { find } for interface=android.hardware.health::IHealth sid=u:r:recovery:s0 pid=234 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_health_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.792   234   234 E HidlServiceManagement: Could not find instance 'default' in library android.hardware.health@2.0-impl-default.so. Keeping library open.
+12-11 08:49:16.793   230   230 I keystore2: keystore2_main: Keystore2 is starting.
+12-11 08:49:16.795   230   230 I keystore2: keystore2_main: Starting thread pool now.
+12-11 08:49:16.795   234   234 I android.hardware.health@2.1-service: default instance initializing with healthd_config...
+12-11 08:49:16.795   224   224 E SELinux : avc:  denied  { add } for interface=android.hardware.health::IHealth sid=u:r:recovery:s0 pid=234 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_health_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.795   230   240 I keystore2: getDeviceHalManifest: Reading VINTF information.
+12-11 08:49:16.795   224   224 I [1003]  : avc:  denied  { add } for interface=android.hardware.health::IHealth sid=u:r:recovery:s0 pid=234 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_health_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.796   234   234 I HidlServiceManagement: Registered android.hardware.health@2.1::IHealth/default
+12-11 08:49:16.796   234   234 I HidlServiceManagement: Removing namespace from process name android.hardware.health@2.1-service to health@2.1-service.
+12-11 08:49:16.796   234   234 I android.hardware.health@2.1-service: default: Hal init done
+12-11 08:49:16.797   230   240 I keystore2: getDeviceHalManifest: Successfully processed VINTF information
+12-11 08:49:16.798   225   225 E SELinux : avc:  denied  { add } for pid=230 uid=0 name=android.security.compat scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_compat_hal_service:s0 tclass=service_manager permissive=1
+12-11 08:49:16.798   225   225 I [1003]  : avc:  denied  { add } for pid=230 uid=0 name=android.security.compat scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_compat_hal_service:s0 tclass=service_manager permissive=1
+12-11 08:49:16.798   225   225 E SELinux : avc:  denied  { find } for pid=230 uid=0 name=android.security.compat scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_compat_hal_service:s0 tclass=service_manager permissive=1
+12-11 08:49:16.798   225   225 I [1003]  : avc:  denied  { find } for pid=230 uid=0 name=android.security.compat scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_compat_hal_service:s0 tclass=service_manager permissive=1
+12-11 08:49:16.799   230   230 E cutils-trace: Error opening trace file: No such file or directory (2)
+12-11 08:49:16.800   224   224 E SELinux : avc:  denied  { find } for interface=android.hardware.keymaster::IKeymasterDevice sid=u:r:recovery:s0 pid=230 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_keymaster_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.800   224   224 I [1003]  : avc:  denied  { find } for interface=android.hardware.keymaster::IKeymasterDevice sid=u:r:recovery:s0 pid=230 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_keymaster_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:16.800   224   224 I hwservicemanager: Since android.hardware.keymaster@4.0::IKeymasterDevice/default is not registered, trying to start it as a lazy HAL.
+12-11 08:49:16.801   224   224 I hwservicemanager: Since android.hardware.keymaster@4.0::IKeymasterDevice/default is not registered, trying to start it as a lazy HAL.
+12-11 08:49:16.801   230   230 I HidlServiceManagement: getService: Trying again for android.hardware.keymaster@4.0::IKeymasterDevice/default...
+12-11 08:49:16.921   233   233 W libc    : Unable to set property "ro.product.device" to "blossom": error code: 0xb
+12-11 08:49:16.931   233   233 W libc    : Unable to set property "ro.fastbootd.available" to "1": error code: 0xb
+12-11 08:49:16.937   233   233 W recovery: [libfs_mgr]Warning: unknown flag: resize
+12-11 08:49:16.940   233   233 I recovery: Boot command: boot-recovery
+12-11 08:49:16.941   233   233 W recovery: [libfs_mgr]Warning: unknown flag: resize
+12-11 08:49:16.943   233   233 W recovery: [libfs_mgr]Warning: unknown flag: resize
+12-11 08:49:16.950   233   233 I recovery: [libfs_mgr]Created logical partition system on device /dev/block/dm-0
+12-11 08:49:16.951   233   233 I recovery: [libfs_mgr]Created logical partition vendor on device /dev/block/dm-1
+12-11 08:49:16.952   233   233 I recovery: [libfs_mgr]Created logical partition product on device /dev/block/dm-2
+12-11 08:49:16.953   233   233 I recovery: [libfs_mgr]Created logical partition odm on device /dev/block/dm-3
+12-11 08:49:16.954   233   233 I recovery: [libfs_mgr]Created logical partition system_ext on device /dev/block/dm-4
+12-11 08:49:17.319   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.320   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.376   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.376   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.378   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.379   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.381   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.382   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.424   256   256 I beanpodkeymaster: keymaster connect start
+12-11 08:49:17.499   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.500   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.502   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.504   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.529   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.647   256   256 I beanpodkeymaster: km handle_=6
+12-11 08:49:17.648   256   256 I beanpodkeymaster: keymaster connect end
+12-11 08:49:17.693   256   256 I beanpodkeymaster: cmd:48 Received 4 byte response
+12-11 08:49:17.693   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.693   256   256 E cutils-trace: Error opening trace file: No such file or directory (2)
+12-11 08:49:17.694   224   224 E SELinux : avc:  denied  { add } for interface=android.hardware.keymaster::IKeymasterDevice sid=u:r:recovery:s0 pid=256 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_keymaster_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:17.694   224   224 I [1003]  : avc:  denied  { add } for interface=android.hardware.keymaster::IKeymasterDevice sid=u:r:recovery:s0 pid=256 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_keymaster_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:17.694   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.695   256   256 I HidlServiceManagement: Registered android.hardware.keymaster@4.0::IKeymasterDevice/default
+12-11 08:49:17.696   256   256 I HidlServiceManagement: Removing namespace from process name android.hardware.keymaster@4.0-service.beanpod to keymaster@4.0-service.beanpod.
+12-11 08:49:17.697   256   256 I android.hardware.keymaster@4.0-service.beanpod: register beanpod keymaster4.0 success
+12-11 08:49:17.697   224   224 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-11 08:49:17.698   230   230 I keystore2: found android.hardware.keymaster@4.0::IKeymasterDevice with interface name default and seclevel TRUSTED_ENVIRONMENT
+12-11 08:49:17.700   256   256 I beanpodkeymaster: enter BeanpodKeymaster bp_keymaster_call
+12-11 08:49:17.701   225   225 E SELinux : avc:  denied  { add } for pid=230 uid=0 name=android.system.keystore2.IKeystoreService/default scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.701   225   225 I [1003]  : avc:  denied  { add } for pid=230 uid=0 name=android.system.keystore2.IKeystoreService/default scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.701   225   225 I servicemanager: getDeviceHalManifest: Reading VINTF information.
+12-11 08:49:17.702   225   225 I servicemanager: getDeviceHalManifest: Successfully processed VINTF information
+12-11 08:49:17.702   225   225 I servicemanager: getFrameworkHalManifest: Reading VINTF information.
+12-11 08:49:17.703   225   225 I servicemanager: getFrameworkHalManifest: Successfully processed VINTF information
+12-11 08:49:17.703   225   225 I servicemanager: Found android.system.keystore2.IKeystoreService/default in framework VINTF manifest.
+12-11 08:49:17.704   225   225 E SELinux : avc:  denied  { add } for pid=230 uid=0 name=android.security.apc scontext=u:r:recovery:s0 tcontext=u:object_r:apc_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.704   225   225 I [1003]  : avc:  denied  { add } for pid=230 uid=0 name=android.security.apc scontext=u:r:recovery:s0 tcontext=u:object_r:apc_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.705   225   225 E SELinux : avc:  denied  { add } for pid=230 uid=0 name=android.security.authorization scontext=u:r:recovery:s0 tcontext=u:object_r:authorization_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.705   225   225 I [1003]  : avc:  denied  { add } for pid=230 uid=0 name=android.security.authorization scontext=u:r:recovery:s0 tcontext=u:object_r:authorization_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.706   225   225 E SELinux : avc:  denied  { add } for pid=230 uid=0 name=android.security.maintenance scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_maintenance_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.706   225   225 I [1003]  : avc:  denied  { add } for pid=230 uid=0 name=android.security.maintenance scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_maintenance_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.706   225   225 E SELinux : avc:  denied  { add } for pid=230 uid=0 name=android.security.metrics scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_metrics_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.706   225   225 I [1003]  : avc:  denied  { add } for pid=230 uid=0 name=android.security.metrics scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_metrics_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.707   225   225 E SELinux : avc:  denied  { add } for pid=230 uid=0 name=android.security.legacykeystore scontext=u:r:recovery:s0 tcontext=u:object_r:legacykeystore_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.707   225   225 I [1003]  : avc:  denied  { add } for pid=230 uid=0 name=android.security.legacykeystore scontext=u:r:recovery:s0 tcontext=u:object_r:legacykeystore_service:s0 tclass=service_manager permissive=1
+12-11 08:49:17.707   230   230 I keystore2: keystore2_main: Successfully registered Keystore 2.0 service.
+12-11 08:49:17.707   230   230 I keystore2: keystore2_main: Joining thread pool now.
+12-11 08:49:17.749   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.750   256   256 I beanpodkeymaster: exit BeanpodKeymaster bp_keymaster_call
+12-11 08:49:17.750   256   256 I beanpodkeymaster: BeanpodKeymaster cmd:4c Received 40 byte response
+12-11 08:49:17.752   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.756   256   256 I beanpodkeymaster: cmd:50 Received 40 byte response
+12-11 08:49:17.757   230   240 I keystore2: keystore2::shared_secret_negotiation: Shared secret negotiation concluded successfully.
+12-11 08:49:17.760   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.762   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.763   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.764   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.766   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.768   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.769   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.770   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.772   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.772   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.774   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.775   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.777   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.778   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.779   263   263 E cutils-trace: Error opening trace file: No such file or directory (2)
+12-11 08:49:17.779   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.780   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.781   224   224 E SELinux : avc:  denied  { find } for interface=android.hardware.gatekeeper::IGatekeeper sid=u:r:recovery:s0 pid=263 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_gatekeeper_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:17.781   224   224 I [1003]  : avc:  denied  { find } for interface=android.hardware.gatekeeper::IGatekeeper sid=u:r:recovery:s0 pid=263 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_gatekeeper_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:17.781   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.782   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.784   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.785   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.785   224   224 E SELinux : avc:  denied  { add } for interface=android.hardware.gatekeeper::IGatekeeper sid=u:r:recovery:s0 pid=263 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_gatekeeper_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:17.785   224   224 I [1003]  : avc:  denied  { add } for interface=android.hardware.gatekeeper::IGatekeeper sid=u:r:recovery:s0 pid=263 scontext=u:r:recovery:s0 tcontext=u:object_r:hal_gatekeeper_hwservice:s0 tclass=hwservice_manager permissive=1
+12-11 08:49:17.785   263   263 I HidlServiceManagement: Registered android.hardware.gatekeeper@1.0::IGatekeeper/default
+12-11 08:49:17.785   263   263 I HidlServiceManagement: Removing namespace from process name android.hardware.gatekeeper@1.0-service-recovery to gatekeeper@1.0-service-recovery.
+12-11 08:49:17.785   263   263 I LegacySupport: Registration complete for android.hardware.gatekeeper@1.0::IGatekeeper/default.
+12-11 08:49:17.786   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.787   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.788   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.789   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.790   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.790   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.792   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.792   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.794   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.795   232   232 I [mTEE]  :  come into the TZ_VFS_OPEN function
+12-11 08:49:17.818   232   235 I [mTEE]  : init soter finish. flag = 1
+12-11 08:49:19.059   233   233 I ArmToArm64Assembler: generated scanline__00000077:03010101_00008001_00000000 [195 ipp] (241 ins) at [0x6231b003c0:0x6231b00784] in 108539ns
+12-11 08:49:19.093   233   233 I ArmToArm64Assembler: generated scanline__00000077:03545401_00000A01_00000000 [ 69 ipp] (113 ins) at [0x6231b00790:0x6231b00954] in 80538ns
+12-11 08:49:19.098   233   233 I ArmToArm64Assembler: generated scanline__00000077:03545401_00000A08_00000000 [ 69 ipp] (116 ins) at [0x6231b00960:0x6231b00b30] in 69385ns
+12-11 08:49:19.456   232   236 I [mTEE]  : fbe mode late
+12-11 08:49:19.456   232   236 I [mTEE]  : daemon unlock keymaster signal to tz-driver
+12-11 08:49:19.457   232   236 I [mTEE]  : keymaster unlock boot_decrypt_lock success
+12-11 08:49:20.453   233   233 I recovery: fscrypt_initialize_systemwide_keys
+12-11 08:49:20.454   233   233 W recovery: [libfs_mgr]Warning: unknown flag: resize
+12-11 08:49:20.454   233   233 I recovery: Key exists, using: /data/unencrypted/key
+12-11 08:49:20.455   233   233 I recovery: Retrieving key from keymaster
+12-11 08:49:20.460   225   225 E SELinux : avc:  denied  { find } for pid=233 uid=0 name=android.system.keystore2.IKeystoreService/default scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_service:s0 tclass=service_manager permissive=1
+12-11 08:49:20.460   225   225 I [1003]  : avc:  denied  { find } for pid=233 uid=0 name=android.system.keystore2.IKeystoreService/default scontext=u:r:recovery:s0 tcontext=u:object_r:keystore_service:s0 tclass=service_manager permissive=1
+12-11 08:49:20.461   233   233 I recovery: reading blob_file: /data/unencrypted/key/keymaster_key_blob
+12-11 08:49:20.462   230   230 I SELinux : SELinux: Loaded keystore2_key_contexts from:
+12-11 08:49:20.462   230   230 I [1003]  : SELinux: Loaded keystore2_key_contexts from:
+12-11 08:49:20.462   230   230 I SELinux :     /system/etc/selinux/plat_keystore2_key_contexts
+12-11 08:49:20.462   230   230 I [1003]  :     /system/etc/selinux/plat_keystore2_key_contexts
+12-11 08:49:20.464   230   230 E SELinux : avc:  denied  { manage_blob } for  scontext=u:r:recovery:s0 tcontext=u:object_r:vold_key:s0 tclass=keystore2_key permissive=1
+12-11 08:49:20.464   230   230 I [1003]  : avc:  denied  { manage_blob } for  scontext=u:r:recovery:s0 tcontext=u:object_r:vold_key:s0 tclass=keystore2_key permissive=1
+12-11 08:49:20.464   230   230 E SELinux : avc:  denied  { use } for  scontext=u:r:recovery:s0 tcontext=u:object_r:vold_key:s0 tclass=keystore2_key permissive=1
+12-11 08:49:20.464   230   230 I [1003]  : avc:  denied  { use } for  scontext=u:r:recovery:s0 tcontext=u:object_r:vold_key:s0 tclass=keystore2_key permissive=1
+12-11 08:49:20.465   256   256 I beanpodkeymaster: Enter BeanpodKeymaster BeginOperation
+12-11 08:49:20.467   256   256 I beanpodkeymaster: cmd:4 Received 4 byte response
+12-11 08:49:20.467   256   256 E beanpodkeymaster: Response of size 4 contained error code -62
+12-11 08:49:20.467   256   256 E beanpodkeymaster: Failed to send cmd 4 err: -62
+12-11 08:49:20.467   256   256 I beanpodkeymaster: Exit BeanpodKeymaster BeginOperation
+12-11 08:49:20.467   256   256 I beanpodkeymaster: Enter BeanpodKeymaster UpgradeKey
+12-11 08:49:20.469   256   256 I beanpodkeymaster: cmd:44 Received 424 byte response
+12-11 08:49:20.469   256   256 I beanpodkeymaster: Exit BeanpodKeymaster UpgradeKey
+12-11 08:49:20.470   256   256 I beanpodkeymaster: Enter BeanpodKeymaster BeginOperation
+12-11 08:49:20.471   256   256 I beanpodkeymaster: cmd:4 Received 24 byte response
+12-11 08:49:20.471   256   256 I beanpodkeymaster: Exit BeanpodKeymaster BeginOperation
+12-11 08:49:20.472   233   233 I recovery: Upgrading key: /data/unencrypted/key/keymaster_key_blob
+12-11 08:49:20.472   256   256 I beanpodkeymaster: Enter BeanpodKeymaster UpdateOperation
+12-11 08:49:20.473   256   256 I beanpodkeymaster: cmd:8 Received 88 byte response
+12-11 08:49:20.473   256   256 I beanpodkeymaster: Exit BeanpodKeymaster UpdateOperation
+12-11 08:49:20.474   256   256 I beanpodkeymaster: Enter BeanpodKeymaster FinishOperation
+12-11 08:49:20.474   256   256 I beanpodkeymaster: cmd:c Received 20 byte response
+12-11 08:49:20.474   256   256 I beanpodkeymaster: Exit BeanpodKeymaster FinishOperation
+12-11 08:49:20.475   233   233 I recovery: Detected support for FS_IOC_ADD_ENCRYPTION_KEY
+12-11 08:49:20.476   233   233 I recovery: Installed fscrypt key with ref 5d9e8f0fdc7e4f62 to /data
+12-11 08:49:20.477   233   233 I recovery: Added fscrypt-provisioning key for 5d9e8f0fdc7e4f62 to session keyring
+12-11 08:49:20.480   233   233 I recovery: Wrote system DE key reference to:/data/unencrypted/ref
+12-11 08:49:20.481   233   233 I recovery: Generating standard storage key
+12-11 08:49:20.481   233   233 I recovery: Installed fscrypt key with ref 09142dc0826d7acd to /data
+12-11 08:49:20.481   233   233 I recovery: Added fscrypt-provisioning key for 09142dc0826d7acd to session keyring
+12-11 08:49:20.483   233   233 I recovery: Wrote per boot key reference to:/data/unencrypted/per_boot_ref
+12-11 08:49:20.483   233   233 I recovery: fscrypt_init_user0
+12-11 08:49:20.484   233   233 E cutils  : Failed to mkdir(/data/misc/vold/user_keys): No such file or directory
+12-11 08:49:20.484   233   233 E recovery: Failed to prepare /data/misc/vold/user_keys: No such file or directory
+12-11 08:49:20.486   233   233 I recovery: fscrypt_initialize_systemwide_keys
+12-11 08:49:20.487   233   233 I recovery: Key exists, using: /data/unencrypted/key
+12-11 08:49:20.487   233   233 I recovery: Retrieving key from keymaster
+12-11 08:49:20.488   233   233 I recovery: reading blob_file: /data/unencrypted/key/keymaster_key_blob
+12-11 08:49:20.489   233   233 E recovery: key mkdir /tmp/keymaster_key_blob/: File exists
+12-11 08:49:20.489   256   256 I beanpodkeymaster: Enter BeanpodKeymaster BeginOperation
+12-11 08:49:20.490   256   256 I beanpodkeymaster: cmd:4 Received 4 byte response
+12-11 08:49:20.490   256   256 E beanpodkeymaster: Response of size 4 contained error code -62
+12-11 08:49:20.490   256   256 E beanpodkeymaster: Failed to send cmd 4 err: -62
+12-11 08:49:20.490   256   256 I beanpodkeymaster: Exit BeanpodKeymaster BeginOperation
+12-11 08:49:20.491   256   256 I beanpodkeymaster: Enter BeanpodKeymaster UpgradeKey
+12-11 08:49:20.491   256   256 I beanpodkeymaster: cmd:44 Received 424 byte response
+12-11 08:49:20.491   256   256 I beanpodkeymaster: Exit BeanpodKeymaster UpgradeKey
+12-11 08:49:20.492   256   256 I beanpodkeymaster: Enter BeanpodKeymaster BeginOperation
+12-11 08:49:20.493   256   256 I beanpodkeymaster: cmd:4 Received 24 byte response
+12-11 08:49:20.493   256   256 I beanpodkeymaster: Exit BeanpodKeymaster BeginOperation
+12-11 08:49:20.493   233   233 I recovery: Upgrading key: /data/unencrypted/key/keymaster_key_blob
+12-11 08:49:20.494   256   256 I beanpodkeymaster: Enter BeanpodKeymaster UpdateOperation
+12-11 08:49:20.495   256   256 I beanpodkeymaster: cmd:8 Received 88 byte response
+12-11 08:49:20.495   256   256 I beanpodkeymaster: Exit BeanpodKeymaster UpdateOperation
+12-11 08:49:20.495   256   256 I beanpodkeymaster: Enter BeanpodKeymaster FinishOperation
+12-11 08:49:20.495   256   256 I beanpodkeymaster: cmd:c Received 20 byte response
+12-11 08:49:20.496   256   256 I beanpodkeymaster: Exit BeanpodKeymaster FinishOperation
+12-11 08:49:20.496   233   233 I recovery: Installed fscrypt key with ref 5d9e8f0fdc7e4f62 to /data
+12-11 08:49:20.496   233   233 I recovery: Added fscrypt-provisioning key for 5d9e8f0fdc7e4f62 to session keyring
+12-11 08:49:20.497   233   233 I recovery: Wrote system DE key reference to:/data/unencrypted/ref
+12-11 08:49:20.498   233   233 I recovery: Generating standard storage key
+12-11 08:49:20.498   233   233 I recovery: Installed fscrypt key with ref 6a32b59e71f077e8 to /data
+12-11 08:49:20.498   233   233 I recovery: Added fscrypt-provisioning key for 6a32b59e71f077e8 to session keyring
+12-11 08:49:20.499   233   233 I recovery: Wrote per boot key reference to:/data/unencrypted/per_boot_ref
+12-11 08:49:20.499   233   233 I recovery: fscrypt_init_user0
+12-11 08:49:20.499   233   233 E cutils  : Failed to mkdir(/data/misc/vold/user_keys): No such file or directory
+12-11 08:49:20.499   233   233 E recovery: Failed to prepare /data/misc/vold/user_keys: No such file or directory
+12-11 08:49:20.501   233   233 I recovery: fscrypt_initialize_systemwide_keys
+12-11 08:49:20.502   233   233 I recovery: Key exists, using: /data/unencrypted/key
+12-11 08:49:20.502   233   233 I recovery: Retrieving key from keymaster
+12-11 08:49:20.503   233   233 I recovery: reading blob_file: /data/unencrypted/key/keymaster_key_blob
+12-11 08:49:20.503   233   233 E recovery: key mkdir /tmp/keymaster_key_blob/: File exists
+12-11 08:49:20.504   256   256 I beanpodkeymaster: Enter BeanpodKeymaster BeginOperation
+12-11 08:49:20.505   256   256 I beanpodkeymaster: cmd:4 Received 4 byte response
+12-11 08:49:20.505   256   256 E beanpodkeymaster: Response of size 4 contained error code -62
+12-11 08:49:20.505   256   256 E beanpodkeymaster: Failed to send cmd 4 err: -62
+12-11 08:49:20.505   256   256 I beanpodkeymaster: Exit BeanpodKeymaster BeginOperation
+12-11 08:49:20.506   256   256 I beanpodkeymaster: Enter BeanpodKeymaster UpgradeKey
+12-11 08:49:20.506   256   256 I beanpodkeymaster: cmd:44 Received 424 byte response
+12-11 08:49:20.506   256   256 I beanpodkeymaster: Exit BeanpodKeymaster UpgradeKey
+12-11 08:49:20.507   256   256 I beanpodkeymaster: Enter BeanpodKeymaster BeginOperation
+12-11 08:49:20.507   256   256 I beanpodkeymaster: cmd:4 Received 24 byte response
+12-11 08:49:20.507   256   256 I beanpodkeymaster: Exit BeanpodKeymaster BeginOperation
+12-11 08:49:20.508   233   233 I recovery: Upgrading key: /data/unencrypted/key/keymaster_key_blob
+12-11 08:49:20.508   256   256 I beanpodkeymaster: Enter BeanpodKeymaster UpdateOperation
+12-11 08:49:20.508   256   256 I beanpodkeymaster: cmd:8 Received 88 byte response
+12-11 08:49:20.509   256   256 I beanpodkeymaster: Exit BeanpodKeymaster UpdateOperation
+12-11 08:49:20.509   256   256 I beanpodkeymaster: Enter BeanpodKeymaster FinishOperation
+12-11 08:49:20.509   256   256 I beanpodkeymaster: cmd:c Received 20 byte response
+12-11 08:49:20.509   256   256 I beanpodkeymaster: Exit BeanpodKeymaster FinishOperation
+12-11 08:49:20.510   233   233 I recovery: Installed fscrypt key with ref 5d9e8f0fdc7e4f62 to /data
+12-11 08:49:20.510   233   233 I recovery: Added fscrypt-provisioning key for 5d9e8f0fdc7e4f62 to session keyring
+12-11 08:49:20.511   233   233 I recovery: Wrote system DE key reference to:/data/unencrypted/ref
+12-11 08:49:20.512   233   233 I recovery: Generating standard storage key
+12-11 08:49:20.512   233   233 I recovery: Installed fscrypt key with ref b8ff7576d677e6e2 to /data
+12-11 08:49:20.512   233   233 I recovery: Added fscrypt-provisioning key for b8ff7576d677e6e2 to session keyring
+12-11 08:49:20.512   233   233 I recovery: Wrote per boot key reference to:/data/unencrypted/per_boot_ref
+12-11 08:49:20.513   233   233 I recovery: fscrypt_init_user0
+12-11 08:49:20.513   233   233 E cutils  : Failed to mkdir(/data/misc/vold/user_keys): No such file or directory
+12-11 08:49:20.513   233   233 E recovery: Failed to prepare /data/misc/vold/user_keys: No such file or directory
+12-11 08:49:22.757   233   233 I ArmToArm64Assembler: generated scanline__00000077:03010102_00008002_00000000 [192 ipp] (238 ins) at [0x6231b00b40:0x6231b00ef8] in 97847ns
+12-11 08:49:22.804   307   307 I adbd    : persist.adb.watchdog set to ''
+12-11 08:49:22.804   307   307 I adbd    : persist.sys.test_harness set to ''
+12-11 08:49:22.804   307   307 I adbd    : adb watchdog timeout set to 600 seconds
+12-11 08:49:22.805   307   309 I adbd    : Waiting for persist.adb.tls_server.enable=1
+12-11 08:49:22.806   307   307 I adbd    : adbd started
+12-11 08:49:22.806   307   311 I adbd    : opening control endpoint /dev/usb-ffs/adb/ep0
+12-11 08:49:22.807   307   311 I adbd    : UsbFfsConnection constructed
+12-11 08:49:22.812   307   312 I adbd    : UsbFfs-monitor thread spawned
+12-11 08:49:22.812   307   312 I adbd    : USB event: FUNCTIONFS_BIND
+12-11 08:49:24.365   307   312 I adbd    : USB event: FUNCTIONFS_ENABLE
+12-11 08:49:24.366   307   313 I adbd    : UsbFfs-worker thread spawned
+12-11 08:49:24.815   307   307 I adbd    : UsbFfs: already offline
+12-11 08:49:24.815   307   307 I adbd    : authentication not required
+12-11 08:49:25.108   233   233 W recovery: [libfs_mgr]Warning: unknown flag: resize
+12-11 08:49:25.109   233   314 E cutils-trace: Error opening trace file: No such file or directory (2)
+12-11 08:49:25.111   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:26.113   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:27.115   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:28.117   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:28.314   233   233 W libc    : Unable to set property "ro.build.version.incremental" to "1796765178": error code: 0xb
+12-11 08:49:28.319   233   233 W libc    : Unable to set property "ro.build.fingerprint" to ""google/blossom/blossom:17/CP2A.260105.004.E1/14587043:user/release-keys"": error code: 0xb
+12-11 08:49:28.961   233   233 I ArmToArm64Assembler: generated scanline__00000077:03545401_00000000_00000000 [ 65 ipp] (94 ins) at [0x6231b00f00:0x6231b01078] in 80077ns
+12-11 08:49:28.977   487   487 I adbd    : persist.adb.watchdog set to ''
+12-11 08:49:28.978   487   487 I adbd    : persist.sys.test_harness set to ''
+12-11 08:49:28.978   487   487 I adbd    : adb watchdog timeout set to 600 seconds
+12-11 08:49:28.979   487   487 I adbd    : adbd started
+12-11 08:49:28.979   487   491 I adbd    : opening control endpoint /dev/usb-ffs/adb/ep0
+12-11 08:49:28.979   487   489 I adbd    : Waiting for persist.adb.tls_server.enable=1
+12-11 08:49:28.980   487   491 I adbd    : UsbFfsConnection constructed
+12-11 08:49:28.981   487   492 I adbd    : UsbFfs-monitor thread spawned
+12-11 08:49:28.987   487   492 I adbd    : USB event: FUNCTIONFS_BIND
+12-11 08:49:29.119   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:29.266   487   492 I adbd    : USB event: FUNCTIONFS_ENABLE
+12-11 08:49:29.267   487   493 I adbd    : UsbFfs-worker thread spawned
+12-11 08:49:30.123   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:31.010   230   259 I keystore2: keystore2::watchdog: Watchdog thread idle -> terminating. Have a great day.
+12-11 08:49:31.126   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:31.239   487   487 I adbd    : UsbFfs: already offline
+12-11 08:49:31.240   487   487 I adbd    : authentication not required
+12-11 08:49:32.128   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:33.130   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:34.132   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:35.136   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:36.140   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:37.145   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:37.775   232   237 E [mTEE]  : logini thread failed
+12-11 08:49:38.149   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:39.154   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:40.159   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:41.163   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:42.168   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:43.173   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:44.178   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:45.183   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:46.188   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:47.192   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:48.197   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:49.202   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:50.207   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:51.212   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:52.218   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:53.222   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:54.227   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:55.232   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:56.237   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:57.242   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:58.247   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:49:59.252   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:00.256   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:01.261   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:02.267   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:03.272   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:04.276   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:05.281   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:06.285   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:07.290   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:08.295   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:09.300   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:10.306   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:11.310   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
+12-11 08:50:12.315   233   314 I recovery: charge_status CHARGING, charging 1, status SUCCESS, capacity 100
