@@ -1,0 +1,1623 @@
+Starting OrangeFox Recovery R12.0_7 [default, core: R12.0] (built on Thu Dec 10 13:28:06 2026 for blossom [dev_ver: 2026-12-05 (0a2a5b476) (branch: fox_12.1)]; pid 231)
+RECOVERY_SDCARD_ON_DATA := true
+TW_NO_USB_STORAGE := true
+PRODUCT_USE_DYNAMIC_PARTITIONS := true
+TW_INCLUDE_CRYPTO := true
+I:TW_BRIGHTNESS_PATH := /sys/class/leds/lcd-backlight/brightness
+I:Found brightness file at '/sys/class/leds/lcd-backlight/brightness'
+I:TWFunc::Set_Brightness: Setting brightness control to 1024
+I:TW_EXCLUDE_ENCRYPTED_BACKUPS := true
+I:LANG: en
+boot command: bootonce-bootloader
+I:Startup Commands: 
+=> Linking mtab
+=> Processing /etc/recovery.fstab
+I:Reading /etc/twrp.flags
+I:Reading /etc/recovery.fstab
+I:Processing '/system'
+I:Created '/system_root' folder.
+I:Unhandled flag: 'avb=vbmeta_system'
+I:Unhandled flag: 'first_stage_mount'
+I:Unhandled flag: 'avb_keys=/avb/q-developer-gsi.avbpubkey:/avb/r-developer-gsi.avbpubkey:/avb/s-developer-gsi.avbpubkey'
+I:Trying to prepare system from super partition
+I:Symlinking /dev/block/dm-0 => /dev/block/bootdevice/by-name/system 
+I:Symlinking /dev/block/dm-0 => /dev/block/by-name/system 
+I:Processing '/system_ext'
+I:Created '/system_ext' folder.
+I:Unhandled flag: 'avb=vbmeta_system'
+I:Unhandled flag: 'first_stage_mount'
+I:Trying to prepare system_ext from super partition
+I:Symlinking /dev/block/dm-4 => /dev/block/bootdevice/by-name/system_ext 
+I:Symlinking /dev/block/dm-4 => /dev/block/by-name/system_ext 
+I:Processing '/vendor'
+I:Unhandled flag: 'avb'
+I:Unhandled flag: 'first_stage_mount'
+I:Trying to prepare vendor from super partition
+I:Symlinking /dev/block/dm-1 => /dev/block/bootdevice/by-name/vendor 
+I:Symlinking /dev/block/dm-1 => /dev/block/by-name/vendor 
+I:Processing '/odm'
+I:Unhandled flag: 'avb'
+I:Unhandled flag: 'first_stage_mount'
+I:Trying to prepare odm from super partition
+I:Symlinking /dev/block/dm-3 => /dev/block/bootdevice/by-name/odm 
+I:Symlinking /dev/block/dm-3 => /dev/block/by-name/odm 
+I:Processing '/product'
+I:Unhandled flag: 'avb'
+I:Unhandled flag: 'first_stage_mount'
+I:Trying to prepare product from super partition
+I:Symlinking /dev/block/dm-2 => /dev/block/bootdevice/by-name/product 
+I:Symlinking /dev/block/dm-2 => /dev/block/by-name/product 
+I:Processing '/metadata'
+I:Unhandled flag: 'first_stage_mount'
+I:Processing '/data'
+I:Unhandled flag: 'latemount'
+I:Unhandled flag: 'reservedsize=128M'
+I:Unhandled flag: 'checkpoint=fs'
+I:FBE contents 'aes-256-xts', filenames ''
+I:Processing '/misc'
+I:Processing remaining twrp.flags
+I:Processing '/boot'
+I:Processing '/bootloader'
+I:Processing '/bootloader2'
+I:Processing '/cache'
+I:Processing '/cust'
+I:Created '/cust' folder.
+I:Processing '/cust_image'
+I:Processing '/dtbo'
+I:Processing '/logo'
+I:Processing '/nvcfg'
+I:Processing '/nvdata'
+I:Processing '/nvram'
+I:Processing '/odm_image'
+I:Processing '/persist'
+I:Created '/persist' folder.
+I:Attempt to load settings from /persist settings file...
+I:InfoManager loading from '/persist/.foxs'.
+I:TWFunc::Set_Brightness: Setting brightness control to 1024
+I:PassBak: Found backup
+I:Processing '/persist_image'
+I:Processing '/persistent'
+I:Processing '/product_image'
+I:Processing '/proinfo'
+I:Processing '/protect_f'
+I:Processing '/protect_s'
+I:Processing '/recovery'
+I:Processing '/sdcard1'
+I:Created '/sdcard1' folder.
+I:Processing '/storage'
+I:Processing '/system_ext_image'
+I:Processing '/system_image'
+I:Processing '/tee1'
+I:Processing '/tee2'
+I:Processing '/usb_otg'
+I:Created '/usb_otg' folder.
+I:Processing '/vbmeta'
+I:Processing '/vbmeta_system'
+I:Processing '/vbmeta_vendor'
+I:Processing '/vendor_image'
+I:Skipping Additional Fstab Processing
+I:Keymaster_Ver::Force Keymaster_Ver flag found.
+I:Keymaster_Ver::Using keymaster version '4.0' for decryption
+Starting the UI...
+Skipping adf graphics -- not present in build tree
+cannot find/open a drm device: No such file or directory
+fb0 reports (possibly inaccurate):
+  vi.bits_per_pixel = 32
+  vi.red.offset   =   0   .length =   8
+  vi.green.offset =   8   .length =   8
+  vi.blue.offset  =  16   .length =   8
+setting GGL_PIXEL_FORMAT_RGBA_8888
+double buffered
+framebuffer: 3 (720 x 1600)
+Using fbdev graphics.
+I:TWFunc::Set_Brightness: Setting brightness control to 1024
+TW_SCREEN_BLANK_ON_BOOT := true
+I:TWFunc::Set_Brightness: Setting brightness control to 0
+I:TWFunc::Set_Brightness: Setting brightness control to 1024
+I:Loading package: splash (/twres/splash.xml)
+I:Load XML directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/splash.xml' directly
+I:Checking resolution...
+I:Scaling theme width 0.666667x and height 0.666667x, offsets x: 0 y: 0 w: 0 h: 0
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page splash
+I:Switching packages (splash)
+I:Setting up '/data' as data/media emulated storage.
+I:File Based Encryption is present
+Attempting to initialize DE keys
+fscrypt_init_user0 returned fail
+Attempting to initialize DE keys
+fscrypt_init_user0 returned fail
+Attempting to initialize DE keys
+fscrypt_init_user0 returned fail
+I:Setting up '/data' as data/media emulated storage.
+I:Not recreating media folder on FBE
+I:Apex is disabled in this build
+I:Backup folder set to '/data/media/0/Fox/BACKUPS/SOPJYDWW7XFYQK89'
+I:Settings storage is '/data/media/0'
+I:Decrypt adopted storage starting
+I:PageManager::LoadFileToBuffer loading filename: '/data/system/storage.xml' directly
+I:No /data/system/storage.xml for adopted storage
+Updating partition details...
+I:Data backup size is 1205MB, free: 19321MB.
+I:Can't probe device /data/media/0
+...done
+/super | /dev/block/by-name/super | Size: 0MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Alternate_Block_Device: /dev/block/by-name/super
+   Display_Name: super
+   Backup_Path: /super
+   Backup_Name: super
+   Backup_Display_Name: Super (system system_ext vendor odm)
+   Current_File_System: emmc
+   Backup_Method: dd
+
+I:Unmounting main partitions...
+I:Loading package: OrangeFox (/twres/ui.xml)
+I:Load XML directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/zh_TW.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/zh_CN.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/vi_VN.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/uk_UA.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/tr_TR.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/th_TH.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/sr_Cyrl.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/ru.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/ro_RO.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/pt_PT.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/pt_BR.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/pl_PL.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/no_NO.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/nl_NL.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/ko_KR.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/ja_JP.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/it_IT.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/id_ID.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/hu.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/hi_IN.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/he_IL.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/fr_FR.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/fa_IR.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/es-ES.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/en.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/el_GR.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/de_DE.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/cs_CZ.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/ca_ES.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/bn_BD.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/bg_BG.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/ar_SA.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/en.xml' directly
+parsing languageFile
+parsing languageFile done
+I:PageManager::LoadFileToBuffer loading filename: '/twres/ui.xml' directly
+I:Checking resolution...
+I:Scaling theme width 0.666667x and height 0.666667x, offsets x: 0 y: 0 w: 0 h: 0
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /sdcard/Fox/.navbar/navbar.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/sdcard/Fox/.navbar/navbar.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/themes/navbar.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /sdcard/Fox/.theme/font.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/sdcard/Fox/.theme/font.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/themes/font.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /sdcard/Fox/.theme/style.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/sdcard/Fox/.theme/style.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/themes/style.xml' directly
+I:Loading resources...
+I:Failed to load image from Light/Progress/indeterminate033, error -1
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /sdcard/Fox/.theme/accent.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/sdcard/Fox/.theme/accent.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/themes/accent.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /twres/resources/vars.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/resources/vars.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /twres/resources/images.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/resources/images.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /twres/resources/styles.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/resources/styles.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /twres/pages/templates/base.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/templates/base.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /twres/pages/templates/keyboard.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/templates/keyboard.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /twres/pages/templates/navbar.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/templates/navbar.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /twres/pages/templates/statusbar.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/templates/statusbar.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /twres/pages/templates/templates.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/templates/templates.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Including file: /twres/pages/main.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/main.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page main
+I:Loading page navbar
+I:Loading page welcome
+I:Loading page aroma_busy
+I:Loading page fastboot
+I:Including file: /twres/pages/pass.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/pass.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page password_enter
+I:Loading page password_enter_num
+I:Loading page password_enter_pattern
+I:Loading page password_check
+I:Loading page pass_pattern
+I:Loading page pass_pattern_2
+I:Loading page pass_text
+I:Loading page pass_text_2
+I:Loading page pass_pin
+I:Loading page pass_pin_2
+I:Loading page pass_remove
+I:Loading page pass_check
+I:Including file: /twres/pages/install.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/install.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page flash_confirm
+I:Loading page fox_modules_confirm
+I:Loading page queueview
+I:Loading page flash_image_confirm
+I:Loading page flash_image_ab
+I:Loading page add_zip
+I:Loading page flash_zip
+I:Loading page flash_image
+I:Loading page flash_done
+I:Loading page flash_sleep_and_reboot
+I:Loading page flash_image_done
+I:Including file: /twres/pages/wipe.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/wipe.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page wipe
+I:Loading page formatdata
+I:Loading page formatdata_confirm
+I:Loading page wipe_confirm_action
+I:Loading page wipe_action_page
+I:Loading page wipe_action_complete
+I:Loading page checkpartitionlist
+I:Loading page partitionoptions
+I:Loading page refreshfilesystem
+I:Loading page selectfilesystem
+I:Loading page part_options
+I:Including file: /twres/pages/backup.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/backup.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page backup
+I:Loading page check_storage_back
+I:Loading page backup_prep
+I:Loading page backupname
+I:Loading page backupname_auto
+I:Loading page backup_encryption
+I:Loading page backup_encryption2
+I:Loading page checkbackuppassword
+I:Loading page checkbackuppassword2
+I:Loading page backup_run
+I:Loading page backup_digest
+I:Loading page backup_action_complete
+I:Including file: /twres/pages/restore.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/restore.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page restore
+I:Loading page restore_prep
+I:Loading page restore_read
+I:Loading page restore_decrypt
+I:Loading page try_restore_decrypt
+I:Loading page restore_select
+I:Loading page renamebackup
+I:Loading page deletebackup
+I:Loading page restore_run
+I:Loading page restore_confirm_action
+I:Loading page restore_action_page
+I:Loading page restore_action_complete
+I:Including file: /twres/pages/mount.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/mount.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page mount
+I:Loading page usb_mount
+I:Loading page system_readonly_check
+I:Loading page system_readonly_check_ext_context
+I:Loading page system_readonly
+I:Loading page system_readonly_mount
+I:Loading page decrypt
+I:Loading page decrypt_pin
+I:Loading page decrypt_pattern
+I:Loading page decrypt_redirect
+I:Loading page trydecrypt
+I:Loading page reapply_settings
+I:Loading page decrypt_users
+I:Loading page decrypt_users2
+I:Including file: /twres/pages/files.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/files.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page filemanagerlist
+I:Loading page file_quick_actions
+I:Loading page select_path
+I:Loading page files_mkdir
+I:Loading page fm_multiselection
+I:Loading page fm_ms_actions
+I:Loading page file_search
+I:Loading page files_redirect
+I:Loading page files_bookmarks_prepare
+I:Loading page files_bookmarks
+I:Loading page filemanageroptions
+I:Loading page openas
+I:Loading page fm_file_checksum
+I:Loading page fm_file_checksum_calc
+I:Loading page fm_file_info
+I:Loading page choosedestinationfolder
+I:Loading page filemanagerrenamefile
+I:Loading page filemanagerrenamefolder
+I:Loading page filemanagerchmod
+I:Loading page filemanagerchmod_key
+I:Loading page filemanagerconfirm
+I:Loading page archive_confirm
+I:Loading page archive_cmd
+I:Loading page filemanageraction
+I:Loading page filemanagercomplete
+I:Loading page cat_file
+I:Including file: /twres/pages/rmmanager.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/rmmanager.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page modules_mount
+I:Loading page modules_unmount
+I:Loading page root_modules
+I:Unable to open '/data/adb/modules'
+I:Unable to open '/data/adb/modules'
+I:Loading page module_actions
+I:Loading page module_delete
+I:Including file: /twres/pages/advanced.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/advanced.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page advanced
+I:Loading page part_manage
+I:Loading page mod_survival
+I:Loading page mod_factory_rp
+I:Loading page mod_magisk
+I:Loading page mod_unmagisk
+I:Loading page mod_reset
+I:Loading page mod_pass
+I:Loading page mod_kernelsu
+I:Loading page mod_kernelsu_next
+I:Loading page mod_sukisu
+I:Loading page fox_modules
+I:Loading page fox_other_additions
+I:Loading page partsdcard
+I:Loading page terminal
+I:Loading page sideload
+I:Loading page fixcontexts
+I:Loading page apps_load
+I:Loading page apps_list
+I:Unable to open '/tmp/listapps/list'
+I:Unable to open '/tmp/listapps/list'
+I:Including file: /twres/pages/reboot.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/reboot.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page reboot
+I:Loading page set_slot
+I:Including file: /twres/pages/settings.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/settings.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page settings
+I:Loading page ext_context
+I:Loading page ext_general
+I:Loading page pass_select
+I:Loading page ext_screen
+I:Loading page ext_vibrate
+I:Loading page ext_backup
+I:Loading page ext_time
+I:Loading page ext_time_offset
+I:Loading page check_zone
+I:Loading page ext_time_lang
+I:Loading page ext_time_lang_busy
+I:Loading page about
+I:Loading page about_credits
+I:Parsing file: /twres/credits.txt
+I:Parsing file: /twres/translators.txt
+I:Parsing file: /twres/changelog.txt
+I:Loading page ext_gov
+I:Loading page ext_backup_quick
+I:Including file: /twres/pages/universal.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/universal.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page filecheck
+I:Loading page rebootcheck
+I:Loading page rebootcheckoverlay
+I:Loading page no_os_warning
+I:Loading page clear_vars
+I:Loading page confirm_action
+I:Loading page action_page
+I:Loading page ota_simple
+I:Loading page singleaction_page
+I:Loading page action_complete
+I:Including file: /twres/pages/anywhere.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/anywhere.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page lock
+I:Loading page console
+I:Including file: /twres/pages/dialogs.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/dialogs.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page menu
+I:Loading page menu_sort
+I:Loading page fm_sort
+I:Loading page dialog_magisk_not_found
+I:Loading page dialog_modules_cannot_mount
+I:Loading page dialog_reset_average
+I:Loading page dialog_lost_info
+I:Loading page dialog_app
+I:Loading page dialog_error_partition
+I:Loading page pass_error
+I:Loading page dialog_enable_hw_mode
+I:Including file: /twres/pages/customization.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/customization.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page ext_custom_reset
+I:Loading page ext_custom_gest
+I:Loading page ext_custom
+I:Loading page ext_custom_status
+I:Loading page ext_custom_key
+I:Loading page ext_custom_lock
+I:Loading page ext_custom_nav
+I:Loading page ext_custom_other
+I:Loading page ext_custom_nav_error
+I:Loading page ext_custom_nav_no_switch
+I:Loading page ext_custom_fonts_check
+I:Loading page ext_custom_fonts
+I:Loading page ext_custom_fonts_sec
+I:Loading page ext_custom_fonts_size
+I:Loading page ext_custom_fonts_cn
+I:Loading page ext_custom_theme
+I:Loading page ext_custom_splash
+I:Loading page ext_custom_splash_color
+I:Loading page ext_custom_splash_logo
+I:Loading page ext_custom_splash_select
+I:Loading page apply_changes
+I:Loading page apply_splash
+I:Loading page get_splash_info
+I:Including file: /twres/pages/fox.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/fox.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page fox_ota
+I:Loading page fox_ota_lite
+I:Loading page fox_lab
+I:Loading page debug_pages
+I:Loading page debug
+I:Loading page debug_plus
+I:Loading page scaling
+I:Including file: /sbin/maintainer.xml...
+I:PageManager::LoadFileToBuffer loading filename: '/sbin/maintainer.xml' directly
+I:PageManager::LoadFileToBuffer loading filename: '/twres/pages/dummy.xml' directly
+I:Loading resources...
+I:Loading variables...
+I:Loading mouse cursor...
+I:Loading pages...
+I:Loading page maintainer
+I:Switching packages (OrangeFox)
+ro.boot.bootreason=lk_crash
+ro.boot.hwc=Global
+ro.boot.mic.num=1
+ro.boot.mode=recovery
+ro.boot.cpuid=0x862dee49943fdee239aefa14a6cd9616e20d1346
+ro.boot.chipid=0x862dee49943fdee239aefa14a6cd9616
+ro.boot.hwname=dandelion
+ro.boot.vbmeta.size=2624
+ro.boot.vbmeta.digest=f812cd16feb9201c610590f402dc32891ac846821db773bcd77fb4f5983c2f07
+ro.boot.vbmeta.hash_alg=sha256
+ro.boot.vbmeta.avb_version=1.1
+ro.boot.vbmeta.device_state=unlocked
+ro.boot.ddrsize=2
+ro.boot.dtb_idx=0
+ro.boot.hwlevel=MP
+ro.boot.product.hw.sku=std
+ro.boot.selinux=permissive
+ro.boot.dtbo_idx=0
+ro.boot.hardware=mt6762
+ro.boot.lockdown=3231323442050501
+ro.boot.hwversion=1.39.1
+ro.boot.secureboot=1
+ro.boot.veritymode=eio
+ro.boot.veritymode.managed=yes
+ro.boot.read_bc_buf=0x4
+ro.boot.boot_devices=bootdevice,soc/11230000.mmc,11230000.mmc
+ro.boot.opt_sim_count=2
+ro.boot.meta_log_disable=0
+ro.boot.verifiedbootstate=orange
+ro.boot.init_fatal_reboot_target=bootloader
+ro.baseband=unknown
+ro.bootmode=recovery
+ro.hardware=mt6762
+ro.revision=0
+ro.bootloader=unknown
+ro.boottime.adbd=5907296728
+ro.boottime.init=2420502019
+ro.boottime.init.selinux=134044377
+ro.boottime.init.first_stage=2113126261
+ro.boottime.init.cold_boot_wait=171
+ro.boottime.logd=4953376343
+ro.boottime.ueventd=4730316552
+ro.boottime.recovery=5001991562
+ro.boottime.keystore2=4970693459
+ro.boottime.teei_daemon=4995907478
+ro.boottime.gatekeeper-1-0=5914069051
+ro.boottime.health-hal-2-1=5006468038
+ro.boottime.servicemanager=4959979991
+ro.boottime.hwservicemanager=4956759005
+ro.boottime.vndservicemanager=4963233281
+ro.boottime.keymaster-4-0-beanpod=5614706884
+ro.bootimage.build.date.utc=1796909286
+ro.odm.build.date=Thu Dec 10 13:13:44 UTC 2026
+ro.odm.build.date.utc=1796908424
+ro.odm.build.version.incremental=eng.xc112l.20261210.131434
+ro.odm.build.fingerprint=Redmi/fox_blossom/blossom:99.87.36/SP2A.220405.004/xc112lg12101313:eng/test-keys
+ro.product.odm.name=fox_blossom
+ro.product.odm.brand=Redmi
+ro.product.odm.model=Redmi Blossom
+ro.product.odm.device=blossom
+ro.product.odm.manufacturer=xiaomi
+ro.adb.secure=0
+ro.build.id=SP2A.220405.004
+ro.build.date=Thu Dec 10 13:13:44 UTC 2026
+ro.build.date.utc=1546300800
+ro.build.host=gargeerai
+ro.build.tags=test-keys
+ro.build.type=eng
+ro.build.user=xc112lg
+ro.build.flavor=fox_blossom-eng
+ro.build.display.id=fox_blossom-eng 99.87.36 SP2A.220405.004 eng.xc112l.20261210.131434 test-keys
+ro.build.product=blossom
+ro.build.version.sdk=32
+ro.build.version.base_os=
+ro.build.version.release=99.87.36
+ro.build.version.codename=REL
+ro.build.version.incremental=eng.xc112l.20261210.131434
+ro.build.version.preview_sdk=0
+ro.build.version.all_codenames=REL
+ro.build.version.security_patch=2127-12-31
+ro.build.version.release_or_codename=99.87.36
+ro.build.version.preview_sdk_fingerprint=REL
+ro.build.version.min_supported_target_sdk=23
+ro.build.description=fox_blossom-eng 99.87.36 SP2A.220405.004 eng.xc112l.20261210.131434 test-keys
+ro.build.characteristics=default
+ro.secure=0
+ro.system.build.id=SP2A.220405.004
+ro.system.build.date=Thu Dec 10 13:13:44 UTC 2026
+ro.system.build.date.utc=1796908424
+ro.system.build.tags=test-keys
+ro.system.build.type=eng
+ro.system.build.version.sdk=32
+ro.system.build.version.release=99.87.36
+ro.system.build.version.incremental=eng.xc112l.20261210.131434
+ro.system.build.version.release_or_codename=99.87.36
+ro.system.build.fingerprint=Redmi/fox_blossom/blossom:99.87.36/SP2A.220405.004/xc112lg12101313:eng/test-keys
+ro.treble.enabled=true
+ro.product.cpu.abi=arm64-v8a
+ro.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi
+ro.product.cpu.abilist32=armeabi-v7a,armeabi
+ro.product.cpu.abilist64=arm64-v8a
+ro.product.name=fox_blossom
+ro.product.brand=Redmi
+ro.product.build.id=SP2A.220405.004
+ro.product.build.date=Thu Dec 10 13:13:44 UTC 2026
+ro.product.build.date.utc=1796908424
+ro.product.build.tags=test-keys
+ro.product.build.type=eng
+ro.product.build.version.sdk=32
+ro.product.build.version.release=99.87.36
+ro.product.build.version.incremental=eng.xc112l.20261210.131434
+ro.product.build.version.release_or_codename=99.87.36
+ro.product.build.fingerprint=Redmi/fox_blossom/blossom:99.87.36/SP2A.220405.004/xc112lg12101313:eng/test-keys
+ro.product.model=Redmi Blossom
+ro.product.device=blossom
+ro.product.system.name=fox_blossom
+ro.product.system.brand=Redmi
+ro.product.system.model=Redmi Blossom
+ro.product.system.device=blossom
+ro.product.system.manufacturer=xiaomi
+ro.product.product.name=fox_blossom
+ro.product.product.brand=Redmi
+ro.product.product.model=Redmi Blossom
+ro.product.product.device=blossom
+ro.product.product.manufacturer=xiaomi
+ro.product.system_ext.name=fox_blossom
+ro.product.system_ext.brand=Redmi
+ro.product.system_ext.model=Redmi Blossom
+ro.product.system_ext.device=blossom
+ro.product.system_ext.manufacturer=xiaomi
+ro.product.manufacturer=xiaomi
+ro.debuggable=1
+ro.system_ext.build.id=SP2A.220405.004
+ro.system_ext.build.date=Thu Dec 10 13:13:44 UTC 2026
+ro.system_ext.build.date.utc=1796908424
+ro.system_ext.build.tags=test-keys
+ro.system_ext.build.type=eng
+ro.system_ext.build.version.sdk=32
+ro.system_ext.build.version.release=99.87.36
+ro.system_ext.build.version.incremental=eng.xc112l.20261210.131434
+ro.system_ext.build.version.release_or_codename=99.87.36
+ro.system_ext.build.fingerprint=Redmi/fox_blossom/blossom:99.87.36/SP2A.220405.004/xc112lg12101313:eng/test-keys
+ro.actionable_compatible_property.enabled=true
+ro.vendor.build.id=SP2A.220405.004
+ro.vendor.build.date=Thu Dec 10 13:13:44 UTC 2026
+ro.vendor.build.date.utc=1796908424
+ro.vendor.build.tags=test-keys
+ro.vendor.build.type=eng
+ro.vendor.build.version.sdk=32
+ro.vendor.build.version.release=99.87.36
+ro.vendor.build.version.incremental=eng.xc112l.20261210.131434
+ro.vendor.build.version.release_or_codename=99.87.36
+ro.vendor.build.fingerprint=Redmi/fox_blossom/blossom:99.87.36/SP2A.220405.004/xc112lg12101313:eng/test-keys
+ro.vendor.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi
+ro.vendor.product.cpu.abilist32=armeabi-v7a,armeabi
+ro.vendor.product.cpu.abilist64=arm64-v8a
+ro.product.board=blossom
+ro.product.vendor.name=fox_blossom
+ro.product.vendor.brand=Redmi
+ro.product.vendor.model=Redmi Blossom
+ro.product.vendor.device=blossom
+ro.product.vendor.manufacturer=xiaomi
+ro.product.first_api_level=29
+ro.cold_boot_done=true
+ro.bionic.arch=arm64
+ro.bionic.2nd_arch=arm
+ro.bionic.cpu_variant=cortex-a53
+ro.bionic.2nd_cpu_variant=cortex-a53
+ro.dalvik.vm.native.bridge=0
+ro.zygote=zygote64_32
+dalvik.vm.isa.arm.variant=cortex-a53
+dalvik.vm.isa.arm.features=default
+dalvik.vm.isa.arm64.variant=cortex-a53
+dalvik.vm.isa.arm64.features=default
+dalvik.vm.dexopt.secondary=true
+dalvik.vm.dexopt.thermal-cutoff=2
+dalvik.vm.usejit=true
+dalvik.vm.madvise.artfile.size=4294967295
+dalvik.vm.madvise.odexfile.size=104857600
+dalvik.vm.madvise.vdexfile.size=104857600
+dalvik.vm.lockprof.threshold=500
+dalvik.vm.dex2oat-Xms=64m
+dalvik.vm.dex2oat-Xmx=512m
+dalvik.vm.minidebuginfo=true
+dalvik.vm.appimageformat=lz4
+dalvik.vm.usejitprofiles=true
+dalvik.vm.image-dex2oat-Xms=64m
+dalvik.vm.image-dex2oat-Xmx=64m
+dalvik.vm.image-dex2oat-filter=extract
+dalvik.vm.dex2oat-minidebuginfo=true
+dalvik.vm.dex2oat-max-image-block-size=524288
+dalvik.vm.dex2oat-resolve-startup-strings=true
+dalvik.vm.dex2oat-updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt
+persist.sys.dalvik.vm.lib.2=libart.so
+debug.atrace.tags.enableflags=0
+ro.sys.usb.mtp.whql.enable=0
+ro.sys.usb.storage.type=mtp
+ro.twrp.target.devices=dandelion,angelica,angelican,angelicain,cattail,blossom
+ro.twrp.fastbootd=0
+ro.wifi.channels=
+ro.allow.mock.location=1
+ro.build.date.utc_fox=1796909286
+ro.build.fox_id=c0386ff5-2705-4fd0-bfd5-32fb576e6903
+ro.build.selinux=1
+ro.build.fox_codebase=2026-12-05 (0a2a5b476)
+ro.iorapd.enable=true
+ro.kernel.android.checkjni=1
+ro.kernel.version=4.19
+ro.system.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi
+ro.system.product.cpu.abilist32=armeabi-v7a,armeabi
+ro.system.product.cpu.abilist64=arm64-v8a
+ro.product.locale=en-US
+ro.mediatek.platform=MT6765
+ro.bootimage.build.date.utc_fox=1796909286
+ro.fastbootd.available=1
+ro.orangefox.boot=1
+ro.orangefox.boot.header.version=0
+ro.orangefox.type=Stable
+ro.orangefox.build=orangefox
+ro.orangefox.release.version=R12.0_7
+ro.orangefox.variant=default
+ro.orangefox.crypto_enabled=1
+ro.orangefox.substitute_permissions=1
+ro.postinstall.fstab.prefix=/system
+fbe.contents=aes-256-xts
+fbe.filenames=
+twrp.super.symlinks_created=true
+fstab.additional=0
+orangefox.super.partition=true
+orangefox.crash_counter=0
+keymaster_ver=4.0
+tw_boot_header_version=0
+ro.apex.updatable=true
+ro.boot.product.hardware.sku=dsds
+ro.boot.dynamic_partitions=true
+ro.hwui.use_vulkan=
+ro.board.platform=mt6765
+ro.carrier=unknown
+ro.hardware.gatekeeper=beanpod
+pm.dexopt.ab-ota=speed-profile
+pm.dexopt.shared=speed
+pm.dexopt.cmdline=verify
+pm.dexopt.install=speed-profile
+pm.dexopt.inactive=verify
+pm.dexopt.bg-dexopt=speed-profile
+pm.dexopt.first-boot=extract
+pm.dexopt.install-bulk=speed-profile
+pm.dexopt.install-fast=skip
+pm.dexopt.install-bulk-secondary=verify
+pm.dexopt.install-bulk-downgraded=verify
+pm.dexopt.install-bulk-secondary-downgraded=extract
+persist.sys.timezone=CET-1;CEST,M3.5.0,M10.5.0
+sys.usb.ffs.aio_compat=1
+sys.usb.ffs.ready=1
+ro.build.fingerprint=Redmi/fox_blossom/blossom:99.87.36/SP2A.220405.004/eng.xc112l.20261210.131434:eng/test-keys
+ro.gsid.image_running=0
+gsid.image_installed=0
+hwservicemanager.ready=true
+sys.init.perf_lsm_hooks=1
+init.svc.logd=running
+init.svc.ueventd=running
+init.svc.recovery=running
+init.svc.keystore2=running
+init.svc.teei_daemon=running
+init.svc.gatekeeper-1-0=running
+init.svc.health-hal-2-1=running
+init.svc.servicemanager=running
+init.svc.hwservicemanager=running
+init.svc.vndservicemanager=running
+init.svc.keymaster-4-0-beanpod=running
+init.svc.adbd=running
+init.svc_debug_pid.adbd=304
+init.svc_debug_pid.logd=221
+init.svc_debug_pid.ueventd=208
+init.svc_debug_pid.recovery=231
+init.svc_debug_pid.keystore2=228
+init.svc_debug_pid.teei_daemon=230
+init.svc_debug_pid.gatekeeper-1-0=261
+init.svc_debug_pid.health-hal-2-1=232
+init.svc_debug_pid.servicemanager=223
+init.svc_debug_pid.hwservicemanager=222
+init.svc_debug_pid.vndservicemanager=224
+init.svc_debug_pid.keymaster-4-0-beanpod=254
+keystore.crash_count=0
+log.tag=I
+log.tag.stats_log=I
+persist.log.tag=I
+ro.logd.size.stats=64K
+ro.logd.kernel=false
+persist.debug.dalvik.vm.core_platform_api_policy=just-warn
+pm.dexopt.post-boot=extract
+pm.dexopt.boot-after-ota=extract
+ro.property_service.version=2
+ro.minui.pixel_format=RGBX_8888
+ro.minui.overscan_percent=0
+ro.boot.serialno=SOPJYDWW7XFYQK89
+ro.serialno=SOPJYDWW7XFYQK89
+service.adb.root=1
+dev.mnt.blk.odm=
+dev.mnt.blk.vendor=
+dev.mnt.blk.system_root=
+net.bt.name=Android
+persist.sys.usb.config=adb
+persist.sys.disable_rescue=true
+persist.sys.isUsbOtgEnabled=true
+ro.config.ringtone=Ring_Synth_04.ogg
+ro.config.alarm_alert=Alarm_Classic.ogg
+ro.config.notification_sound=OnTheHunt.ogg
+tombstoned.max_tombstone_count=50
+persist.traced.enable=1
+sys.usb.state=adb
+sys.usb.config=adb
+sys.usb.configfs=1
+sys.usb.controller=musb-hdrc
+ro.odm.build.id=SP2A.220405.004
+ro.odm.build.tags=test-keys
+ro.odm.build.type=eng
+ro.odm.build.version.sdk=32
+ro.odm.build.version.release=99.87.36
+ro.odm.build.version.release_or_codename=99.87.36
+ro.odm.product.cpu.abilist=arm64-v8a,armeabi-v7a,armeabi
+ro.odm.product.cpu.abilist32=armeabi-v7a,armeabi
+ro.odm.product.cpu.abilist64=arm64-v8a
+ro.vendor.mtk_microtrust_tee_support=1
+ro.hardware.kmsetkey=beanpod
+vendor.usb.acm_cnt=0
+vendor.usb.acm_port0=
+vendor.usb.acm_port1=
+vendor.usb.acm_enable=0
+vendor.usb.controller=musb-hdrc
+vendor.soter.teei.init=INIT_OK
+vendor.soter.teei.rpmb.flag=ok
+ro.vendor.build.security_patch=2127-12-31
+ro.vndk.version=32
+ro.crypto.volume.filenames_mode=aes-256-cts
+ro.crypto.uses_fs_ioc_add_encryption_key=true
+ro.crypto.type=file
+ro.crypto.state=encrypted
+
+I:Overriding ro.build.date.utc with value: "1546300800"
+I:Overriding ro.bootimage.build.date.utc with value: "1546300800"
+I:Overriding ro.vendor.build.date.utc with value: "1546300800"
+I:Overriding ro.system.build.date.utc with value: "1546300800"
+I:Overriding ro.system_ext.build.date.utc with value: "1546300800"
+I:Overriding ro.product.build.date.utc with value: "1546300800"
+I:Overriding ro.odm.build.date.utc with value: "1546300800"
+I:DEBUG: OrangeFox: running the startup script...
+FOX_BUILD_DATE=Thu Dec 10 13:28:06 2026
+DEBUG: OrangeFox: FOX_DEVICE=blossom
+DEBUG: OrangeFox: FOX_KERNEL=4.19.325-cip137-st21-Nadeko
+DEBUG: OrangeFox: SYSTEM_ROOT=1
+DEBUG: OrangeFox: PROPER_SAR=1
+DEBUG: OrangeFox: FOX_SCRIPT_DATE=20260324
+DEBUG: OrangeFox: ANDROID_SDK=37
+DEBUG: OrangeFox: INCREMENTAL_VERSION=1796765178
+DEBUG: OrangeFox: RELEASE_VERSION=17
+DEBUG: OrangeFox: BUILD_FLAVOR=aospa_blossom-user
+DEBUG: OrangeFox: ROM_FINGERPRINT=google/blossom/blossom:17/CP2A.260105.004.E1/14587043:user/release-keys
+DEBUG: OrangeFox: check for MIUI.
+DEBUG: OrangeFox: detected a Custom ROM.
+DEBUG: OrangeFox: Fox properties:
+[orangefox.crash_counter]: [0]
+[orangefox.miui.rom]: [0]
+[orangefox.postinit.status]: [1]
+[orangefox.product.block_device]: [/dev/block/dm-2]
+[orangefox.product.mount_point]: [/product]
+[orangefox.product.partition]: [1]
+[orangefox.rom.sdk]: [37]
+[orangefox.super.block_device]: [/dev/block/by-name/super]
+[orangefox.super.mount_point]: [/super]
+[orangefox.super.partition]: [true]
+[orangefox.system.block_device]: [/dev/block/dm-0]
+[orangefox.system.fingerprint]: [google/blossom/blossom:17/CP2A.260105.004.E1/14587043:user/release-keys]
+[orangefox.system.incremental]: [1796765178]
+[orangefox.system.mount_point]: [/system_root]
+[orangefox.system.release]: [17]
+[orangefox.vendor.block_device]: [/dev/block/dm-1]
+[orangefox.vendor.mount_point]: [/vendor]
+[ro.orangefox.boot]: [1]
+[ro.orangefox.boot.header.version]: [0]
+[ro.orangefox.build]: [orangefox]
+[ro.orangefox.crypto_enabled]: [1]
+[ro.orangefox.home]: [/sdcard/Fox]
+[ro.orangefox.kernel]: [4.19.325-cip137-st21-Nadeko]
+[ro.orangefox.release.version]: [R12.0_7]
+[ro.orangefox.sar]: [1]
+[ro.orangefox.settings]: [/sdcard/Fox]
+[ro.orangefox.substitute_permissions]: [1]
+[ro.orangefox.type]: [Stable]
+[ro.orangefox.variant]: [default]
+I:Process ended with no errors.
+I:- Using the ROM's incremental version (1796765178)
+I:- Using the ROM's fingerprint (google/blossom/blossom:17/CP2A.260105.004.E1/14587043:user/release-keys)
+I:Process ended with no errors.
+copying '/data/misc/keystore/persistent.sqlite' to '/tmp/misc/keystore/persistent.sqlite'
+SELinux contexts loaded from /file_contexts
+Full SELinux support is present.
+I:Switching packages (OrangeFox)
+
+
+Partition Logs:
+/system_root | /dev/block/dm-0 | Size: 1291MB Used: 1034MB Free: 257MB Backup Size: 1034MB
+   Flags: Can_Be_Mounted IsPresent Mount_Read_Only Is_Super 
+   Primary_Block_Device: /dev/block/dm-0
+   Display_Name: System
+   Storage_Name: System
+   Backup_Path: /system_root
+   Backup_Name: system
+   Backup_Display_Name: System
+   Storage_Path: /system_root
+   Current_File_System: ext4
+   Fstab_File_System: ext4
+   Backup_Method: files
+
+/system_ext | /dev/block/dm-4 | Size: 909MB Used: 843MB Free: 65MB Backup Size: 843MB
+   Flags: Can_Be_Mounted IsPresent Mount_Read_Only Is_Super 
+   Primary_Block_Device: /dev/block/dm-4
+   Display_Name: System_EXT
+   Storage_Name: System_EXT
+   Backup_Path: /system_ext
+   Backup_Name: System_EXT
+   Backup_Display_Name: System_EXT
+   Storage_Path: /system_ext
+   Current_File_System: ext4
+   Fstab_File_System: ext4
+   Backup_Method: files
+
+/vendor | /dev/block/dm-1 | Size: 615MB Used: 551MB Free: 64MB Backup Size: 551MB
+   Flags: Can_Be_Mounted IsPresent Mount_Read_Only Is_Super 
+   Primary_Block_Device: /dev/block/dm-1
+   Display_Name: Vendor
+   Storage_Name: Vendor
+   Backup_Path: /vendor
+   Backup_Name: vendor
+   Backup_Display_Name: Vendor
+   Storage_Path: /vendor
+   Current_File_System: ext4
+   Fstab_File_System: ext4
+   Backup_Method: files
+
+/odm | /dev/block/dm-3 | Size: 1MB Used: 1MB Free: 0MB Backup Size: 1MB
+   Flags: Can_Be_Mounted IsPresent Mount_Read_Only Is_Super 
+   Primary_Block_Device: /dev/block/dm-3
+   Display_Name: ODM
+   Storage_Name: ODM
+   Backup_Path: /odm
+   Backup_Name: ODM
+   Backup_Display_Name: ODM
+   Storage_Path: /odm
+   Current_File_System: ext4
+   Fstab_File_System: ext4
+   Backup_Method: files
+
+/product | /dev/block/dm-2 | Size: 1706MB Used: 1449MB Free: 256MB Backup Size: 1449MB
+   Flags: Can_Be_Mounted IsPresent Mount_Read_Only Is_Super 
+   Primary_Block_Device: /dev/block/dm-2
+   Display_Name: Product
+   Storage_Name: Product
+   Backup_Path: /product
+   Backup_Name: Product
+   Backup_Display_Name: Product
+   Storage_Path: /product
+   Current_File_System: ext4
+   Fstab_File_System: ext4
+   Backup_Method: files
+
+/metadata | /dev/block/mmcblk0p13 | Size: 15MB Used: 1MB Free: 14MB Backup Size: 1MB
+   Flags: Can_Be_Mounted Can_Be_Wiped Wipe_Available_in_GUI IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p13
+   Display_Name: Metadata
+   Storage_Name: Metadata
+   Backup_Path: /metadata
+   Backup_Name: metadata
+   Backup_Display_Name: Metadata
+   Storage_Path: /metadata
+   Current_File_System: ext4
+   Fstab_File_System: ext4
+   Backup_Method: files
+   Mount_Flags: 1030, Mount_Options: discard,data=journal,commit=1
+
+/data | /dev/block/mmcblk0p41 | Size: 23222MB Used: 1205MB Free: 19321MB Backup Size: 1205MB
+   Flags: Can_Be_Mounted Can_Be_Wiped Can_Be_Backed_Up Wipe_During_Factory_Reset Wipe_Available_in_GUI IsPresent Can_Be_Encrypted Is_Encrypted Is_Decrypted Has_Data_Media Can_Encrypt_Backup Use_Userdata_Encryption Is_Storage Is_Settings_Storage 
+   Symlink_Path: /data/media/0
+   Symlink_Mount_Point: /sdcard
+   Primary_Block_Device: /dev/block/mmcblk0p41
+   Display_Name: Data
+   Storage_Name: Internal Storage
+   Backup_Path: /data
+   Backup_Name: data
+   Backup_Display_Name: Data
+   Storage_Path: /data/media/0
+   Current_File_System: f2fs
+   Fstab_File_System: f2fs
+   Backup_Method: files
+   Mount_Flags: 1030, Mount_Options: discard,flush_merge,reserve_root=134217,resgid=1065,inlinecrypt,alloc_mode=reuse,fsync_mode=nobarrier,checkpoint_merge
+   MTP_Storage_ID: 65537
+
+/misc | /dev/block/mmcblk0p3 | Size: 0MB
+   Flags: IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p3
+   Display_Name: misc
+   Storage_Name: misc
+   Backup_Path: /misc
+   Backup_Name: misc
+   Backup_Display_Name: misc
+   Storage_Path: /misc
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/boot | /dev/block/mmcblk0p33 | Size: 64MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/mmcblk0p33
+   Display_Name: Boot
+   Storage_Name: Boot
+   Backup_Path: /boot
+   Backup_Name: boot
+   Backup_Display_Name: Boot
+   Storage_Path: /boot
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/bootloader | /dev/block/mmcblk0p31 | Size: 2MB
+   Flags: IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p31
+   Display_Name: bootloader
+   Storage_Name: bootloader
+   Backup_Path: /bootloader
+   Backup_Name: bootloader
+   Backup_Display_Name: bootloader
+   Storage_Path: /bootloader
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/bootloader2 | /dev/block/mmcblk0p32 | Size: 2MB
+   Flags: IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p32
+   Display_Name: bootloader2
+   Storage_Name: bootloader2
+   Backup_Path: /bootloader2
+   Backup_Name: bootloader2
+   Backup_Display_Name: bootloader2
+   Storage_Path: /bootloader2
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/cache | /dev/block/mmcblk0p40 | Size: 402MB Used: 0MB Free: 402MB Backup Size: 0MB
+   Flags: Can_Be_Mounted Can_Be_Wiped Can_Be_Backed_Up Wipe_During_Factory_Reset Wipe_Available_in_GUI IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p40
+   Display_Name: Cache
+   Storage_Name: Cache
+   Backup_Path: /cache
+   Backup_Name: cache
+   Backup_Display_Name: Cache
+   Storage_Path: /cache
+   Current_File_System: ext4
+   Fstab_File_System: ext4
+   Backup_Method: files
+
+/cust | /dev/block/mmcblk0p7 | Size: 802MB Used: 562MB Free: 239MB Backup Size: 562MB
+   Flags: Can_Be_Mounted Can_Be_Wiped IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p7
+   Display_Name: Cust
+   Storage_Name: Cust
+   Backup_Path: /cust
+   Backup_Name: cust
+   Backup_Display_Name: Cust
+   Storage_Path: /cust
+   Current_File_System: ext4
+   Fstab_File_System: ext4
+   Backup_Method: files
+
+/cust_image | /dev/block/mmcblk0p7 | Size: 832MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/mmcblk0p7
+   Display_Name: Cust
+   Storage_Name: Cust
+   Backup_Path: /cust_image
+   Backup_Name: cust_image
+   Backup_Display_Name: Cust
+   Storage_Path: /cust_image
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/dtbo | /dev/block/mmcblk0p35 | Size: 8MB
+   Flags: IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p35
+   Display_Name: dtbo
+   Storage_Name: dtbo
+   Backup_Path: /dtbo
+   Backup_Name: dtbo
+   Backup_Display_Name: dtbo
+   Storage_Path: /dtbo
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/logo | /dev/block/mmcblk0p34 | Size: 8MB
+   Flags: Can_Be_Backed_Up IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p34
+   Display_Name: Boot Logo
+   Storage_Name: Boot Logo
+   Backup_Path: /logo
+   Backup_Name: logo
+   Backup_Display_Name: Boot Logo
+   Storage_Path: /logo
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/nvcfg | /dev/block/mmcblk0p11 | Size: 32MB
+   Flags: Can_Be_Backed_Up IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p11
+   Display_Name: nvcfg
+   Storage_Name: nvcfg
+   Backup_Path: /nvcfg
+   Backup_Name: nvcfg
+   Backup_Display_Name: nvcfg
+   Storage_Path: /nvcfg
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/nvdata | /dev/block/mmcblk0p12 | Size: 64MB
+   Flags: Can_Be_Backed_Up IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p12
+   Display_Name: nvdata
+   Storage_Name: nvdata
+   Backup_Path: /nvdata
+   Backup_Name: nvdata
+   Backup_Display_Name: nvdata
+   Storage_Path: /nvdata
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/nvram | /dev/block/mmcblk0p30 | Size: 64MB
+   Flags: Can_Be_Backed_Up IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p30
+   Display_Name: NVRAM
+   Storage_Name: NVRAM
+   Backup_Path: /nvram
+   Backup_Name: nvram
+   Backup_Display_Name: NVRAM
+   Storage_Path: /nvram
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/odm_image | /dev/block/dm-3 | Size: 1MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/dm-3
+   Display_Name: ODM Image
+   Storage_Name: ODM Image
+   Backup_Path: /odm_image
+   Backup_Name: odm_image
+   Backup_Display_Name: ODM Image
+   Storage_Path: /odm_image
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/persist | /dev/block/mmcblk0p18 | Size: 42MB Used: 0MB Free: 42MB Backup Size: 0MB
+   Flags: Can_Be_Mounted Can_Be_Wiped IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p18
+   Display_Name: Persist
+   Storage_Name: Persist
+   Backup_Path: /persist
+   Backup_Name: persist
+   Backup_Display_Name: Persist
+   Storage_Path: /persist
+   Current_File_System: ext4
+   Fstab_File_System: ext4
+   Backup_Method: files
+
+/persist_image | /dev/block/mmcblk0p18 | Size: 48MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/mmcblk0p18
+   Display_Name: Persist
+   Storage_Name: Persist
+   Backup_Path: /persist_image
+   Backup_Name: persist_image
+   Backup_Display_Name: Persist
+   Storage_Path: /persist_image
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/persistent | /dev/block/mmcblk0p10 | Size: 1MB
+   Flags: IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p10
+   Display_Name: persistent
+   Storage_Name: persistent
+   Backup_Path: /persistent
+   Backup_Name: persistent
+   Backup_Display_Name: persistent
+   Storage_Path: /persistent
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/product_image | /dev/block/dm-2 | Size: 1734MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/dm-2
+   Display_Name: Product Image
+   Storage_Name: Product Image
+   Backup_Path: /product_image
+   Backup_Name: product_image
+   Backup_Display_Name: Product Image
+   Storage_Path: /product_image
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/proinfo | /dev/block/mmcblk0p20 | Size: 3MB
+   Flags: IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p20
+   Display_Name: proinfo
+   Storage_Name: proinfo
+   Backup_Path: /proinfo
+   Backup_Name: proinfo
+   Backup_Display_Name: proinfo
+   Storage_Path: /proinfo
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/protect_f | /dev/block/mmcblk0p15 | Size: 8MB
+   Flags: Can_Be_Backed_Up IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p15
+   Display_Name: protect_f
+   Storage_Name: protect_f
+   Backup_Path: /protect_f
+   Backup_Name: protect_f
+   Backup_Display_Name: protect_f
+   Storage_Path: /protect_f
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/protect_s | /dev/block/mmcblk0p16 | Size: 10MB
+   Flags: Can_Be_Backed_Up IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p16
+   Display_Name: protect_s
+   Storage_Name: protect_s
+   Backup_Path: /protect_s
+   Backup_Name: protect_s
+   Backup_Display_Name: protect_s
+   Storage_Path: /protect_s
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/recovery | /dev/block/mmcblk0p2 | Size: 64MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/mmcblk0p2
+   Display_Name: Recovery
+   Storage_Name: Recovery
+   Backup_Path: /recovery
+   Backup_Name: recovery
+   Backup_Display_Name: Recovery
+   Storage_Path: /recovery
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/sdcard1 |  | Size: 0MB Used: 0MB Free: 0MB Backup Size: 0MB
+   Flags: Can_Be_Mounted Can_Be_Wiped Wipe_Available_in_GUI Removable Is_Storage 
+   Primary_Block_Device: /dev/block/mmcblk1p1
+   Alternate_Block_Device: /dev/block/mmcblk1
+   Display_Name: MicroSD Card
+   Storage_Name: MicroSD Card
+   Backup_Path: /sdcard1
+   Backup_Name: sdcard1
+   Backup_Display_Name: MicroSD Card
+   Storage_Path: /sdcard1
+   Current_File_System: auto
+   Fstab_File_System: auto
+   Backup_Method: files
+   Mount_Flags: 0, Mount_Options: utf8
+   MTP_Storage_ID: 65538
+
+/storage | /data/media/0 | Size: 23222MB Used: 3901MB Free: 19321MB Backup Size: 3901MB
+   Flags: Can_Be_Mounted Can_Be_Wiped Use_Rm_Rf Can_Be_Backed_Up Removable IsPresent 
+   Primary_Block_Device: /data/media/0
+   Display_Name: Internal Storage
+   Storage_Name: Internal Storage
+   Backup_Path: /storage
+   Backup_Name: storage
+   Backup_Display_Name: Internal Storage
+   Storage_Path: /storage
+   Current_File_System: f2fs
+   Fstab_File_System: f2fs
+   Backup_Method: files
+   Mount_Flags: 4096, Mount_Options: 
+
+/system_ext_image | /dev/block/dm-4 | Size: 924MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/dm-4
+   Display_Name: System EXT Image
+   Storage_Name: System EXT Image
+   Backup_Path: /system_ext_image
+   Backup_Name: system_ext_image
+   Backup_Display_Name: System EXT Image
+   Storage_Path: /system_ext_image
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/system_image | /dev/block/dm-0 | Size: 1313MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/dm-0
+   Display_Name: System Image
+   Storage_Name: System Image
+   Backup_Path: /system_image
+   Backup_Name: system_image
+   Backup_Display_Name: System Image
+   Storage_Path: /system_image
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/tee1 | /dev/block/mmcblk0p36 | Size: 5MB
+   Flags: IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p36
+   Display_Name: tee1
+   Storage_Name: tee1
+   Backup_Path: /tee1
+   Backup_Name: tee1
+   Backup_Display_Name: tee1
+   Storage_Path: /tee1
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/tee2 | /dev/block/mmcblk0p37 | Size: 8MB
+   Flags: IsPresent 
+   Primary_Block_Device: /dev/block/mmcblk0p37
+   Display_Name: tee2
+   Storage_Name: tee2
+   Backup_Path: /tee2
+   Backup_Name: tee2
+   Backup_Display_Name: tee2
+   Storage_Path: /tee2
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/usb_otg |  | Size: 0MB Used: 0MB Free: 0MB Backup Size: 0MB
+   Flags: Can_Be_Mounted Can_Be_Wiped Wipe_Available_in_GUI Removable Is_Storage 
+   Primary_Block_Device: /dev/block/sda1
+   Alternate_Block_Device: /dev/block/sdd
+   Display_Name: USB-Storage
+   Storage_Name: USB-Storage
+   Backup_Path: /usb_otg
+   Backup_Name: usb_otg
+   Backup_Display_Name: USB-Storage
+   Storage_Path: /usb_otg
+   Current_File_System: auto
+   Fstab_File_System: auto
+   Backup_Method: files
+   Mount_Flags: 0, Mount_Options: utf8
+   MTP_Storage_ID: 65539
+
+/vbmeta | /dev/block/mmcblk0p39 | Size: 8MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/mmcblk0p39
+   Display_Name: VBMeta
+   Storage_Name: VBMeta
+   Backup_Path: /vbmeta
+   Backup_Name: vbmeta
+   Backup_Display_Name: VBMeta
+   Storage_Path: /vbmeta
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/vbmeta_system | /dev/block/mmcblk0p8 | Size: 8MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/mmcblk0p8
+   Display_Name: VBMeta System
+   Storage_Name: VBMeta System
+   Backup_Path: /vbmeta_system
+   Backup_Name: vbmeta_system
+   Backup_Display_Name: VBMeta System
+   Storage_Path: /vbmeta_system
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/vbmeta_vendor | /dev/block/mmcblk0p9 | Size: 8MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/mmcblk0p9
+   Display_Name: VBMeta Vendor
+   Storage_Name: VBMeta Vendor
+   Backup_Path: /vbmeta_vendor
+   Backup_Name: vbmeta_vendor
+   Backup_Display_Name: VBMeta Vendor
+   Storage_Path: /vbmeta_vendor
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/vendor_image | /dev/block/dm-1 | Size: 626MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Primary_Block_Device: /dev/block/dm-1
+   Display_Name: Vendor Image
+   Storage_Name: Vendor Image
+   Backup_Path: /vendor_image
+   Backup_Name: vendor_image
+   Backup_Display_Name: Vendor Image
+   Storage_Path: /vendor_image
+   Current_File_System: emmc
+   Fstab_File_System: emmc
+   Backup_Method: dd
+
+/super | /dev/block/by-name/super | Size: 0MB
+   Flags: Can_Be_Backed_Up IsPresent Can_Flash_Img 
+   Alternate_Block_Device: /dev/block/by-name/super
+   Display_Name: super
+   Backup_Path: /super
+   Backup_Name: super
+   Backup_Display_Name: Super (system system_ext vendor odm)
+   Current_File_System: emmc
+   Backup_Method: dd
+
+I:Path /cache/recovery/log.gz does not exist. Unable to copy file to /cache/recovery/last_log.gz
+I:Attempt to load settings from settings file...
+I:InfoManager file '/sdcard/Fox/.foxs' not found.
+I:Backup folder set to '/data/media/0/Fox/BACKUPS/SOPJYDWW7XFYQK89'
+I:Version number saved to '/cache/recovery/.version'
+I:Unable to mount '/sdcard1'
+I:Actual block device: '', current file system: 'auto'
+I:Unable to mount '/usb_otg'
+I:Actual block device: '', current file system: 'auto'
+I:TWFunc::Set_Brightness: Setting brightness control to 1024
+I:PassBak: Loaded backup
+--------------------------
+Welcome to OrangeFox Recovery!
+[Release]   : R12.0_7
+[Variant]   : default
+[Codebase]  : 32, 2026-12-05 (0a2a5b476)
+[Branch]    : fox_12.1
+[Build date]: Thu Dec 10 13:28:06 2026
+[Build type]: Stable
+[Support]   : https://t.me/OrangeFoxChat
+
+OrangeFox websites:
+[Downloads] : https://orangefox.download/
+[Guides/FAQ]: https://wiki.orangefox.tech/guides/
+--------------------------
+I:DEBUG: OrangeFox: the startup script has been executed.
+* Storage is encrypted
+* Platform:   blossom
+* Device:     blossom (blossom)
+* Dynamic:    yes
+* Custom ROM (SDK:37, Android 17)
+* CQ2A.261029.001-CP2A.260605.016 dev-keys
+* (1796765178)
+* Fingerprint: google/blossom/blossom:17/CP2A.260105.004.E1/14587043:user/release-keys
+--------------------------
+I:ROM Status: CQ2A.261029.001-CP2A.260605.016 dev-keys
+I:Error making /sdcard/Fox directory: Required key not available
+I:Error making /sdcard/Fox directory: Required key not available
+I:Themes version: 2.0
+I:ADB & MTP disabled by maintainer
+I cannot load settings from encrypted device. I will try to save some settings to /data/recovery/Fox
+I:Attempt to load settings from settings file...
+I:InfoManager file '/data/recovery/Fox/.foxs' not found.
+I:Backup folder set to '/data/media/0/Fox/BACKUPS/SOPJYDWW7XFYQK89'
+I:Version number saved to '/cache/recovery/.version'
+I:Unable to mount '/sdcard1'
+I:Actual block device: '', current file system: 'auto'
+I:Unable to mount '/usb_otg'
+I:Actual block device: '', current file system: 'auto'
+I:TWFunc::Set_Brightness: Setting brightness control to 1024
+I:PassBak: Loaded backup
+I:Starting Adb Backup FIFO
+I:PassBak: Loaded backup
+I:OrangeFox: Disabling stock recovery [search-dir=/system_root/system]...
+I:OrangeFox: checking /system_root/system ...
+I:OrangeFox: checking /system ...
+I:OrangeFox: checking /vendor ...
+I:PageManager::LoadFileToBuffer loading filename: '/twres/languages/en.xml' directly
+parsing languageFile
+parsing languageFile done
+I:Translating partition display names
+I:Backup folder set to '/data/media/0/Fox/BACKUPS/SOPJYDWW7XFYQK89'
+I:Switching packages (OrangeFox)
+I:Set page: 'main'
+I:Set overlay: ''
+I:Set page: 'clear_vars'
+I:Set page: 'ext_custom_status'
+I:operation_start: 'Start MTP'
+I:sending message to add 65537 '/data/media/0' 'Internal Storage'
+I:Message sent, add storage ID: 65537 '/data/media/0'
+I:[MTP] Starting MTP
+I:operation_end - status=0
+I:Set overlay: ''
+I:operation_start: 'ADB'
+I:Set page: 'clear_vars'
+I:Set page: 'navbar'
+I:Set page: 'filemanagerlist'
+I:operation_end - status=0
+I:[MTP] created new mtpserver object
+E:[MTP] Failed to start usb driver!
+I:[MTP] mtppipe add storage 65537 '/data/media/0'
+I:TWFunc::Set_Brightness: Setting brightness control to 5
+I:TWFunc::Set_Brightness: Setting brightness control to 0
+I:TWFunc::Set_Brightness: Setting brightness control to 1024
+I:Set overlay: ''
+I:Set page: 'advanced'
+I:Set page: 'fox_other_additions'
+I:Set page: 'advanced'
+I:Set page: 'mount'
+I:Set page: 'advanced'
+I:Set page: 'filemanagerlist'
+I:Set page: 'filemanagerlist'
+I:Set page: 'advanced'
+I:Set page: 'mount'
+I:Set page: 'advanced'
+I:Set page: 'fox_other_additions'
+I:Set page: 'terminal'
+I:TWFunc::Set_Brightness: Setting brightness control to 5
