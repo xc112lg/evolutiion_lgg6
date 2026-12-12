@@ -1,0 +1,165 @@
+2026/12/12 05:34:31.431703 build/soong/ui/logger/logger.go:307: $OUT/.ninja_log doesn't exist, use HINT_FROM_SOONG instead
+2026/12/12 05:34:31.432008 build/soong/ui/logger/logger.go:300: "locale" executing "/usr/bin/locale" [locale -a]
+2026/12/12 05:34:31.433204 build/soong/ui/logger/logger.go:300: "locale" finished with exit code 0 (1ms real, 0s user, 1ms system, 11MB maxrss)
+2026/12/12 05:34:31.434576 build/soong/ui/logger/logger.go:293: Command Line: 
+2026/12/12 05:34:31.434585 build/soong/ui/logger/logger.go:300:   [0] /home/xc112lg/blossom-17-build/out/soong_ui
+2026/12/12 05:34:31.434589 build/soong/ui/logger/logger.go:300:   [1] --build-mode
+2026/12/12 05:34:31.434592 build/soong/ui/logger/logger.go:300:   [2] --all-modules
+2026/12/12 05:34:31.434595 build/soong/ui/logger/logger.go:300:   [3] --dir=/home/xc112lg/blossom-17-build
+2026/12/12 05:34:31.434597 build/soong/ui/logger/logger.go:300:   [4] bacon
+2026/12/12 05:34:31.434600 build/soong/ui/logger/logger.go:300:   [5] -j24
+2026/12/12 05:34:31.435099 build/soong/ui/logger/logger.go:300: Detected 62.8 GB total RAM
+2026/12/12 05:34:31.435264 build/soong/ui/logger/logger.go:300: Parallelism (local/remote/highmem): 24/900/2
+2026/12/12 05:34:31.435269 build/soong/ui/logger/logger.go:300: Current file limits: 1048576 soft, 1048576 hard
+2026/12/12 05:34:31.435274 build/soong/ui/logger/logger.go:300: Took 136ms to start up.
+2026/12/12 05:34:32.254872 build/soong/ui/logger/logger.go:307: Starting build with args: [bacon]
+2026/12/12 05:34:32.254925 build/soong/ui/logger/logger.go:307: Environment: [SHELL=/bin/bash ORIGINAL_PWD=/home/xc112lg/blossom-17-build RBE_SIGNAPK=1 ANDROID_PYTHONPATH=/home/xc112lg/blossom-17-build/development/python-packages/adb:/home/xc112lg/blossom-17-build/development/python-packages/gdbrunner:/home/xc112lg/blossom-17-build/development/python-packages: RBE_CXX=1 BUILD_ENV_SEQUENCE_NUMBER=13 ANDROID_SOONG_HOST_OUT=/home/xc112lg/blossom-17-build/out/host/linux-x86 TERM_PROGRAM_VERSION=3.2a RBE_use_rpc_credentials=false RBE_JAVA_POOL=default TMUX=/tmp/tmux-1004/default,548238,13 TARGET_BOARD_PLATFORM=mt6765 BUILDBUDDY_API_KEY=TiSwe8UkxFNSWaPi0LaQ RBE_TURBINE_EXEC_STRATEGY=remote_local_fallback RBE_remote_headers=x-buildbuddy-api-key=TiSwe8UkxFNSWaPi0LaQ RBE_R8_EXEC_STRATEGY=remote_local_fallback USE_CCACHE=1 RBE_DIR=/home/xc112lg/blossom-17-build/prebuilts/remoteexecution-client/buildbuddyfix RBE_download_buffer_size=50000 RBE_CXX_EXEC_STRATEGY=remote_local_fallback GH_TOKEN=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 RBE_D8_EXEC_STRATEGY=remote_local_fallback RBE_use_unified_uploads=true RBE_JAVAC=1 RBE_METALAVA=1 GIT_CONFIG_GLOBAL=/home/xc112lg/blossom-17-build/.gitconfig NINJA_REMOTE_NUM_JOBS=900 TELEGRAM_CHAT_ID=6492237016 TARGET_RELEASE=cp2a RBE_JAVAC_EXEC_STRATEGY=remote_local_fallback RBE_METALAVA_EXEC_STRATEGY=remote_local_fallback RBE_CXX_LINKS=1 LOGNAME=xc112lg XDG_SESSION_TYPE=tty RBE_experimental_goma_deps_cache=true RBE_METALAVA_POOL=default CCACHE_DIR=/home/xc112lg/.ccache MOTD_SHOWN=pam RBE_R8=1 HOME=/home/xc112lg RBE_TURBINE=1 TELEGRAM_BOT_TOKEN=8485121200:AAG-DeUxzzpRDr6_-gZJ7JNTLZ0Yl9Wsu98 RUST_AOSP_PREBUILTS_VERSION=1.93.1 GITHUB_OWNER=xc112lg RBE_CXX_LINKS_EXEC_STRATEGY=remote_local_fallback ANDROID_KEY_PATH=/home/xc112lg/blossom-17-build/vendor/lineage-priv/keys SSH_CONNECTION=188.214.125.77 49930 10.0.0.169 22 RBE_LINT_POOL=default LINEAGE_BUILD=blossom TARGET_BUILD_APPS= RBE_ZIP=1 XDG_SESSION_CLASS=user TARGET_BUILD_TYPE=release PYTHONPATH=/home/xc112lg/blossom-17-build/development/python-packages/adb:/home/xc112lg/blossom-17-build/development/python-packages/gdbrunner:/home/xc112lg/blossom-17-build/development/python-packages: TERM=screen RBE_JAR_EXEC_STRATEGY=remote_local_fallback RBE_use_unified_downloads=true RBE_enable_deps_cache=true LLVM_AOSP_PREBUILTS_VERSION=clang-r596125 USER=xc112lg RBE_deps_cache_max_mb=2048 TMUX_PANE=%13 RBE_cas_concurrency=100 WITH_GMS=false TOP=/home/xc112lg/blossom-17-build BUILD_USERNAME=android-build RBE_experimental_goma_deps_cache_size=500000 TRACE_BEGIN_SOONG=1797053671299080041 SHLVL=5 CCACHE_EXEC=/usr/bin/ccache XDG_SESSION_ID=788 RBE_JAR=1 BUILD_HOSTNAME=ff91c1d1b806 XDG_RUNTIME_DIR=/run/user/1004 SKIP_ABI_CHECKS=true RBE_SIGNAPK_EXEC_STRATEGY=remote_local_fallback SSH_CLIENT=188.214.125.40 45956 22 RBE_ZIP_EXEC_STRATEGY=remote_local_fallback RBE_service_no_auth=true RBE_service=remote.buildbuddy.io:443 XDG_DATA_DIRS=/usr/local/share:/usr/share:/var/lib/snapd/desktop DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/1004/bus TARGET_PRODUCT=lineage_blossom USE_THINLTO_CACHE=true SSH_TTY=/dev/pts/9 TARGET_BUILD_VARIANT=user TELEGRAPH_TOKEN=2524b82b04e655726ea672fb3d4baa82116eccdf630443d7ecb4e328d5d5 NETWORK_FILE_SYSTEM_TYPE=local RBE_D8=1 _JAVA_OPTIONS=-XX:+UseParallelGC -Xms4g -Xmx16g -XX:MaxMetaspaceSize=1g OUT=/home/xc112lg/blossom-17-build/out/target/product/blossom OLDPWD=/home/xc112lg/blossom-17-build TERM_PROGRAM=tmux SOONG_GENERATES_NINJA_HINT=depend OUT_DIR=out USE_RBE=true USE_REWRAPPER=true PYTHONDONTWRITEBYTECODE=1 TMPDIR=/home/xc112lg/blossom-17-build/out/soong/.temp ASAN_SYMBOLIZER_PATH=/home/xc112lg/blossom-17-build/prebuilts/clang/host/linux-x86/llvm-binutils-stable/llvm-symbolizer LC_MESSAGES=en_US.UTF-8 LANG=C.UTF-8 JAVA_HOME=/home/xc112lg/blossom-17-build/prebuilts/jdk/jdk21/linux-x86 ANDROID_JAVA_HOME=prebuilts/jdk/jdk21/linux-x86 ANDROID_JAVA8_HOME=prebuilts/jdk/jdk8/linux-x86 PATH=/home/xc112lg/blossom-17-build/prebuilts/jdk/jdk21/linux-x86/bin:/home/xc112lg/blossom-17-build/build/soong/bin:/home/xc112lg/blossom-17-build/out/host/linux-x86/bin:/home/xc112lg/blossom-17-build/prebuilts/clang/host/linux-x86/llvm-binutils-stable:/home/xc112lg/blossom-17-build/prebuilts/asuite/acloud/linux-x86:/home/xc112lg/blossom-17-build/prebuilts/asuite/aidegen/linux-x86:/home/xc112lg/blossom-17-build/prebuilts/asuite/atest/linux-x86:/home/xc112lg/blossom-17-build/prebuilts/jdk/jdk21/linux-x86/bin:/home/xc112lg/blossom-17-build/build/soong/bin:/home/xc112lg/blossom-17-build/build/bazel/bin:/home/xc112lg/blossom-17-build/development/scripts:/home/xc112lg/blossom-17-build/prebuilts/devtools/tools:/home/xc112lg/blossom-17-build/prebuilts/misc/linux-x86/dtc:/home/xc112lg/blossom-17-build/prebuilts/misc/linux-x86/libufdt:/home/xc112lg/blossom-17-build/prebuilts/android-emulator/linux-x86_64:/home/xc112lg/.codex/packages/standalone/releases/0.174.0-x86_64-unknown-linux-musl/codex-path:/home/xc112lg/.local/bin:/home/xc112lg/.codex/tmp/arg0-linux/codex-arg0zAqRL4:/home/xc112lg/.codex/packages/standalone/releases/0.174.0-x86_64-unknown-linux-musl/codex-path:/home/xc112lg/.local/bin:/home/xc112lg/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin UNZIP_DISABLE_ZIPBOMB_DETECTION=TRUE BUILD_DATETIME_FILE=out/build_date.txt PWD=/home/xc112lg/blossom-17-build RBE_re_proxy=/home/xc112lg/blossom-17-build/prebuilts/remoteexecution-client/buildbuddyfix/reproxy RBE_exec_root=/home/xc112lg/blossom-17-build RBE_output_dir=out/soong/rbe RBE_cache_dir=out/soong/rbe RBE_download_tmp_dir=out/soong/rbe RBE_platform=container-image=docker://gcr.io/androidbuild-re-dockerimage/android-build-remoteexec-image@sha256:1eb7f64b9e17102b970bd7a1af7daaebdb01c3fb777715899ef462d6c6d01a45 RBE_server_address=unix:///home/xc112lg/blossom-17-build/out/soong/rbe/reproxy_137.sock RBE_proxy_log_dir=out/soong/rbe RBE_max_listen_size_kb=16384 RBE_local_resource_fraction=1.00 RBE_use_application_default_credentials=true RBE_log_dir=out/soong/rbe]
+2026/12/12 05:34:32.254986 build/soong/ui/logger/logger.go:300: Total RAM: 62.8GB
+2026/12/12 05:34:32.283998 build/soong/ui/logger/logger.go:300: "dumpvars" executing "prebuilts/build-tools/linux-x86/bin/ckati" [prebuilts/build-tools/linux-x86/bin/ckati -f build/make/core/config.mk --color_warnings --kati_stats dump-many-vars MAKECMDGOALS=]
+2026/12/12 05:34:32.284348 build/soong/ui/logger/logger.go:300: "ulimit -u" executing "/usr/bin/bash" [bash -c ulimit -u]
+2026/12/12 05:34:32.286273 build/soong/ui/logger/logger.go:300: "ulimit -u" finished with exit code 0 (2ms real, 1ms user, 1ms system, 536MB maxrss)
+2026/12/12 05:34:32.286285 build/soong/ui/logger/logger.go:293: 256694
+2026/12/12 05:34:32.286297 build/soong/ui/logger/logger.go:293: done
+2026/12/12 05:34:32.286370 build/soong/ui/logger/logger.go:300: "ulimit -n" executing "/usr/bin/bash" [bash -c ulimit -n]
+2026/12/12 05:34:32.288115 build/soong/ui/logger/logger.go:300: "ulimit -n" finished with exit code 0 (2ms real, 0s user, 2ms system, 536MB maxrss)
+2026/12/12 05:34:32.288124 build/soong/ui/logger/logger.go:293: 1048576
+2026/12/12 05:34:32.288127 build/soong/ui/logger/logger.go:293: done
+2026/12/12 05:34:32.288371 build/soong/ui/build/rbe.go:54: rbe command "bootstrap" not found
+2026/12/12 05:34:33.134812 build/soong/ui/logger/logger.go:300: "dumpvars" finished with exit code 0 (851ms real, 621ms user, 343ms system, 536MB maxrss)
+2026/12/12 05:34:33.134851 build/soong/ui/logger/logger.go:307: PRODUCT_RELEASE_CONFIG_MAPS 
+2026/12/12 05:34:33.135021 build/soong/ui/logger/logger.go:300: "dumpvars" executing "prebuilts/build-tools/linux-x86/bin/ckati" [prebuilts/build-tools/linux-x86/bin/ckati -f build/make/core/config.mk --color_warnings --kati_stats dump-many-vars MAKECMDGOALS=bacon]
+2026/12/12 05:34:34.158482 build/soong/ui/logger/logger.go:300: "dumpvars" finished with exit code 0 (1.023s real, 687ms user, 452ms system, 536MB maxrss)
+2026/12/12 05:34:34.158576 build/soong/ui/logger/logger.go:307: NINJA_GOALS bacon
+2026/12/12 05:34:34.158587 build/soong/ui/logger/logger.go:307: KATI_GOALS 
+2026/12/12 05:34:34.158591 build/soong/ui/logger/logger.go:307: TARGET_DEVICE blossom
+2026/12/12 05:34:34.158594 build/soong/ui/logger/logger.go:307: TARGET_DEVICE_DIR device/xiaomi/blossom
+2026/12/12 05:34:34.158597 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_DUP_RULES 
+2026/12/12 05:34:34.158600 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_NETWORK 
+2026/12/12 05:34:34.158603 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_NINJA_USES_ENV_VARS 
+2026/12/12 05:34:34.158606 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_SRC_DIR_IS_WRITABLE true
+2026/12/12 05:34:34.158609 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_SRC_DIR_RW_ALLOWLIST 
+2026/12/12 05:34:34.158611 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_MISSING_OUTPUTS 
+2026/12/12 05:34:34.158616 build/soong/ui/logger/logger.go:307: PRODUCT_SOONG_ONLY 
+2026/12/12 05:34:34.158618 build/soong/ui/logger/logger.go:307: PRODUCT_SOONG_INCREMENTAL_ANALYSIS 
+2026/12/12 05:34:34.158621 build/soong/ui/logger/logger.go:307: TARGET_BUILD_TYPE release
+2026/12/12 05:34:34.158624 build/soong/ui/logger/logger.go:307: HOST_ARCH x86_64
+2026/12/12 05:34:34.158627 build/soong/ui/logger/logger.go:307: HOST_2ND_ARCH x86
+2026/12/12 05:34:34.158629 build/soong/ui/logger/logger.go:307: HOST_CROSS_ARCH x86
+2026/12/12 05:34:34.158632 build/soong/ui/logger/logger.go:307: HOST_CROSS_2ND_ARCH x86_64
+2026/12/12 05:34:34.158635 build/soong/ui/logger/logger.go:307: HOST_BUILD_TYPE release
+2026/12/12 05:34:34.158638 build/soong/ui/logger/logger.go:307: DEFAULT_WARNING_BUILD_MODULE_TYPES 
+2026/12/12 05:34:34.158643 build/soong/ui/logger/logger.go:307: DEFAULT_ERROR_BUILD_MODULE_TYPES BUILD_COPY_HEADERS BUILD_HOST_EXECUTABLE BUILD_HOST_SHARED_LIBRARY BUILD_HOST_STATIC_LIBRARY
+2026/12/12 05:34:34.158646 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_PREBUILT_ELF_FILES true
+2026/12/12 05:34:34.158648 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_TREBLE_SYSPROP_NEVERALLOW 
+2026/12/12 05:34:34.158651 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_COPY_HEADERS 
+2026/12/12 05:34:34.158654 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_EXECUTABLE 
+2026/12/12 05:34:34.158656 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_FUZZ_TEST 
+2026/12/12 05:34:34.158659 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_HEADER_LIBRARY 
+2026/12/12 05:34:34.158662 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_HOST_EXECUTABLE 
+2026/12/12 05:34:34.158667 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_HOST_JAVA_LIBRARY 
+2026/12/12 05:34:34.158669 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_HOST_PREBUILT 
+2026/12/12 05:34:34.158682 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_HOST_SHARED_LIBRARY 
+2026/12/12 05:34:34.158685 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_HOST_STATIC_LIBRARY 
+2026/12/12 05:34:34.158688 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_JAVA_LIBRARY 
+2026/12/12 05:34:34.158691 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_MULTI_PREBUILT 
+2026/12/12 05:34:34.158694 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_NATIVE_TEST 
+2026/12/12 05:34:34.158696 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_NOTICE_FILE 
+2026/12/12 05:34:34.158699 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_PACKAGE 
+2026/12/12 05:34:34.158702 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_PHONY_PACKAGE 
+2026/12/12 05:34:34.158705 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_PREBUILT 
+2026/12/12 05:34:34.158707 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_RRO_PACKAGE 
+2026/12/12 05:34:34.158710 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_SHARED_LIBRARY 
+2026/12/12 05:34:34.158713 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_STATIC_JAVA_LIBRARY 
+2026/12/12 05:34:34.158715 build/soong/ui/logger/logger.go:307: BUILD_BROKEN_USES_BUILD_STATIC_LIBRARY 
+2026/12/12 05:34:34.158718 build/soong/ui/logger/logger.go:307: RELEASE_BUILD_EXECUTION_METRICS 
+2026/12/12 05:34:34.158721 build/soong/ui/logger/logger.go:307: RELEASE_USE_RKATI 
+2026/12/12 05:34:34.158724 build/soong/ui/logger/logger.go:307: RELEASE_BUILD_WITH_JDK_25 
+2026/12/12 05:34:34.158726 build/soong/ui/logger/logger.go:307: RELEASE_SOONG_INCREMENTAL_ANALYSIS true
+2026/12/12 05:34:34.158729 build/soong/ui/logger/logger.go:307: SOONG_INCREMENTAL_ANALYSIS 
+2026/12/12 05:34:34.158732 build/soong/ui/logger/logger.go:307: TARGET_PRODUCT lineage_blossom
+2026/12/12 05:34:34.158734 build/soong/ui/logger/logger.go:307: TARGET_BUILD_VARIANT user
+2026/12/12 05:34:34.158737 build/soong/ui/logger/logger.go:307: TARGET_BUILD_APPS 
+2026/12/12 05:34:34.158740 build/soong/ui/logger/logger.go:307: TARGET_BUILD_UNBUNDLED 
+2026/12/12 05:34:34.158742 build/soong/ui/logger/logger.go:307: PRODUCT_RELEASE_CONFIG_MAPS 
+2026/12/12 05:34:34.158747 build/soong/ui/logger/logger.go:307: CC_WRAPPER /usr/bin/ccache /home/xc112lg/blossom-17-build/prebuilts/remoteexecution-client/buildbuddyfix/rewrapper --labels=type=compile,lang=cpp,compiler=clang --env_var_allowlist=PWD --exec_strategy=remote_local_fallback --platform=container-image=docker://gcr.io/androidbuild-re-dockerimage/android-build-remoteexec-image@sha256:1eb7f64b9e17102b970bd7a1af7daaebdb01c3fb777715899ef462d6c6d01a45,Pool=default --compare=false
+2026/12/12 05:34:34.158749 build/soong/ui/logger/logger.go:307: CXX_WRAPPER /usr/bin/ccache /home/xc112lg/blossom-17-build/prebuilts/remoteexecution-client/buildbuddyfix/rewrapper --labels=type=compile,lang=cpp,compiler=clang --env_var_allowlist=PWD --exec_strategy=remote_local_fallback --platform=container-image=docker://gcr.io/androidbuild-re-dockerimage/android-build-remoteexec-image@sha256:1eb7f64b9e17102b970bd7a1af7daaebdb01c3fb777715899ef462d6c6d01a45,Pool=default --compare=false
+2026/12/12 05:34:34.158753 build/soong/ui/logger/logger.go:307: RBE_WRAPPER /home/xc112lg/blossom-17-build/prebuilts/remoteexecution-client/buildbuddyfix/rewrapper
+2026/12/12 05:34:34.158756 build/soong/ui/logger/logger.go:307: JAVAC_WRAPPER /home/xc112lg/blossom-17-build/prebuilts/remoteexecution-client/buildbuddyfix/rewrapper --labels=type=compile,lang=java,compiler=javac --exec_strategy=remote_local_fallback --platform=container-image=docker://gcr.io/androidbuild-re-dockerimage/android-build-remoteexec-image@sha256:1eb7f64b9e17102b970bd7a1af7daaebdb01c3fb777715899ef462d6c6d01a45,Pool=default
+2026/12/12 05:34:34.158760 build/soong/ui/logger/logger.go:307: R8_WRAPPER /home/xc112lg/blossom-17-build/prebuilts/remoteexecution-client/buildbuddyfix/rewrapper --labels=type=compile,compiler=r8 --exec_strategy=remote_local_fallback --platform=container-image=docker://gcr.io/androidbuild-re-dockerimage/android-build-remoteexec-image@sha256:1eb7f64b9e17102b970bd7a1af7daaebdb01c3fb777715899ef462d6c6d01a45,Pool=default --inputs=out/host/linux-x86/framework/r8.jar,build/make/core/proguard_basic_keeps.flags --toolchain_inputs=prebuilts/jdk/jdk21/linux-x86/bin/java
+2026/12/12 05:34:34.158767 build/soong/ui/logger/logger.go:307: D8_WRAPPER /home/xc112lg/blossom-17-build/prebuilts/remoteexecution-client/buildbuddyfix/rewrapper --labels=type=compile,compiler=d8 --exec_strategy=remote_local_fallback --platform=container-image=docker://gcr.io/androidbuild-re-dockerimage/android-build-remoteexec-image@sha256:1eb7f64b9e17102b970bd7a1af7daaebdb01c3fb777715899ef462d6c6d01a45,Pool=default --inputs=out/host/linux-x86/framework/d8.jar --toolchain_inputs=prebuilts/jdk/jdk21/linux-x86/bin/java
+2026/12/12 05:34:34.158770 build/soong/ui/logger/logger.go:307: CCACHE_COMPILERCHECK content
+2026/12/12 05:34:34.158773 build/soong/ui/logger/logger.go:307: CCACHE_SLOPPINESS time_macros,include_file_mtime,file_macro
+2026/12/12 05:34:34.158776 build/soong/ui/logger/logger.go:307: CCACHE_BASEDIR /
+2026/12/12 05:34:34.158779 build/soong/ui/logger/logger.go:307: CCACHE_CPP2 true
+2026/12/12 05:34:34.158782 build/soong/ui/logger/logger.go:307: TOOLCHAIN_RUSAGE_OUTPUT 
+2026/12/12 05:34:34.158785 build/soong/ui/logger/logger.go:307: LINEAGE_DISPLAY_VERSION RisingOS-9-VANILLA-COMMUNITY-blossom
+2026/12/12 05:34:34.158788 build/soong/ui/logger/logger.go:307: RISING_BUILDTYPE COMMUNITY
+2026/12/12 05:34:34.158790 build/soong/ui/logger/logger.go:307: RISING_CODENAME elefthería
+2026/12/12 05:34:34.158793 build/soong/ui/logger/logger.go:307: RISING_FLAVOR CinnamonBun
+2026/12/12 05:34:34.158796 build/soong/ui/logger/logger.go:307: RISING_MAINTAINER 
+2026/12/12 05:34:34.158799 build/soong/ui/logger/logger.go:307: RISING_PACKAGE_TYPE VANILLA
+2026/12/12 05:34:34.158801 build/soong/ui/logger/logger.go:307: RISING_VERSION 9
+2026/12/12 05:34:34.158804 build/soong/ui/logger/logger.go:307: RISING_BUILD_DATE 261212-0534
+2026/12/12 05:34:34.158807 build/soong/ui/logger/logger.go:307: LINEAGE_BUILD blossom
+2026/12/12 05:34:34.158810 build/soong/ui/logger/logger.go:307: PRODUCT_INCLUDE_TAGS 
+2026/12/12 05:34:34.158813 build/soong/ui/logger/logger.go:307: PRODUCT_SOURCE_ROOT_DIRS -kernel/platform -prebuilts/misc/protobuf_vendorcompat
+2026/12/12 05:34:34.158816 build/soong/ui/logger/logger.go:307: TARGET_PRODUCT lineage_blossom
+2026/12/12 05:34:34.158819 build/soong/ui/logger/logger.go:307: TARGET_BUILD_VARIANT user
+2026/12/12 05:34:34.158822 build/soong/ui/logger/logger.go:307: TARGET_BUILD_APPS 
+2026/12/12 05:34:34.158825 build/soong/ui/logger/logger.go:307: TARGET_BUILD_UNBUNDLED 
+2026/12/12 05:34:34.158827 build/soong/ui/logger/logger.go:307: TARGET_ARCH arm64
+2026/12/12 05:34:34.158830 build/soong/ui/logger/logger.go:307: TARGET_ARCH_VARIANT armv8-a
+2026/12/12 05:34:34.158833 build/soong/ui/logger/logger.go:307: TARGET_CPU_VARIANT cortex-a53
+2026/12/12 05:34:34.158835 build/soong/ui/logger/logger.go:307: TARGET_2ND_ARCH arm
+2026/12/12 05:34:34.158838 build/soong/ui/logger/logger.go:307: TARGET_2ND_ARCH_VARIANT armv8-a
+2026/12/12 05:34:34.158841 build/soong/ui/logger/logger.go:307: TARGET_2ND_CPU_VARIANT cortex-a53
+2026/12/12 05:34:34.158844 build/soong/ui/logger/logger.go:307: WITH_GMS false
+2026/12/12 05:34:34.158852 build/soong/ui/logger/logger.go:307: TARGET_ASI 
+2026/12/12 05:34:34.158854 build/soong/ui/logger/logger.go:307: BUILD_ID CP2A.260605.016
+2026/12/12 05:34:34.158857 build/soong/ui/logger/logger.go:307: PLATFORM_SECURITY_PATCH 2026-12-01
+2026/12/12 05:34:34.158860 build/soong/ui/logger/logger.go:307: OUT_DIR out
+2026/12/12 05:34:34.158863 build/soong/ui/logger/logger.go:307: SOONG_SDK_SNAPSHOT_TARGET_BUILD_RELEASE 
+2026/12/12 05:34:34.158865 build/soong/ui/logger/logger.go:307: PRODUCT_IS_ATV 
+2026/12/12 05:34:34.158868 build/soong/ui/logger/logger.go:307: PRODUCT_IS_AUTOMOTIVE 
+2026/12/12 05:34:34.158871 build/soong/ui/logger/logger.go:307: WITH_SU 
+2026/12/12 05:34:34.158873 build/soong/ui/logger/logger.go:307: GMS_MAKEFILE 
+2026/12/12 05:34:34.158880 build/soong/ui/logger/logger.go:307: MAINLINE_MODULES_MAKEFILE 
+2026/12/12 05:34:34.158883 build/soong/ui/logger/logger.go:307: PRODUCT_SOONG_NAMESPACES hardware/google/interfaces hardware/google/pixel hardware/google/pixel/usb hardware/mediatek hardware/mediatek/libmtkperf_client hardware/google/pixel/pixelstats hardware/google/pixel/power-libperfmgr hardware/google/pixel/thermal hardware/lineage/interfaces/power-libperfmgr device/xiaomi/blossom vendor/xiaomi/blossom vendor/xiaomi/miuicamera hardware/dolby vendor/rising/properties vendor/rising/packages vendor/rising/version vendor/rising/overlays vendor/rising/prebuilts vendor/rising/common vendor/rising/vars vendor/bcr
+2026/12/12 05:34:34.158886 build/soong/ui/logger/logger.go:307: PRODUCT_DEFAULT_DEV_CERTIFICATE 
+2026/12/12 05:34:34.158889 build/soong/ui/logger/logger.go:307: DEFAULT_SYSTEM_DEV_CERTIFICATE build/make/target/product/security/testkey
+2026/12/12 05:34:34.158892 build/soong/ui/logger/logger.go:307: JAVA_HOME /home/xc112lg/blossom-17-build/prebuilts/jdk/jdk21/linux-x86
+2026/12/12 05:34:34.158896 build/soong/ui/logger/logger.go:307: OUT_DIR out
+2026/12/12 05:34:34.158900 build/soong/ui/logger/logger.go:307: RBE_container_image docker://gcr.io/androidbuild-re-dockerimage/android-build-remoteexec-image@sha256:1eb7f64b9e17102b970bd7a1af7daaebdb01c3fb777715899ef462d6c6d01a45
+2026/12/12 05:34:34.158903 build/soong/ui/logger/logger.go:307: RELEASE_BUILD_CLANG_VERSION clang-r596125
+2026/12/12 05:34:34.158906 build/soong/ui/logger/logger.go:307: PRODUCT_RELEASE_CONFIG_MAPS 
+2026/12/12 05:34:34.750234 build/soong/ui/logger/logger.go:300: "soong bootstrap" executing "prebuilts/build-tools/linux-x86/bin/ninja" [prebuilts/build-tools/linux-x86/bin/ninja -d keepdepfile -d stats -o usesphonyoutputs=yes -o preremoveoutputs=yes -w dupbuild=err -w outputdir=err -w missingoutfile=err -j 24 --frontend_file out/.ninja_fifo -f out/soong/bootstrap.ninja out/soong/build.lineage_blossom.ninja]
+2026/12/12 05:38:31.763365 build/soong/ui/logger/logger.go:300: "soong bootstrap" finished with exit code 0 (3m57.013s real, 1h5m6.05s user, 2m53.238s system, 37207MB maxrss)
+2026/12/12 05:38:31.785157 build/soong/ui/logger/logger.go:300: "kati" executing "prebuilts/build-tools/linux-x86/bin/ckati" [prebuilts/build-tools/linux-x86/bin/ckati --ninja --ninja_dir=out --ninja_suffix=-lineage_blossom-cleanspec --no_ninja_prelude --use_ninja_phony_output --regen --ignore_optional_include=out/%.P --detect_android_echo --color_warnings --gen_all_targets --use_find_emulator --werror_find_emulator --no_builtin_rules --werror_suffix_rules --werror_real_to_phony --top_level_phony --werror_phony_looks_real --werror_writable --kati_stats --werror_implicit_rules --werror_overriding_commands -f build/make/core/cleanbuild.mk SOONG_MAKEVARS_MK=out/soong/make_vars-lineage_blossom.mk TARGET_DEVICE_DIR=device/xiaomi/blossom --default_pool=local_pool]
+2026/12/12 05:38:33.436519 build/soong/ui/logger/logger.go:300: "kati" finished with exit code 0 (1.651s real, 710ms user, 451ms system, 569MB maxrss)
+2026/12/12 05:38:33.436818 build/soong/ui/logger/logger.go:300: "kati" executing "prebuilts/build-tools/linux-x86/bin/ckati" [prebuilts/build-tools/linux-x86/bin/ckati --ninja --ninja_dir=out --ninja_suffix=-lineage_blossom --no_ninja_prelude --use_ninja_phony_output --regen --ignore_optional_include=out/%.P --detect_android_echo --color_warnings --gen_all_targets --use_find_emulator --werror_find_emulator --no_builtin_rules --werror_suffix_rules --werror_real_to_phony --top_level_phony --werror_phony_looks_real --werror_writable --kati_stats --writable out/ --werror_implicit_rules -f build/make/core/main.mk --werror_overriding_commands SOONG_MAKEVARS_MK=out/soong/make_vars-lineage_blossom.mk SOONG_ANDROID_MK=out/soong/Android-lineage_blossom.mk TARGET_DEVICE_DIR=device/xiaomi/blossom KATI_PACKAGE_MK_DIR=out/soong/kati_packaging-lineage_blossom --default_pool=local_pool]
+2026/12/12 05:41:39.892683 build/soong/ui/logger/logger.go:300: "kati" finished with exit code 0 (3m6.456s real, 2m46.44s user, 13.947s system, 15963MB maxrss)
+2026/12/12 05:41:39.893132 build/soong/ui/logger/logger.go:300: "kati" executing "prebuilts/build-tools/linux-x86/bin/ckati" [prebuilts/build-tools/linux-x86/bin/ckati --ninja --ninja_dir=out --ninja_suffix=-lineage_blossom-package --no_ninja_prelude --use_ninja_phony_output --regen --ignore_optional_include=out/%.P --detect_android_echo --color_warnings --gen_all_targets --use_find_emulator --werror_find_emulator --no_builtin_rules --werror_suffix_rules --werror_real_to_phony --top_level_phony --werror_phony_looks_real --werror_writable --kati_stats --writable out/dist/ --werror_implicit_rules --werror_overriding_commands -f build/make/packaging/main.mk KATI_PACKAGE_MK_DIR=out/soong/kati_packaging-lineage_blossom KATI_SUFFIX=-lineage_blossom --default_pool=local_pool]
+2026/12/12 05:41:39.993373 build/soong/ui/logger/logger.go:300: "kati" finished with exit code 0 (100ms real, 78ms user, 21ms system, 569MB maxrss)
+2026/12/12 05:41:39.994359 build/soong/ui/build/rbe.go:54: rbe command "bootstrap" not found
+2026/12/12 05:41:39.994659 build/soong/ui/logger/logger.go:300: critical path took 3m56.94978607s
+2026/12/12 05:41:39.994667 build/soong/ui/logger/logger.go:300: elapsed time 7m5.833545677s
+2026/12/12 05:41:39.994671 build/soong/ui/logger/logger.go:300: perfect parallelism ratio 55%
+2026/12/12 05:41:39.994675 build/soong/ui/logger/logger.go:293: critical path:
+2026/12/12 05:41:39.994703 build/soong/ui/logger/logger.go:300:     0:00 compile out/host/linux-x86/bin/go/blueprint-parser/pkg/github.com/google/blueprint/parser.a
+2026/12/12 05:41:39.994709 build/soong/ui/logger/logger.go:300:     0:01 compile out/host/linux-x86/bin/go/blueprint-proptools/pkg/github.com/google/blueprint/proptools.a
+2026/12/12 05:41:39.994728 build/soong/ui/logger/logger.go:300:     0:00 compile out/host/linux-x86/bin/go/blueprint-gobtools/pkg/github.com/google/blueprint/gobtools.a
+2026/12/12 05:41:39.994747 build/soong/ui/logger/logger.go:300:     0:01 compile out/host/linux-x86/bin/go/blueprint/pkg/github.com/google/blueprint.a
+2026/12/12 05:41:39.994768 build/soong/ui/logger/logger.go:300:     0:00 compile out/host/linux-x86/bin/go/blueprint-bootstrap-bpdoc/pkg/github.com/google/blueprint/bootstrap/bpdoc.a
+2026/12/12 05:41:39.994791 build/soong/ui/logger/logger.go:300:     0:00 compile out/host/linux-x86/bin/go/blueprint-bootstrap/pkg/github.com/google/blueprint/bootstrap.a
+2026/12/12 05:41:39.994795 build/soong/ui/logger/logger.go:300:     0:05 compile out/host/linux-x86/bin/go/soong-android/pkg/android/soong/android.a
+2026/12/12 05:41:39.994813 build/soong/ui/logger/logger.go:300:     0:03 compile out/host/linux-x86/bin/go/soong-aconfig/pkg/android/soong/aconfig.a
+2026/12/12 05:41:39.994835 build/soong/ui/logger/logger.go:300:     0:04 compile out/host/linux-x86/bin/go/soong-cc/pkg/android/soong/cc.a
+2026/12/12 05:41:39.994854 build/soong/ui/logger/logger.go:300:     0:02 compile out/host/linux-x86/bin/go/soong-python/pkg/android/soong/python.a
+2026/12/12 05:41:39.994872 build/soong/ui/logger/logger.go:300:     0:06 compile out/host/linux-x86/bin/go/soong-java/pkg/android/soong/java.a
+2026/12/12 05:41:39.994901 build/soong/ui/logger/logger.go:300:     0:04 compile out/host/linux-x86/bin/go/soong-filesystem/pkg/android/soong/filesystem.a
+2026/12/12 05:41:39.994923 build/soong/ui/logger/logger.go:300:     0:03 compile out/host/linux-x86/bin/go/soong-apex/pkg/android/soong/apex.a
+2026/12/12 05:41:39.994943 build/soong/ui/logger/logger.go:300:     0:01 compile out/host/linux-x86/bin/go/soong-sdk/pkg/android/soong/sdk.a
+2026/12/12 05:41:39.994946 build/soong/ui/logger/logger.go:300:     0:01 compile out/host/linux-x86/bin/go/soong_build/pkg/soong_build.a
+2026/12/12 05:41:39.994949 build/soong/ui/logger/logger.go:300:     0:02 link out/host/linux-x86/bin/go/soong_build/pkg/soong_build
+2026/12/12 05:41:39.994952 build/soong/ui/logger/logger.go:300:     0:00 cp out/host/linux-x86/bin/soong_build
+2026/12/12 05:41:39.994955 build/soong/ui/logger/logger.go:300:     3:23 analyzing Android.bp files and generating ninja file at out/soong/build.lineage_blossom.ninja
