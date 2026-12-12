@@ -1,0 +1,159 @@
+#!/usr/bin/env bash
+# Build ArrowOS-HK ROM for Xiaomi spes (Redmi Note 11) + sign ROM + upload to GoFile.
+#
+# Usage (Ubuntu 22.04/24.04, git/curl/JDK 11 installed, >=150GB free disk):
+#   bash build.sh [build-directory]        # default: ~/arrow-spes
+# The script does everything from scratch: repo init (arrow-13.1_ext) + sync,
+# clone device tree (branch 13.0), lunch arrow_spes-userdebug, m otapackage,
+# upload the zip to GoFile and print the link.
+# The device tree vendorsetup.sh clones kernel/vendor/gapps automatically
+# when envsetup is sourced.
+# If the network drops mid-sync, just run the same command again - it resumes.
+#
+# SIGNING:
+#   - Signing keys live in $SIGN_DIR (default ~/spes-signing), outside the source
+#     tree, so repo sync does not wipe them.
+#   - If no keys exist yet, the script generates a fresh set (platform/shared/media/
+#     networkstack/releasekey/testkey/signing/bluetooth/verity) with
+#     development/tools/make_key and copies them into
+#     build/make/target/product/security before building, so the OTA zip is
+#     signed with these keys from the start.
+#   - TO SIGN WITH YOUR OWN KEYS: put your <name>.pk8 + <name>.x509.pem files
+#     into $SIGN_DIR before running. Later builds with this script then OTA
+#     over this one because the signature matches.
+#
+# Optional env vars (e.g. UPLOAD=0 bash build.sh):
+#   BUILD_DIR is argv[1]                    MANIFEST_BRANCH  manifest branch (arrow-13.1_ext)
+#   DEVICE_BRANCH    device tree branch     LUNCH            lunch target
+#   SIGN_DIR         signing keys folder    UPLOAD=0         skip GoFile upload
+#   UPLOAD_KEYS=1    also upload the keys tarball to GoFile (public link - only
+#                    when you need to fetch the keys back, delete right after)
+#   JOBS             parallel build jobs (default: nproc)
+
+set -eo pipefail
+
+BUILD_DIR="${1:-$HOME/arrow-spes}"
+MANIFEST_URL="https://github.com/ArrowOS-HK/android_manifest.git"
+MANIFEST_BRANCH="${MANIFEST_BRANCH:-arrow-13.1_ext}"
+DEVICE_REPO="https://github.com/kuroyam1/device_xiaomi_spes.git"
+DEVICE_BRANCH="${DEVICE_BRANCH:-13.0}"
+LUNCH="${LUNCH:-arrow_spes-userdebug}"
+SIGN_DIR="${SIGN_DIR:-$HOME/spes-signing}"
+SIGN_SUBJECT="${SIGN_SUBJECT:-/C=VN/O=spes/OU=spes/CN=kuroyam1}"
+UPLOAD="${UPLOAD:-1}"
+UPLOAD_KEYS="${UPLOAD_KEYS:-0}"
+JOBS="${JOBS:-$(nproc 2>/dev/null || echo 8)}"
+
+die() { echo "ERROR: $*" >&2; exit 1; }
+
+# --- Check required tools ---------------------------------------------------------
+for t in git curl; do
+    command -v "$t" >/dev/null 2>&1 || die "missing command '$t' - install it before running this script"
+done
+command -v java >/dev/null 2>&1 \
+    && echo "JDK: $(java -version 2>&1 | head -n1) (ArrowOS 13 needs JDK 11)" \
+    || echo "WARNING: java not found - OpenJDK 11 is required to build Android 13" >&2
+if ! command -v repo >/dev/null 2>&1; then
+    echo "No 'repo' command found - downloading repo launcher to ~/bin/repo"
+    mkdir -p "$HOME/bin"
+    curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo -o "$HOME/bin/repo" \
+        || die "failed to download repo launcher (network error?)"
+    chmod +x "$HOME/bin/repo"
+    export PATH="$HOME/bin:$PATH"
+fi
+
+# --- Sync sources from scratch ----------------------------------------------------
+mkdir -p "$BUILD_DIR"
+cd "$BUILD_DIR"
+# A previous run may have copied signing keys into the source tree - restore
+# that folder first so 'repo sync' does not fail on a dirty project.
+if [ -d build/make/.git ]; then
+    git -C build/make checkout -- target/product/security/ 2>/dev/null || true
+fi
+if [ ! -d .repo ]; then
+    echo "repo init: $MANIFEST_URL (branch $MANIFEST_BRANCH)"
+    repo init -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" --git-lfs || die "repo init failed"
+fi
+echo "repo sync (-j$JOBS) - first sync takes a while"
+repo sync -j"$JOBS" || die "repo sync failed - run this script again to resume"
+
+# --- Device tree for spes ---------------------------------------------------------
+if [ ! -d device/xiaomi/spes ]; then
+    git clone --depth=1 -b "$DEVICE_BRANCH" "$DEVICE_REPO" device/xiaomi/spes \
+        || die "failed to clone device tree"
+else
+    git -C device/xiaomi/spes fetch origin "$DEVICE_BRANCH" \
+        && git -C device/xiaomi/spes checkout "$DEVICE_BRANCH" \
+        && git -C device/xiaomi/spes pull --ff-only \
+        || echo "WARNING: could not update device tree, using the existing checkout" >&2
+fi
+
+# --- Signing keys: generate if missing, copy into the source tree -----------------
+[ -x development/tools/make_key ] || die "development/tools/make_key not found - source sync incomplete?"
+mkdir -p "$SIGN_DIR"
+for k in platform shared media networkstack releasekey testkey signing bluetooth verity; do
+    if [ ! -f "$SIGN_DIR/$k.pk8" ] || [ ! -f "$SIGN_DIR/$k.x509.pem" ]; then
+        echo "Generating signing key: $k"
+        printf '\n\n' | development/tools/make_key "$SIGN_DIR/$k" "$SIGN_SUBJECT" >/dev/null 2>&1 \
+            || die "failed to generate key $k (check openssl)"
+    fi
+done
+SEC_DIR="build/make/target/product/security"
+for k in platform shared media networkstack releasekey testkey signing bluetooth verity; do
+    if [ -f "$SIGN_DIR/$k.pk8" ] && [ -f "$SIGN_DIR/$k.x509.pem" ]; then
+        cp "$SIGN_DIR/$k.pk8" "$SIGN_DIR/$k.x509.pem" "$SEC_DIR/"
+    fi
+done
+echo "Signing keys: $SIGN_DIR (copied into $SEC_DIR)"
+
+# --- Build ------------------------------------------------------------------------
+# Sourcing envsetup runs the device tree vendorsetup.sh, which clones the
+# kernel, vendor/xiaomi/spes, hardware/xiaomi (ArrowOS-Devices, arrow-13.1)
+# and vendor/gapps (arrow-13.1) automatically.
+source build/envsetup.sh
+lunch "$LUNCH" || die "lunch $LUNCH failed"
+echo "Building: m otapackage -j$JOBS"
+m otapackage -j"$JOBS" || die "build failed - see log above"
+
+ZIP="$(ls -t out/target/product/spes/*.zip 2>/dev/null | head -n1)"
+[ -n "$ZIP" ] || die "build finished but no zip found in out/target/product/spes"
+SHA256="$(sha256sum "$ZIP" | awk '{print $1}')"
+if command -v unzip >/dev/null 2>&1; then
+    unzip -l "$ZIP" | grep -q 'META-INF/CERT.RSA' \
+        && echo "Signing: zip contains META-INF/CERT.RSA" \
+        || echo "WARNING: no META-INF/CERT.RSA in zip - not signed?" >&2
+fi
+
+# --- Upload to GoFile -------------------------------------------------------------
+upload_gofile() {
+    local f="$1" server link
+    server="$(curl -s https://api.gofile.io/servers | grep -o '"name":"[^"]*"' | head -n1 | cut -d'"' -f4)"
+    [ -n "$server" ] || return 1
+    link="$(curl -# -F "file=@$f" "https://${server}.gofile.io/uploadFile" \
+        | grep -o '"downloadPage":"[^"]*"' | head -n1 | cut -d'"' -f4)"
+    [ -n "$link" ] && echo "$link" || return 1
+}
+
+LINK=""
+if [ "$UPLOAD" = "1" ]; then
+    echo "Uploading ROM to GoFile..."
+    LINK="$(upload_gofile "$ZIP")" || die "GoFile upload failed - zip is still at: $BUILD_DIR/$ZIP"
+fi
+KEYS_LINK=""
+if [ "$UPLOAD_KEYS" = "1" ]; then
+    echo "WARNING: UPLOAD_KEYS=1 uploads the signing keys to a public GoFile link!" >&2
+    tar -czf "$BUILD_DIR/spes-signing-keys.tar.gz" -C "$SIGN_DIR" .
+    KEYS_LINK="$(upload_gofile "$BUILD_DIR/spes-signing-keys.tar.gz")" \
+        || echo "WARNING: GoFile upload of keys failed" >&2
+fi
+
+# --- Summary ----------------------------------------------------------------------
+echo
+echo "================ BUILD DONE ================"
+echo "Build directory : $BUILD_DIR"
+echo "ROM file        : $ZIP"
+echo "SHA256          : $SHA256"
+echo "Signing keys    : $SIGN_DIR"
+[ -n "$LINK" ] && echo "GoFile ROM link : $LINK"
+[ -n "$KEYS_LINK" ] && echo "GoFile keys link (SECRET - download then delete): $KEYS_LINK"
+echo "============================================"
