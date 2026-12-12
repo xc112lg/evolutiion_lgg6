@@ -2,7 +2,7 @@
 # Build ArrowOS-HK ROM for Xiaomi spes (Redmi Note 11) + sign ROM + upload to GoFile.
 #
 # Usage (Ubuntu 22.04/24.04, git/curl/JDK 11 installed, >=150GB free disk):
-#   bash build.sh [build-directory]        # default: ~/arrow-spes
+#   bash /path/to/build-spes.sh            # builds in the current directory
 # The script does everything from scratch: repo init (arrow-13.1_ext) + sync,
 # clone device tree (branch 13.0), lunch arrow_spes-userdebug, m otapackage,
 # upload the zip to GoFile and print the link.
@@ -23,7 +23,8 @@
 #     over this one because the signature matches.
 #
 # Optional env vars (e.g. UPLOAD=0 bash build.sh):
-#   BUILD_DIR is argv[1]                    MANIFEST_BRANCH  manifest branch (arrow-13.1_ext)
+#   MANIFEST_BRANCH  manifest branch (arrow-13.1_ext)
+#   RBE_ENV_URL      shell script that configures RBE for the checkout
 #   DEVICE_BRANCH    device tree branch     LUNCH            lunch target
 #   SIGN_DIR         signing keys folder    UPLOAD=0         skip GoFile upload
 #   UPLOAD_KEYS=1    also upload the keys tarball to GoFile (public link - only
@@ -32,9 +33,10 @@
 
 set -eo pipefail
 
-BUILD_DIR="${1:-$HOME/arrow-spes}"
+BUILD_DIR="$(pwd -P)"
 MANIFEST_URL="https://github.com/ArrowOS-HK/android_manifest.git"
 MANIFEST_BRANCH="${MANIFEST_BRANCH:-arrow-13.1_ext}"
+RBE_ENV_URL="${RBE_ENV_URL:-https://raw.githubusercontent.com/xc112lg/lg_releases/refs/heads/main/rbe_env.sh}"
 DEVICE_REPO="https://github.com/kuroyam1/device_xiaomi_spes.git"
 DEVICE_BRANCH="${DEVICE_BRANCH:-13.0}"
 LUNCH="${LUNCH:-arrow_spes-userdebug}"
@@ -63,16 +65,15 @@ if ! command -v repo >/dev/null 2>&1; then
 fi
 
 # --- Sync sources from scratch ----------------------------------------------------
-mkdir -p "$BUILD_DIR"
-cd "$BUILD_DIR"
+printf 'Build directory: %s\n' "$BUILD_DIR"
 # A previous run may have copied signing keys into the source tree - restore
 # that folder first so 'repo sync' does not fail on a dirty project.
 if [ -d build/make/.git ]; then
     git -C build/make checkout -- target/product/security/ 2>/dev/null || true
 fi
-if [ ! -d .repo ]; then
+if [ ! -f .repo/manifest.xml ]; then
     echo "repo init: $MANIFEST_URL (branch $MANIFEST_BRANCH)"
-    repo init -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" --git-lfs || die "repo init failed"
+    repo init -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" --depth=1 --git-lfs || die "repo init failed"
 fi
 echo "repo sync (-j$JOBS) - first sync takes a while"
 repo sync -j"$JOBS" || die "repo sync failed - run this script again to resume"
@@ -111,6 +112,21 @@ echo "Signing keys: $SIGN_DIR (copied into $SEC_DIR)"
 # kernel, vendor/xiaomi/spes, hardware/xiaomi (ArrowOS-Devices, arrow-13.1)
 # and vendor/gapps (arrow-13.1) automatically.
 source build/envsetup.sh
+
+echo "Loading RBE configuration..."
+rbe_env=$(mktemp /tmp/spes-rbe.XXXXXX) || die "could not create RBE setup file"
+trap 'rm -f -- "$rbe_env"' EXIT
+curl -fsSL "$RBE_ENV_URL" -o "$rbe_env" || die "failed to download RBE configuration"
+if ! source "$rbe_env" >/dev/null 2>&1; then
+    die "RBE environment setup failed"
+fi
+rm -f -- "$rbe_env"
+trap - EXIT
+case "${USE_RBE:-}" in
+    1|true) ;;
+    *) die "RBE configuration did not enable USE_RBE" ;;
+esac
+
 lunch "$LUNCH" || die "lunch $LUNCH failed"
 echo "Building: m otapackage -j$JOBS"
 m otapackage -j"$JOBS" || die "build failed - see log above"
