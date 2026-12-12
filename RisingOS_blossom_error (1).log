@@ -1,0 +1,33 @@
+FAILED: //system/sepolicy:sepolicy.recovery Compiling cil files for sepolicy.recovery [common]
+Outputs: out/soong/.intermediates/system/sepolicy/sepolicy.recovery/android_common/blossom/sepolicy
+Error: exited with code: 1
+Command: out/host/linux-x86/bin/secilc -v -m -M true -G -c 30 out/soong/.intermediates/system/sepolicy/recovery_sepolicy.cil/android_common/blossom/recovery_sepolicy.cil out/soong/.intermediates/system/sepolicy/compat/plat_sepolicy_genfs_202604.cil/android_arm64_armv8-a_cortex-a53/plat_sepolicy_genfs_202604.cil -o out/soong/.intermediates/system/sepolicy/sepolicy.recovery/android_common/blossom/sepolicy_policy -f /dev/null && cp -f out/soong/.intermediates/system/sepolicy/sepolicy.recovery/android_common/blossom/sepolicy_policy out/soong/.intermediates/system/sepolicy/sepolicy.recovery/android_common/blossom/sepolicy && prebuilts/build-tools/path/linux-x86/rm -f out/soong/.intermediates/system/sepolicy/sepolicy.recovery/android_common/blossom/sepolicy_policy # hash of input list: b485ce39ed4b915fdaa7ed76bafa4dd0982751742cf0f4c3410bea87541194c5
+Output:
+Found conflicting genfscon rules
+  at out/soong/.intermediates/system/sepolicy/recovery_sepolicy.cil/android_common/blossom/recovery_sepolicy.cil:909
+  at out/soong/.intermediates/system/sepolicy/compat/plat_sepolicy_genfs_202604.cil/android_arm64_armv8-a_cortex-a53/plat_sepolicy_genfs_202604.cil:3
+Problems processing genfscon rules
+Failed post db handling
+Post process failed
+Failed to compile cildb: -1
+
+
+
+FAILED: //system/sepolicy:sepolicy_neverallows Neverallow check: sepolicy_neverallows [common]
+Outputs: out/soong/.intermediates/system/sepolicy/sepolicy_neverallows/android_common/policy
+Error: exited with code: 1
+Command: out/host/linux-x86/bin/checkpolicy -M -c 30 -o out/soong/.intermediates/system/sepolicy/sepolicy_neverallows/android_common/policy out/soong/.intermediates/system/sepolicy/sepolicy_neverallows.checkpolicy.conf/android_common/sepolicy_neverallows.checkpolicy.conf # hash of input list: 3dd72144341d878094bd899c418dfc99c9016b3792c41283bd1afc203eecd905
+Output:
+system/sepolicy/vendor/hal_vm_capabilities_default.te:10:WARNING 'omitting avrule with no permission set' at token ';' on line 114766:
+allow hal_vm_capabilities_default crosvm_vendor:fd use;
+neverallow hal_vm_capabilities_default crosvm_vendor:fd ~use;
+libsepol.report_failure: neverallow on line 806 of system/sepolicy/private/property.te (or line 69847 of out/soong/.intermediates/system/sepolicy/sepolicy_neverallows.checkpolicy.conf/android_common/sepolicy_neverallows.checkpolicy.conf) violated by allow vendor_init default_prop:property_service { set };
+libsepol.report_failure: neverallow on line 172 of system/sepolicy/private/property.te (or line 68982 of out/soong/.intermediates/system/sepolicy/sepolicy_neverallows.checkpolicy.conf/android_common/sepolicy_neverallows.checkpolicy.conf) violated by allow vendor_init default_prop:property_service { set };
+libsepol.report_failure: neverallow on line 6 of system/sepolicy/private/hal_thermal.te (or line 48225 of out/soong/.intermediates/system/sepolicy/sepolicy_neverallows.checkpolicy.conf/android_common/sepolicy_neverallows.checkpolicy.conf) violated by allow hal_power_default hal_thermal_service:service_manager { find };
+libsepol.report_failure: neverallow on line 811 of system/sepolicy/private/domain.te (or line 30714 of out/soong/.intermediates/system/sepolicy/sepolicy_neverallows.checkpolicy.conf/android_common/sepolicy_neverallows.checkpolicy.conf) violated by allow init volte_stack_exec:file { mounton };
+libsepol.report_failure: neverallow on line 811 of system/sepolicy/private/domain.te (or line 30714 of out/soong/.intermediates/system/sepolicy/sepolicy_neverallows.checkpolicy.conf/android_common/sepolicy_neverallows.checkpolicy.conf) violated by allow init volte_ua_exec:file { mounton };
+libsepol.report_failure: neverallow on line 811 of system/sepolicy/private/domain.te (or line 30714 of out/soong/.intermediates/system/sepolicy/sepolicy_neverallows.checkpolicy.conf/android_common/sepolicy_neverallows.checkpolicy.conf) violated by allow init volte_imcb_exec:file { mounton };
+libsepol.report_failure: neverallow on line 146 of system/sepolicy/private/coredomain.te (or line 26264 of out/soong/.intermediates/system/sepolicy/sepolicy_neverallows.checkpolicy.conf/android_common/sepolicy_neverallows.checkpolicy.conf) violated by allow recovery pstorefs:file { ioctl read lock open watch watch_reads };
+libsepol.check_assertions: 7 neverallow failures occurred
+Error while expanding policy
+
