@@ -75,8 +75,9 @@ if [ ! -f .repo/manifest.xml ]; then
     echo "repo init: $MANIFEST_URL (branch $MANIFEST_BRANCH)"
     repo init -u "$MANIFEST_URL" -b "$MANIFEST_BRANCH" --depth=1 --git-lfs || die "repo init failed"
 fi
-echo "repo sync (-j$JOBS) - first sync takes a while"
-repo sync -j"$JOBS" || die "repo sync failed - run this script again to resume"
+echo "Syncing sources with the shared resync script..."
+curl -fsSL https://raw.githubusercontent.com/xc112lg/lg_releases/refs/heads/main/resync.sh | bash \
+    || die "source sync failed - run this script again to resume"
 
 # --- Device tree for spes ---------------------------------------------------------
 if [ ! -d device/xiaomi/spes ]; then
