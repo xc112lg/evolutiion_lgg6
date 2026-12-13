@@ -25,6 +25,7 @@
 # Optional env vars (e.g. UPLOAD=0 bash build.sh):
 #   MANIFEST_BRANCH  manifest branch (arrow-13.1_ext)
 #   RBE_ENV_URL      shell script that configures RBE for the checkout
+#   RBE_CLIENT_DIR   optional path to an existing patched reclient
 #   DEVICE_BRANCH    device tree branch     LUNCH            lunch target
 #   SIGN_DIR         signing keys folder    UPLOAD=0         skip GoFile upload
 #   UPLOAD_KEYS=1    also upload the keys tarball to GoFile (public link - only
@@ -96,8 +97,14 @@ mkdir -p "$SIGN_DIR"
 for k in platform shared media networkstack releasekey testkey signing bluetooth verity; do
     if [ ! -f "$SIGN_DIR/$k.pk8" ] || [ ! -f "$SIGN_DIR/$k.x509.pem" ]; then
         echo "Generating signing key: $k"
-        printf '\n\n' | development/tools/make_key "$SIGN_DIR/$k" "$SIGN_SUBJECT" >/dev/null 2>&1 \
+        # Some ArrowOS make_key versions return 1 after producing a valid pair.
+        printf '\n\n' | development/tools/make_key "$SIGN_DIR/$k" "$SIGN_SUBJECT" >/dev/null 2>&1 || true
+        key_public=$(openssl pkey -inform DER -in "$SIGN_DIR/$k.pk8" -pubout 2>/dev/null) \
             || die "failed to generate key $k (check openssl)"
+        cert_public=$(openssl x509 -in "$SIGN_DIR/$k.x509.pem" -pubkey -noout 2>/dev/null) \
+            || die "failed to generate certificate for $k (check openssl)"
+        [ -n "$key_public" ] && [ "$key_public" = "$cert_public" ] \
+            || die "generated key and certificate do not match for $k"
     fi
 done
 SEC_DIR="build/make/target/product/security"
@@ -114,6 +121,26 @@ echo "Signing keys: $SIGN_DIR (copied into $SEC_DIR)"
 # and vendor/gapps (arrow-13.1) automatically.
 source build/envsetup.sh
 
+# Older ArrowOS trees can retain a compatibility stub for this generated AIDL module.
+if [ -f hardware/arrow/compat/Android.bp ] && [ -f hardware/interfaces/power/aidl/Android.bp ]; then
+    python3 - <<'PYTHON' || die "could not remove the duplicate power AIDL stub"
+from pathlib import Path
+import re
+
+path = Path("hardware/arrow/compat/Android.bp")
+text = path.read_text()
+updated = re.sub(
+    r'(?m)^cc_library_shared[ \t]*\{\n[ \t]*name: "android\.hardware\.power-V2-ndk_platform",'
+    r'[^{}]*\n\}[ \t]*\n?',
+    "",
+    text,
+    count=1,
+)
+if updated != text:
+    path.write_text(updated)
+PYTHON
+fi
+
 echo "Loading RBE configuration..."
 rbe_env=$(mktemp /tmp/spes-rbe.XXXXXX) || die "could not create RBE setup file"
 trap 'rm -f -- "$rbe_env"' EXIT
@@ -127,6 +154,13 @@ case "${USE_RBE:-}" in
     1|true) ;;
     *) die "RBE configuration did not enable USE_RBE" ;;
 esac
+
+if [ -n "${RBE_CLIENT_DIR:-}" ]; then
+    export RBE_DIR="$RBE_CLIENT_DIR"
+fi
+for binary in bootstrap reproxy rewrapper; do
+    [ -x "${RBE_DIR:-}/$binary" ] || die "missing RBE $binary; set RBE_CLIENT_DIR to an existing patched reclient"
+done
 
 lunch "$LUNCH" || die "lunch $LUNCH failed"
 echo "Building: m otapackage -j$JOBS"
