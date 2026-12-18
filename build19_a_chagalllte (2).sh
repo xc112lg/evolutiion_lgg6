@@ -1,0 +1,746 @@
+#!/bin/bash
+# Samsung Galaxy Tab S 10.5 LTE (SM-T805) multi-ROM build dispatcher.
+# Run in a dedicated Android source directory for the selected ROM.
+set +x
+shopt -s nullglob
+
+redact_build_output() {
+    python3 -u /dev/fd/3 3<<'PY'
+import base64
+import os
+from pathlib import Path
+import re
+import shlex
+import sys
+
+secret_name = re.compile(
+    r"(?:TOKEN|SECRET|PASSWORD|CREDENTIALS?|API[_-]?KEY|ACCESS[_-]?KEY|PRIVATE[_-]?KEY|AUTHORIZATION)(?:$|_)|^RBE_remote_headers$",
+    re.IGNORECASE,
+)
+secrets = set()
+short_values = set()
+exported_names = set(os.environ)
+
+
+def remember(name, value):
+    # Cover every exported value, not just names ending in TOKEN or SECRET.
+    # Very short/common values are also removed as standalone tokens.
+    # This deliberately favors confidentiality over unmodified diagnostics.
+    if not value:
+        return
+    for part in (value, *value.splitlines()):
+        if len(part) >= 4:
+            secrets.add(part)
+        elif part:
+            short_values.add(part)
+    if secret_name.search(name):
+        if name.upper() in ("GH_TOKEN", "GITHUB_TOKEN"):
+            secrets.add(base64.b64encode(f"x-access-token:{value}".encode()).decode())
+        # RBE headers sometimes expose the API key without its header prefix.
+        for key in re.findall(r"(?i)x-buildbuddy-api-key\s*[:=]\s*([^,;\s]+)", value):
+            secrets.add(key.strip("'\""))
+
+
+for name, value in os.environ.items():
+    remember(name, value)
+
+env_file = next((path for path in (Path(".env"), Path("../.env")) if path.is_file()), None)
+if env_file:
+    for line in env_file.read_text().splitlines():
+        entry = re.match(r"\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=(.*)", line)
+        if not entry:
+            continue
+        try:
+            fields = shlex.split(entry[2], comments=True)
+        except ValueError:
+            continue
+        exported_names.add(entry[1])
+        remember(entry[1], " ".join(fields))
+
+# Ninja/Soong can print a failed shell command with every export embedded in
+# one long line. Drop the entire line, not just the first assignment.
+ansi = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+export_command = re.compile(
+    r"\bexport\s*(?=\s|$)|\b(?:declare|typeset)\s+-[A-Za-z]*x[A-Za-z]*(?=\s|$)"
+)
+bare_assignment = re.compile(
+    r"^\s*(?:[+]+\s*)?(?:['\"])?[A-Za-z_][A-Za-z0-9_]*\s*="
+)
+env_command = re.compile(r"\b(?:env|printenv)\b[^\n]*\b[A-Za-z_][A-Za-z0-9_]*\s*=")
+secret_assignment = re.compile(
+    r"(?i)\b(?:[A-Za-z0-9_]*(?:TOKEN|SECRET|PASSWORD|CREDENTIALS?|API[_-]?KEY|ACCESS[_-]?KEY|PRIVATE[_-]?KEY)|"
+    r"RBE_remote_headers|x-buildbuddy-api-key)\s*[:=]"
+)
+exported_assignment = re.compile(
+    r"(?<![\w])(?:" + "|".join(re.escape(name) for name in sorted(exported_names, key=len, reverse=True))
+    + r")\s*="
+)
+token_formats = re.compile(
+    r"\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|"
+    r"[0-9]{7,12}:[A-Za-z0-9_-]{25,})\b"
+)
+auth_headers = re.compile(r"(?i)(Authorization:\s*(?:Basic|Bearer)\s+)[A-Za-z0-9+/=_-]+")
+secrets = sorted(filter(None, secrets), key=len, reverse=True)
+# One regex avoids repeatedly scanning every line for every value.
+value_pattern = re.compile("|".join(re.escape(value) for value in secrets)) if secrets else None
+short_pattern = (
+    re.compile(r"(?<![A-Za-z0-9_])(?:" + "|".join(re.escape(v) for v in sorted(short_values, key=len, reverse=True)) + r")(?![A-Za-z0-9_])")
+    if short_values else None
+)
+
+# A multiline export can contain a quoted literal or a backslash continuation.
+# Keep dropping its continuation lines until the shell quoting is closed.
+quote = None
+continued = False
+
+def continuation_state(line, quote):
+    escaped = False
+    for ch in line.rstrip("\r\n"):
+        if escaped:
+            escaped = False
+        elif ch == "\\" and quote != "'":
+            escaped = True
+        elif quote:
+            if ch == quote:
+                quote = None
+        elif ch in ("'", '"'):
+            quote = ch
+    return quote, escaped
+
+for line in sys.stdin:
+    plain = ansi.sub("", line)
+    # Do not emit raw export/declare commands, environment dumps, or a failed
+    # build command containing an exported variable assignment.
+    if continued or quote or export_command.search(plain) or bare_assignment.search(plain) or env_command.search(plain) or exported_assignment.search(plain) or secret_assignment.search(plain):
+        quote, continued = continuation_state(plain, quote)
+        continue
+
+    # Also scrub sensitive values when tools print them without a variable name.
+    if plain.strip() in short_values:
+        continue
+    if value_pattern:
+        line = value_pattern.sub("[redacted]", line)
+    if short_pattern:
+        line = short_pattern.sub("[redacted]", line)
+    line = token_formats.sub("[redacted]", line)
+    line = auth_headers.sub(r"\1[redacted]", line)
+    sys.stdout.write(line)
+
+PY
+}
+
+on_interrupt() {
+    trap '' INT TERM
+    printf '\nBuild cancelled.\n'
+    exit "$1"
+}
+trap 'on_interrupt 130' INT
+trap 'on_interrupt 143' TERM
+
+TARGET="${1:-lineage}"
+MODE="${2:-build}"
+
+usage() {
+    cat <<'EOF'
+Usage: bash build19_a_chagalllte.sh <rom> [build|patch|upload]
+ROMs: lineage (or chagalllte/chaga), evolution, derpfest, crdroid,
+      alphadroid, infinity, lunaris, axion, mist, penguinos, risingos.
+
+build: initialize selected ROM, sync manifest, apply Samsung vendor fixes, compile.
+patch: patch existing Samsung source and regenerate vendor makefiles without sync.
+upload: publish a selected chagalllte ZIP to xc112lg/chagalllte_releases.
+
+Overrides:
+  CHAGALLLTE_SKIP_SYNC=1                 use existing source
+  CHAGALLLTE_MANIFEST_PATH=path.xml       select XML in chagalllte_releases
+  CHAGALLLTE_BUILD_VARIANT=user           user, userdebug or eng
+  CHAGALLLTE_LUNCH=product-release-type   override lunch and use generic build
+  CHAGALLLTE_BUILD_MODULE=bacon           override build module
+  CHAGALLLTE_AUTO_UPLOAD=1               publish only after a successful build
+EOF
+}
+
+case "$TARGET" in
+    -h|--help|help) usage; exit 0 ;;
+    lineage|chagalllte|chaga|evolution|derpfest|crdroid|alphadroid|infinity|lunaris|axion|mist|penguinos|risingos) ;;
+    *) usage >&2; exit 1 ;;
+esac
+case "$MODE" in
+    build|patch|upload) ;;
+    *) usage >&2; exit 1 ;;
+esac
+
+# Apply eightscrow's LineageOS 24.0 blob fixups to an already synced tree.
+# Never run with xtrace: this may be called in an authenticated build shell.
+fix_chagalllte_vendor() (
+    set +x
+    set -euo pipefail
+    local root="${1:-$PWD}"
+    cd "$root" || return 1
+    root="$PWD"
+    local dt=device/samsung
+    local d
+    for d in chagalllte chagall-common universal5420-common; do
+        [ -f "$dt/$d/proprietary-files.txt" ] &&
+        [ -f "$dt/$d/setup-makefiles.sh" ] &&
+        [ -d "vendor/samsung/$d/proprietary" ] || {
+            echo "Missing Samsung source/vendor tree: $d" >&2
+            return 1
+        }
+    done
+    [ -f tools/extract-utils/extract_utils.sh ] || {
+        echo "Missing tools/extract-utils/extract_utils.sh" >&2
+        return 1
+    }
+    [ -f "$dt/chagalllte/patch-ril-apn-paths.py" ] || {
+        echo "Missing eightscrow RIL APN patch helper" >&2
+        return 1
+    }
+    command -v python3 >/dev/null || return 1
+
+    python3 - "$root" <<'PY_VENDOR_FIX' || return 1
+import hashlib
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+root = Path(sys.argv[1])
+dev = root / "device/samsung"
+vendor = root / "vendor/samsung"
+backup = root / "out/chagalllte-vendor-backup"
+old = root / "prebuilts/extract-tools/linux-x86/bin/patchelf-0_9"
+modern = os.environ.get("CHAGALLLTE_PATCHELF") or shutil.which("patchelf")
+if not old.is_file() or not os.access(old, os.X_OK):
+    sys.exit("Missing executable prebuilts/extract-tools/linux-x86/bin/patchelf-0_9")
+if not modern:
+    sys.exit("Install patchelf or set CHAGALLLTE_PATCHELF to the maintainer-compatible executable.")
+
+def fail(msg):
+    raise RuntimeError(msg)
+
+def run(tool, *args):
+    # Do not dump subprocess environments or arbitrary command text on failure.
+    result = subprocess.run([str(tool), *map(str, args)], capture_output=True)
+    if result.returncode:
+        fail(f"{Path(str(tool)).name} failed ({result.returncode}) on {Path(str(args[-1])).name}")
+    return result.stdout.decode("utf-8", errors="replace")
+
+def needed(p):
+    return run(old, "--print-needed", p).splitlines()
+
+def replace_needed(p, before, after, elf=old):
+    deps = needed(p)
+    if before in deps:
+        run(elf, "--replace-needed", before, after, p)
+    if before in needed(p) or after not in needed(p):
+        fail(f"Unexpected dependency layout in {p.name}: expected {after}")
+
+def remove_needed(p, *names):
+    for name in names:
+        if name in needed(p):
+            run(old, "--remove-needed", name, p)
+    if set(names) & set(needed(p)):
+        fail(f"Obsolete dependencies remain in {p.name}")
+
+def add_needed(p, name, first=False):
+    deps = needed(p)
+    if first and name in deps and deps[0] != name:
+        remove_needed(p, name)
+    if name not in needed(p):
+        run(old, "--add-needed", name, p)
+    deps = needed(p)
+    if name not in deps or (first and deps[0] != name):
+        fail(f"Could not position {name} in {p.name}")
+
+def byte_replace(p, before, after):
+    if len(before) != len(after):
+        fail("Unsafe binary replacement length")
+    data = p.read_bytes()
+    if before in data:
+        p.write_bytes(data.replace(before, after))
+
+def sha(p):
+    return hashlib.sha1(p.read_bytes()).hexdigest()
+
+def assert_arm(p):
+    data = p.read_bytes()[:20]
+    if len(data) != 20 or data[:6] != b"\x7fELF\x01\x01" or data[18:20] != b"\x28\x00":
+        fail(f"Not a 32-bit little-endian ARM ELF: {p.name}")
+
+def inventory(tree):
+    # Parse AOSP extract-utils list syntax, including source:destination,
+    # leading module marker, semicolon arguments, and optional SHA1 pins.
+    result = {}
+    for line in (dev / tree / "proprietary-files.txt").read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        fields = line.split("|")
+        path = fields[0].lstrip("-").split(";", 1)[0].split(":")[-1]
+        rel = Path(path)
+        if rel.is_absolute() or ".." in rel.parts:
+            fail(f"Unsafe blob path in {tree}")
+        hashes = [x for x in fields[1:] if len(x) == 40 and all(c in "0123456789abcdef" for c in x)]
+        result[path] = hashes
+    return result
+
+trees = ("chagalllte", "chagall-common", "universal5420-common")
+inv = {t: inventory(t) for t in trees}
+# Fail before changing any blob if the vendor checkout lacks a required file.
+missing = [(t, f) for t in trees for f in inv[t] if not (vendor/t/"proprietary"/f).is_file()]
+if missing:
+    for t, f in missing:
+        print(f"Missing: vendor/samsung/{t}/proprietary/{f}", file=sys.stderr)
+    sys.exit("Vendor inventory incomplete; supply missing original blobs first.")
+
+lte = "chagalllte"
+soc = "universal5420-common"
+targets = {
+    "ril": (lte, "vendor/lib/libsec-ril.so"),
+    "gpslib": (lte, "vendor/lib/libwrappergps.so"),
+    "gpsd": (lte, "vendor/bin/gpsd"),
+    "floating": (lte, "vendor/lib/libfloatingfeature.so"),
+    "mcd": (soc, "vendor/bin/mcDriverDaemon"),
+    "mc": (soc, "vendor/lib/libMcClient.so"),
+    "mali": (soc, "vendor/lib/egl/libGLES_mali.so"),
+    "rx": (soc, "vendor/lib/soundfx/liblvverx.so"),
+    "tx": (soc, "vendor/lib/soundfx/liblvvetx.so"),
+}
+try:
+    with tempfile.TemporaryDirectory(prefix="chagalllte-vendor-") as tmp:
+        stage = {}
+        original = {}
+        for key, (tree, rel) in targets.items():
+            src = vendor/tree/"proprietary"/rel
+            if src.is_symlink() or not src.is_file():
+                fail(f"Expected regular vendor blob: {rel}")
+            assert_arm(src)
+            dst = Path(tmp)/key/src.name
+            dst.parent.mkdir()
+            shutil.copy2(src, dst)
+            stage[key], original[key] = dst, src
+
+        ril, gpslib, gpsd = (stage[k] for k in ("ril", "gpslib", "gpsd"))
+        # Match the maintainer's extraction ordering. The supplied APN helper
+        # validates its input hash; never bypass that guard for unknown blobs.
+        replace_needed(ril, "libprotobuf-cpp-full.so", "libprotobuf-cpp-haxx.so", modern)
+        byte_replace(ril, b"/system/bin/gpsd", b"/vendor/bin/gpsd")
+        for p in (ril, stage["floating"]):
+            byte_replace(p, b"system/etc", b"vendor/etc")
+        # Presence of the final RIL shim alone is not proof that the APN fix
+        # ran. Only skip the helper for a result previously verified by this
+        # stage or for the DT's pinned post-fixup digest.
+        ril_pins = inv[lte].get(targets["ril"][1], [])
+        marker = backup / "ril-verified.sha1"
+        prior = marker.read_text().strip() if marker.is_file() else ""
+        current = sha(ril)
+        if current != prior and not (len(ril_pins) > 1 and current == ril_pins[-1]):
+            run(sys.executable, dev/lte/"patch-ril-apn-paths.py", ril)
+        replace_needed(ril, "libril.so", "libril-samsung.so")
+        replace_needed(gpslib, "libril.so", "libril-samsung.so")
+        byte_replace(gpsd, b"SSLv3_client_method", b"SSLv23_method" + b"\0"*6)
+        add_needed(ril, "libcutils_shim.so")
+        add_needed(gpsd, "libshim_gpsd.so")
+        remove_needed(gpsd, "libicuuc.so")
+        add_needed(ril, "libshim_secril.so", first=True)
+
+        byte_replace(stage["mcd"], b"system/app", b"vendor/app")
+        replace_needed(stage["mc"], "libprotobuf-cpp-lite.so", "libprotobuf-cpp-lite-v29.so", modern)
+        remove_needed(stage["mali"], "libstdc++.so", "libui.so", "libbinder.so")
+        for key in ("rx", "tx"):
+            remove_needed(stage[key], "libstdc++.so")
+
+        # The common tree contains text Wi-Fi NVRAM files. Apply the
+        # maintainer's Wi-Fi fixups independently of the ELF stage.
+        wifi = {
+            "nvram_mfg.txt_4354_a0": ((b"ccode=ALL", b"ccode=00"),),
+            "nvram_mfg.txt_4354_a1": ((b"ccode=ALL", b"ccode=00"),),
+            "nvram_net.txt_4354_a0": ((b"ccode=GB", b"ccode=00"),),
+            "nvram_net.txt_4354_a1": ((b"ccode=GB", b"ccode=00"),),
+        }
+        for name, changes in wifi.items():
+            key = "wifi-" + name
+            src = vendor/"chagall-common/proprietary/etc/wifi"/name
+            if src.is_symlink() or not src.is_file():
+                fail(f"Expected regular Wi-Fi blob: {name}")
+            dst = Path(tmp)/key
+            shutil.copy2(src, dst)
+            data = dst.read_bytes()
+            for before, after in changes:
+                data = data.replace(before, after)
+            dst.write_bytes(data)
+            original[key], stage[key] = src, dst
+
+        # Verify staged outputs, report digest mismatch without assuming that
+        # different patchelf versions produce identical bytes.
+        for key, (tree, rel) in targets.items():
+            assert_arm(stage[key])
+            pins = inv[tree].get(rel, [])
+            if len(pins) > 1 and sha(stage[key]) != pins[-1]:
+                print(f"Warning: {rel} differs from DT post-fixup SHA1; verify runtime compatibility.")
+
+        # All risky binary operations completed successfully. Back up changed
+        # files once and atomically replace each individual file.
+        for key, src in original.items():
+            dst = stage[key]
+            if sha(src) == sha(dst):
+                continue
+            saved = backup / src.relative_to(vendor)
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            if not saved.exists():
+                shutil.copy2(src, saved)
+            fd, tempname = tempfile.mkstemp(prefix=".vendor-fix-", dir=src.parent)
+            os.close(fd)
+            try:
+                shutil.copy2(dst, tempname)
+                os.replace(tempname, src)
+            finally:
+                if os.path.exists(tempname):
+                    os.unlink(tempname)
+            print(f"Patched: {src.relative_to(root)}")
+        backup.mkdir(parents=True, exist_ok=True)
+        marker.write_text(sha(original["ril"]) + "\n")
+except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
+    sys.exit(f"Vendor fix failed: {exc}")
+print("Vendor blob fixups complete.")
+PY_VENDOR_FIX
+
+    # Regenerate vendor build definitions with the exact current DT lists.
+    # No extraction is performed here; obsolete blobs are not copied into the ROM.
+    bash device/samsung/chagalllte/setup-makefiles.sh || return 1
+    DEVICE_COMMON=chagall-common VENDOR=samsung \
+        bash device/samsung/chagall-common/setup-makefiles.sh || return 1
+    bash device/samsung/universal5420-common/setup-makefiles.sh || return 1
+    echo "Samsung vendor makefiles regenerated."
+)
+
+# Fetch the Samsung local manifest from the user's releases repository.
+# Intentionally do not delete unrelated local manifests or force-sync worktrees.
+sync_chagalllte_sources() (
+    set +x
+    local manifest_repo="https://github.com/xc112lg/chagalllte_releases.git"
+    local manifest_branch=main
+    local manifest_path="${CHAGALLLTE_MANIFEST_PATH:-}"
+    local jobs="${CHAGALLLTE_SYNC_JOBS:-$(nproc)}"
+    local tempdir
+    [[ "$jobs" =~ ^[1-9][0-9]*$ ]] || {
+        echo "Invalid CHAGALLLTE_SYNC_JOBS." >&2
+        return 1
+    }
+    command -v repo >/dev/null || { echo "repo is required." >&2; return 1; }
+    tempdir=$(mktemp -d) || return 1
+    trap 'rm -rf -- "$tempdir"' EXIT
+
+    echo "Fetching chagalllte manifest from xc112lg/chagalllte_releases (main)."
+    git clone --quiet --depth=1 --single-branch --branch "$manifest_branch" \
+        --filter=blob:none --no-checkout "$manifest_repo" "$tempdir/manifest" || return 1
+
+    # The exact filename may differ. Locate the XML that declares chagalllte;
+    # never install an unrelated XML or silently choose between multiple matches.
+    python3 - "$tempdir/manifest" "$manifest_path" "$tempdir/chagalllte.xml" "$ROM_TARGET" <<'PY_CHAGA_MANIFEST' || return 1
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path, PurePosixPath
+
+checkout, requested, output, rom = sys.argv[1:]
+def git(*args):
+    return subprocess.check_output(["git", "-C", checkout, *args])
+
+def validate(path):
+    raw = git("show", "HEAD:" + path)
+    try:
+        parsed = ET.fromstring(raw)
+    except ET.ParseError:
+        return None
+    if parsed.tag != "manifest":
+        return None
+    if not any(p.get("path", p.get("name", "")).rstrip("/") ==
+               "device/samsung/chagalllte" for p in parsed.findall("project")):
+        return None
+    if parsed.findall("include"):
+        sys.exit("Manifest uses includes; provide a self-contained local manifest.")
+    return raw
+
+tracked = [p.decode("utf-8", "surrogateescape") for p in
+           git("ls-tree", "-r", "--name-only", "-z", "HEAD").split(b"\0") if p]
+if requested:
+    if (PurePosixPath(requested).is_absolute() or
+            ".." in PurePosixPath(requested).parts or requested not in tracked):
+        sys.exit("CHAGALLLTE_MANIFEST_PATH does not identify a tracked file.")
+    data = validate(requested)
+    if data is None:
+        sys.exit("Selected XML is not a chagalllte local manifest.")
+    chosen = requested
+else:
+    matches = []
+    for path in tracked:
+        if path.lower().endswith(".xml"):
+            data = validate(path)
+            if data is not None:
+                matches.append((path, data))
+    if not matches:
+        sys.exit("No chagalllte local manifest found in main.")
+    if len(matches) != 1:
+        preferred = [(p, d) for p, d in matches if PurePosixPath(p).stem.lower() in
+                     (rom.lower(), f"{rom.lower()}_chagalllte", f"chagalllte_{rom.lower()}")]
+        if len(preferred) == 1:
+            matches = preferred
+    if len(matches) != 1:
+        print("Multiple chagalllte manifests. Set CHAGALLLTE_MANIFEST_PATH to one:",
+              file=sys.stderr)
+        for path, _ in matches:
+            print("  " + path, file=sys.stderr)
+        sys.exit(1)
+    chosen, data = matches[0]
+Path(output).write_bytes(data)
+print("Selected manifest: " + chosen)
+PY_CHAGA_MANIFEST
+
+    local flags=()
+    [ "$ROM_TARGET" != infinity ] || flags+=(-g default,-mips,-darwin,-notdefault)
+    local old_manifests=(.repo/local_manifests/*.xml)
+    if [ "${#old_manifests[@]}" -gt 0 ] &&
+       grep -Eq 'path[[:space:]]*=[[:space:]]*"device/xiaomi/blossom"' "${old_manifests[@]}" 2>/dev/null; then
+        echo "A Xiaomi device manifest remains in this checkout; use a dedicated Samsung source directory or remove that manifest yourself." >&2
+        return 1
+    fi
+    repo init -u "$ROM_MANIFEST" -b "$ROM_BRANCH" --git-lfs --depth=1 "${flags[@]}" || return 1
+    mkdir -p .repo/local_manifests || return 1
+    # Stage in the same directory, then replace only our managed manifest.
+    local staged
+    staged=$(mktemp .repo/local_manifests/.chagalllte.XXXXXX) || return 1
+    if ! cp "$tempdir/chagalllte.xml" "$staged" ||
+       ! mv -f -- "$staged" .repo/local_manifests/chagalllte.xml; then
+        rm -f -- "$staged"
+        return 1
+    fi
+    echo "Syncing $ROM_TARGET ($ROM_BRANCH) and Samsung device sources."
+    repo sync -c -j"$jobs" --fail-fast || return 1
+    echo "Samsung source sync finished."
+)
+
+# Every ROM uses the same Samsung device/vendor trees; choose the upstream
+# manifest and build entrypoint independently. Branches come from build19_a.
+select_rom() {
+    case "$TARGET" in
+        lineage|chagalllte|chaga)
+            ROM_TARGET=lineage; ROM_MANIFEST=https://github.com/LineageOS/android.git
+            ROM_BRANCH=lineage-24.0; ROM_RELEASE=cp2a; ROM_VARIANT=userdebug
+            ROM_PREFIX=lineage; ROM_MODULE=bacon; ROM_WRAPPER= ;;
+        evolution)
+            ROM_TARGET=evolution; ROM_MANIFEST=https://github.com/Evolution-X/manifest
+            ROM_BRANCH=cnb; ROM_RELEASE=cp2a; ROM_VARIANT=user
+            ROM_PREFIX=lineage; ROM_MODULE=evolution; ROM_WRAPPER= ;;
+        derpfest)
+            ROM_TARGET=derpfest; ROM_MANIFEST=https://github.com/DerpFest-AOSP/android_manifest.git
+            ROM_BRANCH=17; ROM_RELEASE=cp2a; ROM_VARIANT=user
+            ROM_PREFIX=lineage; ROM_MODULE=derp; ROM_WRAPPER= ;;
+        crdroid)
+            ROM_TARGET=crdroid; ROM_MANIFEST=https://github.com/crdroidandroid/android.git
+            ROM_BRANCH=17.0; ROM_RELEASE=cp2a; ROM_VARIANT=user
+            ROM_PREFIX=lineage; ROM_MODULE=bacon; ROM_WRAPPER= ;;
+        alphadroid)
+            ROM_TARGET=alphadroid; ROM_MANIFEST=https://github.com/alphadroid-project/manifest
+            ROM_BRANCH=alpha-16.2; ROM_RELEASE=bp4a; ROM_VARIANT=user
+            ROM_PREFIX=alpha; ROM_MODULE=bacon; ROM_WRAPPER= ;;
+        infinity)
+            ROM_TARGET=infinity; ROM_MANIFEST=https://github.com/ProjectInfinity-X/manifest
+            ROM_BRANCH=17; ROM_RELEASE=cp2a; ROM_VARIANT=user
+            ROM_PREFIX=infinity; ROM_MODULE=bacon; ROM_WRAPPER= ;;
+        lunaris)
+            ROM_TARGET=lunaris; ROM_MANIFEST=https://github.com/Lunaris-AOSP/android
+            ROM_BRANCH=16.2; ROM_RELEASE=bp4a; ROM_VARIANT=user
+            ROM_PREFIX=lineage; ROM_MODULE=bacon; ROM_WRAPPER= ;;
+        axion)
+            ROM_TARGET=axion; ROM_MANIFEST=https://github.com/AxionAOSP/android.git
+            ROM_BRANCH=lineage-23.2; ROM_RELEASE=bp4a; ROM_VARIANT=user
+            ROM_PREFIX=lineage; ROM_MODULE=bacon; ROM_WRAPPER=axion ;;
+        mist)
+            ROM_TARGET=mist; ROM_MANIFEST=https://github.com/Project-Mist-OS/manifest.git
+            ROM_BRANCH=17.0; ROM_RELEASE=cp2a; ROM_VARIANT=user
+            ROM_PREFIX=lineage; ROM_MODULE=bacon; ROM_WRAPPER=mist ;;
+        penguinos)
+            ROM_TARGET=penguinos; ROM_MANIFEST=https://github.com/Project-PenguinOS/manifest.git
+            ROM_BRANCH=celerity; ROM_RELEASE=cp2a; ROM_VARIANT=user
+            ROM_PREFIX=aospa; ROM_MODULE=otapackage; ROM_WRAPPER=penguinos ;;
+        risingos)
+            ROM_TARGET=risingos; ROM_MANIFEST=https://github.com/RisingOS-Revived/android.git
+            ROM_BRANCH=seventeen; ROM_RELEASE=cp2a; ROM_VARIANT=user
+            ROM_PREFIX=lineage; ROM_MODULE=bacon; ROM_WRAPPER=risingos ;;
+        *) echo "Unknown ROM target." >&2; return 1 ;;
+    esac
+    ROM_MANIFEST="${CHAGALLLTE_ROM_MANIFEST:-$ROM_MANIFEST}"
+    ROM_BRANCH="${CHAGALLLTE_ROM_BRANCH:-$ROM_BRANCH}"
+    ROM_RELEASE="${CHAGALLLTE_RELEASE_CONFIG:-$ROM_RELEASE}"
+    ROM_VARIANT="${CHAGALLLTE_BUILD_VARIANT:-$ROM_VARIANT}"
+    ROM_PREFIX="${CHAGALLLTE_PRODUCT_PREFIX:-$ROM_PREFIX}"
+    ROM_MODULE="${CHAGALLLTE_BUILD_MODULE:-$ROM_MODULE}"
+    case "$ROM_VARIANT" in user|userdebug|eng) ;; *) echo "Invalid build variant." >&2; return 1 ;; esac
+    [[ "$ROM_PREFIX" =~ ^[a-zA-Z0-9_]+$ ]] || return 1
+    [[ "$ROM_RELEASE" =~ ^[a-zA-Z0-9_]+$ ]] || return 1
+    [[ "$ROM_MODULE" =~ ^[a-zA-Z0-9_.-]+$ ]] || return 1
+}
+
+# Some ROMs require a different product prefix (e.g. alpha/infinity/aospa).
+# Keep the existing DT if a native product is available. Otherwise generate a
+# product from the Lineage makefile only if all replacement configs exist.
+# Refuse an incomplete port rather than producing a misleading build target.
+prepare_chagalllte_product() {
+    [ "$ROM_PREFIX" = lineage ] && return 0
+    python3 - "$ROM_PREFIX" <<'PY_CHAGA_PRODUCT'
+import re
+import sys
+from pathlib import Path
+
+prefix = sys.argv[1]
+dt = Path("device/samsung/chagalllte")
+products = dt / "AndroidProducts.mk"
+base = dt / "lineage_chagalllte.mk"
+name = f"{prefix}_chagalllte"
+target = dt / f"{name}.mk"
+if not products.is_file():
+    sys.exit("Missing Samsung AndroidProducts.mk")
+registration = products.read_text()
+if target.is_file() and re.search(r"\b" + re.escape(name) + r"\.mk\b", registration):
+    print("ROM-specific Samsung product already registered.")
+    sys.exit(0)
+if not base.is_file():
+    sys.exit("No base Lineage Samsung product; provide a ROM-specific device tree.")
+body = base.read_text()
+configs = set(re.findall(r"vendor/lineage/[^\s,)]+\.mk", body))
+missing = []
+for config in configs:
+    replacement = config.replace("vendor/lineage/", f"vendor/{prefix}/", 1)
+    if not Path(replacement).is_file():
+        missing.append(replacement)
+if missing:
+    print("ROM-specific product config is missing:", file=sys.stderr)
+    for path in sorted(missing):
+        print("  " + path, file=sys.stderr)
+    sys.exit("This ROM needs a device-tree port or CHAGALLLTE_PRODUCT_PREFIX override.")
+if not re.search(r"(?m)^\s*PRODUCT_NAME\s*:?=\s*lineage_chagalllte\s*$", body):
+    sys.exit("Base product does not declare lineage_chagalllte.")
+if "lineage_chagalllte.mk" not in registration:
+    sys.exit("Base product is not registered; refusing automatic modification.")
+new = body.replace("lineage_chagalllte", name).replace("vendor/lineage/", f"vendor/{prefix}/")
+# Retain the original product registration so future Lineage builds still work.
+# Never overwrite a hand-maintained, unregistered product makefile.
+if target.exists() and target.read_text() != new:
+    sys.exit("Existing ROM-specific product differs; register or port it manually.")
+target.write_text(new)
+products.write_text(registration.rstrip() + "\n\nPRODUCT_MAKEFILES += $(LOCAL_DIR)/" + name + ".mk\n")
+print("Registered Samsung product: " + name)
+PY_CHAGA_PRODUCT
+}
+
+# Only chagalllte release artifacts are eligible. Publishing is opt-in and
+# intentionally excludes the former device's Telegram notification settings.
+upload_chagalllte() (
+    set +x
+    local release_repo="${CHAGALLLTE_RELEASE_REPO:-xc112lg/chagalllte_releases}"
+    local zip="${CHAGALLLTE_RELEASE_ZIP:-}"
+    local tag="${CHAGALLLTE_RELEASE_TAG:-${ROM_TARGET}-chagalllte-$(date -u +%Y%m%d-%H%M%S)}"
+    local dir=out/target/product/chagalllte
+    command -v gh >/dev/null || { echo "GitHub CLI (gh) is required for upload." >&2; return 1; }
+    if [ -z "$zip" ]; then
+        local files=() ota=() f
+        for f in "$dir"/*.zip; do
+            [ -s "$f" ] || continue
+            case "$f" in
+                *target_files*|*target-files*) ;;
+                *-ota.zip) ota+=("$f") ;;
+                *) files+=("$f") ;;
+            esac
+        done
+        if [ "${#files[@]}" -eq 0 ]; then files=("${ota[@]}"); fi
+        if [ "${#files[@]}" -ne 1 ]; then
+            echo "Select the intended chagalllte ZIP with CHAGALLLTE_RELEASE_ZIP." >&2
+            return 1
+        fi
+        zip="${files[0]}"
+    fi
+    # Prevent accidental publication of a stale or unrelated device artifact.
+    python3 - "$zip" "$dir" <<'PY_CHAGA_ZIP' || return 1
+from pathlib import Path
+import sys
+p, root = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
+if not p.is_file() or p.suffix != ".zip" or root not in p.parents or not p.stat().st_size:
+    sys.exit("Select a nonempty ZIP inside out/target/product/chagalllte.")
+PY_CHAGA_ZIP
+    gh release create "$tag" "$zip" --repo "$release_repo" \
+        --title "${ROM_TARGET} chagalllte $tag" \
+        --notes "Unofficial Samsung Galaxy Tab S 10.5 LTE (SM-T805) build. Test before daily use." || return 1
+)
+
+run_chagalllte() (
+    set +x
+    select_rom || return 1
+    if [ "$MODE" = upload ]; then
+        upload_chagalllte
+        return $?
+    fi
+    if [ "$MODE" = build ] && [ "${CHAGALLLTE_SKIP_SYNC:-0}" != 1 ]; then
+        sync_chagalllte_sources || return 1
+    fi
+
+    # This is the mandatory shared pre-build stage for ALL ROM targets.
+    # Patch mode is offline and stops immediately after regenerating makefiles.
+    fix_chagalllte_vendor "$PWD" || return 1
+    [ "$MODE" = patch ] && return 0
+
+    [ -f build/envsetup.sh ] || { echo "Missing Android build/envsetup.sh." >&2; return 1; }
+    if [ -z "${CHAGALLLTE_LUNCH:-}" ]; then
+        prepare_chagalllte_product || return 1
+    fi
+    . build/envsetup.sh || return 1
+    set +x
+    export WITH_GMS=false WITH_GAPPS=false CHAGALLLTE_WITH_GAPPS=false
+    # Keep existing pre-sourced RBE settings. Refresh the redactor with any
+    # exports introduced by envsetup before invoking ROM commands.
+    exec > >(redact_build_output) 2>&1
+    echo "Building $ROM_TARGET for Samsung chagalllte ($ROM_VARIANT)."
+
+    # Explicit lunch or module overrides use the generic Android build path.
+    if [ -n "${CHAGALLLTE_LUNCH:-}" ] || [ -n "${CHAGALLLTE_BUILD_MODULE:-}" ]; then
+        lunch "${CHAGALLLTE_LUNCH:-${ROM_PREFIX}_chagalllte-${ROM_RELEASE}-${ROM_VARIANT}}" || return 1
+        m "$ROM_MODULE" || return 1
+    else
+        case "$ROM_WRAPPER" in
+            axion)
+                axion chagalllte "$ROM_VARIANT" va || return 1
+                ax -br || return 1 ;;
+            mist)
+                mistify chagalllte "$ROM_VARIANT" || return 1
+                mist b || return 1 ;;
+            penguinos)
+                [ -x ./rom-build.sh ] || { echo "Missing ROM build wrapper." >&2; return 1; }
+                ./rom-build.sh chagalllte --build-type "$ROM_VARIANT" --vanilla --module otapackage || return 1 ;;
+            risingos)
+                riseup chagalllte "$ROM_VARIANT" || return 1
+                rise b || return 1 ;;
+            *)
+                lunch "${ROM_PREFIX}_chagalllte-${ROM_RELEASE}-${ROM_VARIANT}" || return 1
+                if [ "$ROM_TARGET" = derpfest ] && type mka >/dev/null 2>&1; then
+                    mka "$ROM_MODULE" || return 1
+                else
+                    m "$ROM_MODULE" || return 1
+                fi ;;
+        esac
+    fi
+    echo "Samsung build complete: out/target/product/chagalllte"
+    if [ "${CHAGALLLTE_AUTO_UPLOAD:-0}" = 1 ]; then
+        upload_chagalllte || return 1
+    fi
+)
+
+if ! command -v python3 >/dev/null; then
+    echo "Python 3 is required for manifest validation, vendor fixes and log redaction." >&2
+    exit 1
+fi
+exec > >(redact_build_output) 2>&1
+run_chagalllte
+exit $?
