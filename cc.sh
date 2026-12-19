@@ -812,6 +812,7 @@ device/samsung/chagalllte chagalllte-vanilla.patch
 device/samsung/universal5420-common universal5420-common.patch
 packages/apps/FaceUnlock faceunlock-arm64.patch
 hardware/samsung_slsi/exynos exynos-hal.patch
+hardware/samsung_slsi/exynos exynos-header-path.patch
 hardware/samsung_slsi/exynos5420 exynos5420-hal.patch
 hardware/samsung_slsi/openmax openmax-hal.patch
 build/make rbe-wrapper.patch
