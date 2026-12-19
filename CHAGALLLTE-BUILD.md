@@ -11,3 +11,5 @@ CHAGALLLTE_SKIP_SYNC=1 bash cc.sh crdroid
 ```
 
 The patch installer accepts already-applied patches and stops on conflicts. RBE uses the patched BuildBuddy reclient, 900 remote jobs, and remote execution with local fallback, matching the Blossom environment. Build logs redact exported values. Remote execution can upload build inputs to the configured BuildBuddy service.
+
+The dispatcher installs the maintainer-pinned ARM GCC 4.9 toolchain (`111258a10e017f067b27e6cfcea7619d753f3309`) when missing, without changing the manifest or replacing an existing checkout.

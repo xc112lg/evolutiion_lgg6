@@ -821,6 +821,39 @@ build/make rbe-wrapper.patch
 CHAGALLLTE_BUILD_FIXES
 )
 
+# Android 17 no longer includes the GCC required by the legacy 3.4 kernel.
+# Use the revision specified by the device maintainer, without editing manifests.
+ensure_chagalllte_kernel_toolchain() (
+    set +x
+    local dest=prebuilts/gcc/linux-x86/arm/arm-linux-androideabi-4.9
+    local revision=111258a10e017f067b27e6cfcea7619d753f3309
+    local compiler="$dest/bin/real-arm-linux-androideabi-gcc"
+    local work
+    if [ ! -x "$compiler" ]; then
+        if [ -e "$dest" ] || [ -L "$dest" ]; then
+            echo "Incomplete kernel GCC checkout: $dest; preserve and review it before retrying." >&2
+            return 1
+        fi
+        mkdir -p out "$(dirname -- "$dest")" || return 1
+        work=$(mktemp -d "$PWD/out/.chagalllte-gcc.XXXXXX") || return 1
+        trap 'rm -rf -- "$work"' EXIT
+        echo "Fetching the maintainer-pinned GCC 4.9 kernel toolchain."
+        git init --quiet "$work/checkout" || return 1
+        git -C "$work/checkout" remote add origin \
+            https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_arm_arm-linux-androideabi-4.9.git || return 1
+        git -C "$work/checkout" fetch --quiet --depth=1 origin "$revision" || return 1
+        git -C "$work/checkout" checkout --quiet --detach FETCH_HEAD || return 1
+        [ "$(git -C "$work/checkout" rev-parse HEAD)" = "$revision" ] || return 1
+        [ -x "$work/checkout/bin/real-arm-linux-androideabi-gcc" ] || return 1
+        mv -T -- "$work/checkout" "$dest" || return 1
+    fi
+    if ! "$compiler" --version >/dev/null 2>&1; then
+        echo "Kernel GCC exists but cannot run on this host: $compiler" >&2
+        return 1
+    fi
+    echo "Kernel GCC 4.9 is ready."
+)
+
 run_chagalllte() (
     set +x
     select_rom || return 1
@@ -837,6 +870,7 @@ run_chagalllte() (
     fix_chagalllte_vendor "$PWD" || return 1
     apply_chagalllte_build_fixes || return 1
     [ "$MODE" = patch ] && return 0
+    ensure_chagalllte_kernel_toolchain || return 1
 
     [ -f build/envsetup.sh ] || { echo "Missing Android build/envsetup.sh." >&2; return 1; }
     if [ -z "${CHAGALLLTE_LUNCH:-}" ]; then
