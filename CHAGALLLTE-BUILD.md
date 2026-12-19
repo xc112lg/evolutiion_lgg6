@@ -1,0 +1,13 @@
+# Vanilla chagalllte build
+
+Run from a dedicated Android source directory. `cc.sh crdroid` syncs crDroid 17.0, regenerates Samsung vendor makefiles, applies the bundled compatibility patches, loads RBE through `common_env_exports()`, and builds without GApps.
+
+Provide `BUILDBUDDY_API_KEY` in the environment, or copy `rbe-credentials.env.example` to `.rbe-credentials.env` in the Android source root and set its permissions to 600. The actual credential file is ignored by Git.
+
+```sh
+bash cc.sh crdroid
+# Reuse already synced source:
+CHAGALLLTE_SKIP_SYNC=1 bash cc.sh crdroid
+```
+
+The patch installer accepts already-applied patches and stops on conflicts. RBE uses the patched BuildBuddy reclient, 900 remote jobs, and remote execution with local fallback, matching the Blossom environment. Build logs redact exported values. Remote execution can upload build inputs to the configured BuildBuddy service.

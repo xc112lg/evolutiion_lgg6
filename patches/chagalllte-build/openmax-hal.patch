@@ -1,0 +1,559 @@
+diff --git a/component/common/Android.mk b/component/common/Android.mk
+index c6e447a..86a00cb 100644
+--- a/component/common/Android.mk
++++ b/component/common/Android.mk
+@@ -8,6 +8,7 @@ LOCAL_SRC_FILES := \
+ 	Exynos_OMX_Baseport.c
+ 
+ LOCAL_MODULE := libExynosOMX_Basecomponent
++LOCAL_VENDOR_MODULE := true
+ 
+ LOCAL_CFLAGS := \
+     -Wno-enum-conversion \
+@@ -21,12 +22,10 @@ LOCAL_STATIC_LIBRARIES := libExynosOMX_OSAL
+ LOCAL_SHARED_LIBRARIES := libcutils libutils liblog
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+@@ -52,6 +51,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libExynosOMX_Resourcemanager
++LOCAL_VENDOR_MODULE := true
+ 
+ LOCAL_CFLAGS := \
+     -Wno-enum-conversion \
+@@ -65,12 +65,10 @@ LOCAL_STATIC_LIBRARIES := libExynosOMX_OSAL
+ LOCAL_SHARED_LIBRARIES := liblog libcutils libutils
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/dec/Android.mk b/component/video/dec/Android.mk
+index c6faf18..b81e7d8 100644
+--- a/component/video/dec/Android.mk
++++ b/component/video/dec/Android.mk
+@@ -6,11 +6,11 @@ LOCAL_SRC_FILES := \
+ 	Exynos_OMX_Vdec.c
+ 
+ LOCAL_MODULE := libExynosOMX_Vdec
++LOCAL_VENDOR_MODULE := true
+ LOCAL_ARM_MODE := arm
+ LOCAL_MODULE_TAGS := optional
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -20,8 +20,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_STATIC_LIBRARIES := libExynosVideoApi
+ 
+diff --git a/component/video/dec/h264/Android.mk b/component/video/dec/h264/Android.mk
+index aee8691..b4862b5 100644
+--- a/component/video/dec/h264/Android.mk
++++ b/component/video/dec/h264/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.AVC.Decoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -61,7 +62,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -71,8 +71,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_SKYPE_HD), true)
+ LOCAL_CFLAGS += -DUSE_SKYPE_HD
+diff --git a/component/video/dec/hevc/Android.mk b/component/video/dec/hevc/Android.mk
+index a37953f..8edb270 100644
+--- a/component/video/dec/hevc/Android.mk
++++ b/component/video/dec/hevc/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.HEVC.Decoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -62,7 +63,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -72,8 +72,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/dec/mpeg2/Android.mk b/component/video/dec/mpeg2/Android.mk
+index 4ea6d14..f0486ea 100644
+--- a/component/video/dec/mpeg2/Android.mk
++++ b/component/video/dec/mpeg2/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.MPEG2.Decoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -47,7 +48,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -57,8 +57,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/dec/mpeg4/Android.mk b/component/video/dec/mpeg4/Android.mk
+index 45c181d..c78c215 100644
+--- a/component/video/dec/mpeg4/Android.mk
++++ b/component/video/dec/mpeg4/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.MPEG4.Decoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -53,7 +54,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -63,8 +63,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/dec/vc1/Android.mk b/component/video/dec/vc1/Android.mk
+index fad5b93..6f1bfdc 100644
+--- a/component/video/dec/vc1/Android.mk
++++ b/component/video/dec/vc1/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.WMV.Decoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -51,7 +52,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -61,8 +61,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/dec/vp8/Android.mk b/component/video/dec/vp8/Android.mk
+index 834a9c2..6537416 100644
+--- a/component/video/dec/vp8/Android.mk
++++ b/component/video/dec/vp8/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.VP8.Decoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -48,7 +49,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -58,8 +58,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/dec/vp9/Android.mk b/component/video/dec/vp9/Android.mk
+index f3eb5d0..c8a363c 100644
+--- a/component/video/dec/vp9/Android.mk
++++ b/component/video/dec/vp9/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.VP9.Decoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -48,7 +49,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -58,8 +58,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/enc/Android.mk b/component/video/enc/Android.mk
+index 06aa755..880c00d 100644
+--- a/component/video/enc/Android.mk
++++ b/component/video/enc/Android.mk
+@@ -6,11 +6,11 @@ LOCAL_SRC_FILES := \
+ 	Exynos_OMX_Venc.c
+ 
+ LOCAL_MODULE := libExynosOMX_Venc
++LOCAL_VENDOR_MODULE := true
+ LOCAL_ARM_MODE := arm
+ LOCAL_MODULE_TAGS := optional
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -20,8 +20,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_CFLAGS := \
+     -Wno-enum-conversion \
+diff --git a/component/video/enc/h264/Android.mk b/component/video/enc/h264/Android.mk
+index e105764..1a263ab 100644
+--- a/component/video/enc/h264/Android.mk
++++ b/component/video/enc/h264/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.AVC.Encoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -56,7 +57,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -66,8 +66,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_SKYPE_HD), true)
+ LOCAL_CFLAGS += -DUSE_SKYPE_HD
+diff --git a/component/video/enc/hevc/Android.mk b/component/video/enc/hevc/Android.mk
+index 3037cac..02bb59b 100644
+--- a/component/video/enc/hevc/Android.mk
++++ b/component/video/enc/hevc/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.HEVC.Encoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -57,7 +58,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -67,8 +67,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/enc/mpeg4/Android.mk b/component/video/enc/mpeg4/Android.mk
+index 616b366..66e8fb2 100644
+--- a/component/video/enc/mpeg4/Android.mk
++++ b/component/video/enc/mpeg4/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.MPEG4.Encoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -51,7 +52,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -61,8 +61,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/enc/vp8/Android.mk b/component/video/enc/vp8/Android.mk
+index 75966be..68143e1 100644
+--- a/component/video/enc/vp8/Android.mk
++++ b/component/video/enc/vp8/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.VP8.Encoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -52,7 +53,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -62,8 +62,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/component/video/enc/vp9/Android.mk b/component/video/enc/vp9/Android.mk
+index 188b793..a1b3a5f 100644
+--- a/component/video/enc/vp9/Android.mk
++++ b/component/video/enc/vp9/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libOMX.Exynos.VP9.Encoder
++LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_RELATIVE_PATH := omx
+ 
+ LOCAL_CFLAGS := \
+@@ -52,7 +53,6 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils libui liblog \
+ 	libExynosOMX_Resourcemanager libcsc libexynosv4l2 libion libhardware
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/core \
+@@ -62,8 +62,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/core/Android.mk b/core/Android.mk
+index ffd2e83..68c7374 100644
+--- a/core/Android.mk
++++ b/core/Android.mk
+@@ -9,6 +9,7 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libExynosOMX_Core
++LOCAL_VENDOR_MODULE := true
+ 
+ LOCAL_CFLAGS := \
+     -Wno-enum-conversion \
+@@ -25,13 +26,11 @@ LOCAL_SHARED_LIBRARIES := libc libdl libcutils libutils liblog \
+ 	libExynosOMX_Resourcemanager
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+ 	$(EXYNOS_OMX_TOP)/component/common
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_KHRONOS_OMX_HEADER), true)
+ LOCAL_CFLAGS += -DUSE_KHRONOS_OMX_HEADER
+diff --git a/include/exynos/Exynos_OMX_Def.h b/include/exynos/Exynos_OMX_Def.h
+index 4720a18..8ebb5e1 100644
+--- a/include/exynos/Exynos_OMX_Def.h
++++ b/include/exynos/Exynos_OMX_Def.h
+@@ -70,8 +70,8 @@
+ #define  IS_CUSTOM_COMPONENT(name) (((char)(name[((int)sizeof(PREFIX_COMPONENT_NAME))-1]) >= 0x61)? OMX_TRUE:OMX_FALSE)
+ 
+ #define IS_64BIT_OS                 (((sizeof(int) != sizeof(void *))? OMX_TRUE:OMX_FALSE))
+-#define EXYNOS_OMX_INSTALL_PATH     "/system/lib/omx/"
+-#define EXYNOS_OMX64_INSTALL_PATH   "/system/lib64/omx/"
++#define EXYNOS_OMX_INSTALL_PATH     "/vendor/lib/omx/"
++#define EXYNOS_OMX64_INSTALL_PATH   "/vendor/lib64/omx/"
+ 
+ typedef enum _EXYNOS_CODEC_TYPE
+ {
+diff --git a/osal/Android.mk b/osal/Android.mk
+index a981917..7ccf07f 100644
+--- a/osal/Android.mk
++++ b/osal/Android.mk
+@@ -11,6 +11,8 @@ LOCAL_MODULE_TAGS := optional
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libExynosOMX_SkypeHD_Enc
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += media_plugin_headers
+ 
+ LOCAL_CFLAGS := \
+     -Wno-enum-conversion \
+@@ -57,6 +59,8 @@ LOCAL_MODULE_TAGS := optional
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libExynosOMX_SkypeHD_Dec
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += media_plugin_headers
+ 
+ LOCAL_CFLAGS := -DUSE_SKYPE_HD
+ LOCAL_CFLAGS += -DBUILD_DEC
+@@ -109,6 +113,8 @@ LOCAL_SRC_FILES := \
+ 
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_MODULE := libExynosOMX_OSAL
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += media_plugin_headers
+ 
+ LOCAL_CFLAGS := \
+     -Wno-enum-conversion \
+@@ -168,11 +174,10 @@ ifeq ($(TARGET_BOARD_PLATFORM),exynos4)
+ LOCAL_CFLAGS += -DUSE_MFC5X_ALIGNMENT
+ endif
+ 
+-LOCAL_SHARED_LIBRARIES := libion libhardware libnativewindow libui
+-LOCAL_STATIC_LIBRARIES := liblog libcutils libExynosVideoApi
++LOCAL_SHARED_LIBRARIES := libion libhardware libnativewindow libui liblog
++LOCAL_STATIC_LIBRARIES := libcutils libExynosVideoApi
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(EXYNOS_OMX_TOP)/core \
+ 	$(EXYNOS_OMX_INC)/exynos \
+ 	$(EXYNOS_OMX_TOP)/osal \
+@@ -185,8 +190,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_USE_ANDROID), true)
+ LOCAL_C_INCLUDES += \

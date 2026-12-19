@@ -1,0 +1,17 @@
+diff --git a/device-common.mk b/device-common.mk
+index 577ad71..295e651 100644
+--- a/device-common.mk
++++ b/device-common.mk
+@@ -214,9 +214,9 @@ PRODUCT_PACKAGES += \
+ PRODUCT_PACKAGES += \
+     android.hardware.vibrator-service.samsung
+ 
+-# VNDK prebuilts
+-PRODUCT_COPY_FILES += \
+-    prebuilts/vndk/v29/arm/arch-arm-armv7-a-neon/shared/vndk-core/libprotobuf-cpp-lite.so:$(TARGET_COPY_OUT_VENDOR)/lib/libprotobuf-cpp-lite-v29.so
++# VNDK compatibility library supplied by hardware/lineage/compat.
++PRODUCT_PACKAGES += \
++    libprotobuf-cpp-lite-v29
+ 
+ # Wifi
+ PRODUCT_PACKAGES += \

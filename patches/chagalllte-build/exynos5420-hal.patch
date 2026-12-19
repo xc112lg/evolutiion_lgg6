@@ -1,0 +1,94 @@
+diff --git a/libhwjpeg/Android.mk b/libhwjpeg/Android.mk
+index 8c06d53..bc59fab 100644
+--- a/libhwjpeg/Android.mk
++++ b/libhwjpeg/Android.mk
+@@ -18,15 +18,14 @@ include $(CLEAR_VARS)
+ LOCAL_MODULE_TAGS := optional
+ 
+ LOCAL_MODULE := libhwjpeg
++LOCAL_VENDOR_MODULE := true
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libexynosutils \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := \
+ 	ExynosJpegEncoder.cpp \
+diff --git a/libvirtualdisplaymodule/Android.mk b/libvirtualdisplaymodule/Android.mk
+index 77999dc..f4727ff 100644
+--- a/libvirtualdisplaymodule/Android.mk
++++ b/libvirtualdisplaymodule/Android.mk
+@@ -22,7 +22,6 @@ LOCAL_SHARED_LIBRARIES := liblog libutils libcutils libexynosutils libexynosv4l2
+ LOCAL_CFLAGS += -DUSES_VIRTUAL_DISPLAY
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../../exynos5/include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libexynosutils \
+@@ -33,8 +32,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libexynosdisplay \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libvirtualdisplay
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := \
+ 	ExynosVirtualDisplayModule.cpp
+diff --git a/mobicore/Android.mk b/mobicore/Android.mk
+index f8251e4..5e77079 100644
+--- a/mobicore/Android.mk
++++ b/mobicore/Android.mk
+@@ -21,7 +21,6 @@ LOCAL_CXX_STL := libstlport
+ include $(MOBICORE_PROJECT_PATH)/daemon/Android.mk
+ 
+ MC_INCLUDE_DIR := \
+-    $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+     $(COMP_PATH_MobiCore)/inc \
+     $(COMP_PATH_MobiCore)/inc/TlCm \
+     $(COMP_PATH_MobiCore)/inc/TlCm/2.0 \
+@@ -33,9 +32,6 @@ GDM_PROVLIB_SHARED_LIBS=libMcClient
+ # Include the provisioning lib
+ include $(MOBICORE_PROJECT_PATH)/provlib/Android.mk
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
+-
+ MOBICORE_DIR_INC := $(MC_INCLUDE_DIR) $(MOBICORE_PROJECT_PATH)/common/curl/include
+ include $(MOBICORE_PROJECT_PATH)/rootpa/Code/Android/app/jni/Android.mk
+ include $(MOBICORE_PROJECT_PATH)/rootpa/Code/Android/lib/Android.mk
+diff --git a/mobicore/daemon/Android.mk b/mobicore/daemon/Android.mk
+index d593a27..fffc302 100644
+--- a/mobicore/daemon/Android.mk
++++ b/mobicore/daemon/Android.mk
+@@ -10,7 +10,6 @@ LOCAL_PATH := $(call my-dir)
+ # =============================================================================
+ include $(CLEAR_VARS)
+ LOCAL_MODULE := libMcClient
+-LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_TAGS := optional
+ LOCAL_C_INCLUDES += $(GLOBAL_INCLUDES)
+ LOCAL_SHARED_LIBRARIES += $(GLOBAL_LIBRARIES) liblog
+@@ -49,7 +48,6 @@ include $(BUILD_SHARED_LIBRARY)
+ include $(CLEAR_VARS)
+ 
+ LOCAL_MODULE := mcDriverDaemon
+-LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_TAGS := optional
+ LOCAL_CFLAGS += -include buildTag.h
+ LOCAL_CFLAGS += -DLOG_TAG=\"McDaemon\"
+@@ -89,7 +87,6 @@ include $(BUILD_EXECUTABLE)
+ include $(CLEAR_VARS)
+ 
+ LOCAL_MODULE := libMcRegistry
+-LOCAL_VENDOR_MODULE := true
+ LOCAL_MODULE_TAGS := optional
+ LOCAL_CFLAGS += -DLOG_TAG=\"McRegistry\"
+ LOCAL_C_INCLUDES += $(GLOBAL_INCLUDES)

@@ -759,6 +759,65 @@ PY_CHAGA_ZIP
         --notes "Unofficial Samsung Galaxy Tab S 10.5 LTE (SM-T805) build. Test before daily use." || return 1
 )
 
+# Load BuildBuddy RBE as in the Blossom dispatcher's common_env_exports().
+common_env_exports() {
+    set +x
+    local script_dir rbe_script status
+    script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-cc.sh}")" && pwd)" || return 1
+    if [ -f "$script_dir/rbe-env.sh" ]; then
+        source "$script_dir/rbe-env.sh" || return 1
+    else
+        rbe_script=$(mktemp) || return 1
+        if ! curl -fsSL \
+            https://raw.githubusercontent.com/xc112lg/evolutiion_lgg6/main/rbe-env.sh \
+            -o "$rbe_script" || ! bash -n "$rbe_script"; then
+            rm -f -- "$rbe_script"
+            echo "Failed to download a valid RBE environment script." >&2
+            return 1
+        fi
+        source "$rbe_script"
+        status=$?
+        rm -f -- "$rbe_script"
+        [ "$status" -eq 0 ] || return "$status"
+    fi
+    export WITH_GMS=false WITH_GAPPS=false CHAGALLLTE_WITH_GAPPS=false
+}
+
+# Keep the build compatibility fixes with the dispatcher, including curl | bash.
+apply_chagalllte_build_fixes() (
+    set +x
+    local script_dir work tree name file
+    script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-cc.sh}")" && pwd)" || return 1
+    work=$(mktemp -d) || return 1
+    trap 'rm -rf -- "$work"' EXIT
+    while read -r tree name; do
+        file="$script_dir/patches/chagalllte-build/$name"
+        if [ ! -f "$file" ]; then
+            file="$work/$name"
+            curl -fsSL "https://raw.githubusercontent.com/xc112lg/evolutiion_lgg6/main/patches/chagalllte-build/$name" \
+                -o "$file" || return 1
+        fi
+        if git -C "$tree" apply --check "$file" >/dev/null 2>&1; then
+            git -C "$tree" apply "$file" || return 1
+            echo "Applied build fix: $name"
+        elif git -C "$tree" apply --reverse --check "$file" >/dev/null 2>&1; then
+            echo "Build fix already present: $name"
+        else
+            echo "Build fix conflicts with $tree: $name; preserve and review local changes." >&2
+            return 1
+        fi
+    done <<'CHAGALLLTE_BUILD_FIXES'
+device/samsung_slsi/sepolicy samsung-sepolicy.patch
+device/samsung/chagalllte chagalllte-vanilla.patch
+device/samsung/universal5420-common universal5420-common.patch
+packages/apps/FaceUnlock faceunlock-arm64.patch
+hardware/samsung_slsi/exynos exynos-hal.patch
+hardware/samsung_slsi/exynos5420 exynos5420-hal.patch
+hardware/samsung_slsi/openmax openmax-hal.patch
+build/make rbe-wrapper.patch
+CHAGALLLTE_BUILD_FIXES
+)
+
 run_chagalllte() (
     set +x
     select_rom || return 1
@@ -773,6 +832,7 @@ run_chagalllte() (
     # This is the mandatory shared pre-build stage for ALL ROM targets.
     # Patch mode skips ROM sync; it may fetch the legacy helper on first use.
     fix_chagalllte_vendor "$PWD" || return 1
+    apply_chagalllte_build_fixes || return 1
     [ "$MODE" = patch ] && return 0
 
     [ -f build/envsetup.sh ] || { echo "Missing Android build/envsetup.sh." >&2; return 1; }
@@ -781,6 +841,7 @@ run_chagalllte() (
     fi
     . build/envsetup.sh || return 1
     set +x
+    common_env_exports || return 1
     export WITH_GMS=false WITH_GAPPS=false CHAGALLLTE_WITH_GAPPS=false
     # Keep existing pre-sourced RBE settings. Refresh the redactor with any
     # exports introduced by envsetup before invoking ROM commands.

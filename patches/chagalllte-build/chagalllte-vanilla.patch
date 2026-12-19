@@ -1,0 +1,130 @@
+diff --git a/gapps/Android.bp b/gapps/Android.bp
+deleted file mode 100644
+index 5cba7e2..0000000
+--- a/gapps/Android.bp
++++ /dev/null
+@@ -1,64 +0,0 @@
+-// SPDX-FileCopyrightText: 2026 eightscrow
+-// SPDX-License-Identifier: Apache-2.0
+-//
+-// Play services for the GApps flavor. MindTheGapps ships GmsCore only in
+-// an APEX with an EROFS payload, which this kernel cannot mount, so the
+-// APEX is unpacked at build time and its app installed as a product
+-// priv-app. The APK is not changed, so Google's signature stays valid.
+-
+-soong_namespace {
+-}
+-
+-genrule {
+-    name: "chagall_gms_extract",
+-    srcs: ["//vendor/gapps/arm:com.google.android.gmssystem.prodvic.apex-genrule"],
+-    tools: [
+-        "deapexer",
+-        "debugfs_static",
+-        "fsck.erofs",
+-    ],
+-    out: [
+-        "ChagallGmsCore.apk",
+-        "privapp_allowlist_com.google.android.gmssystem.xml",
+-        "preinstalled_packages_com.google.android.gmssystem.xml",
+-    ],
+-    cmd: "$(location deapexer) --debugfs_path $(location debugfs_static) " +
+-        "--fsckerofs_path $(location fsck.erofs) extract $(in) $(genDir)/apex && " +
+-        "test $$(ls $(genDir)/apex/priv-app/PrebuiltGmsCoreVic@*/PrebuiltGmsCoreVic.apk | wc -l) -eq 1 && " +
+-        "cp $(genDir)/apex/priv-app/PrebuiltGmsCoreVic@*/PrebuiltGmsCoreVic.apk $(genDir)/ChagallGmsCore.apk && " +
+-        "cp $(genDir)/apex/etc/permissions/privapp_allowlist_com.google.android.gmssystem.xml $(genDir)/ && " +
+-        "cp $(genDir)/apex/etc/sysconfig/preinstalled_packages_com.google.android.gmssystem.xml $(genDir)/",
+-}
+-
+-android_app_import {
+-    name: "ChagallGmsCore",
+-    owner: "gapps",
+-    apk: ":chagall_gms_extract{ChagallGmsCore.apk}",
+-    preprocessed: true,
+-    presigned: true,
+-    privileged: true,
+-    product_specific: true,
+-    // Not preoptimized: Soong cannot see one of GmsCore's optional
+-    // libraries (android.ext.adservices) from here, and a class loader
+-    // context without it would not match at run time. Background dexopt
+-    // compiles it on the device.
+-    dex_preopt: {
+-        enabled: false,
+-    },
+-}
+-
+-prebuilt_etc {
+-    name: "chagall_gms_privapp_allowlist",
+-    src: ":chagall_gms_extract{privapp_allowlist_com.google.android.gmssystem.xml}",
+-    filename: "privapp_allowlist_com.google.android.gmssystem.xml",
+-    relative_install_path: "permissions",
+-    product_specific: true,
+-}
+-
+-prebuilt_etc {
+-    name: "chagall_gms_preinstalled_packages",
+-    src: ":chagall_gms_extract{preinstalled_packages_com.google.android.gmssystem.xml}",
+-    filename: "preinstalled_packages_com.google.android.gmssystem.xml",
+-    relative_install_path: "sysconfig",
+-    product_specific: true,
+-}
+diff --git a/gapps/gapps.mk b/gapps/gapps.mk
+deleted file mode 100644
+index ec129ee..0000000
+--- a/gapps/gapps.mk
++++ /dev/null
+@@ -1,37 +0,0 @@
+-#
+-# SPDX-FileCopyrightText: 2026 eightscrow
+-# SPDX-License-Identifier: Apache-2.0
+-#
+-# The GApps flavor (CHAGALLLTE_WITH_GAPPS=true): a minimal Google set
+-# from vendor/gapps (MindTheGapps). lineage_chagalllte.mk includes this
+-# file before it inherits the LineageOS config, which expands the
+-# version name.
+-
+-TARGET_UNOFFICIAL_BUILD_ID := GApps
+-
+-PRODUCT_SOONG_NAMESPACES += \
+-    device/samsung/chagalllte/gapps \
+-    vendor/gapps/arm \
+-    vendor/gapps/common
+-
+-# Play services, its framework, the Play Store, account sync
+-PRODUCT_PACKAGES += \
+-    ChagallGmsCore \
+-    chagall_gms_preinstalled_packages \
+-    chagall_gms_privapp_allowlist \
+-    GoogleCalendarSyncAdapter \
+-    GoogleContactsSyncAdapter \
+-    GoogleServicesFramework \
+-    Phonesky
+-
+-# Permissions, sysconfig, the Google build features, the GMS version
+-# property, Google backup default
+-PRODUCT_PACKAGES += \
+-    default-permissions-google.xml \
+-    gapps.rc \
+-    GmsSettingsProviderOverlay \
+-    google-hiddenapi-package-allowlist.xml \
+-    google.xml \
+-    privapp-permissions-google-product.xml \
+-    privapp-permissions-google-system_ext.xml \
+-    sysconfig-mtg.xml
+diff --git a/lineage_chagalllte.mk b/lineage_chagalllte.mk
+index 03ae378..f1bb8b9 100644
+--- a/lineage_chagalllte.mk
++++ b/lineage_chagalllte.mk
+@@ -18,12 +18,6 @@
+ 
+ include device/samsung/chagalllte/revived/revived.mk
+ 
+-# The GApps flavor (CHAGALLLTE_WITH_GAPPS=true). Its version suffix
+-# must be set before the LineageOS config below expands the version name.
+-ifeq ($(CHAGALLLTE_WITH_GAPPS),true)
+-include device/samsung/chagalllte/gapps/gapps.mk
+-endif
+-
+ # Inherit from those products. Most specific first.
+ $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+ 

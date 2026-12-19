@@ -1,0 +1,16 @@
+diff --git a/Android.bp b/Android.bp
+index c5c8102..67da7bb 100644
+--- a/Android.bp
++++ b/Android.bp
+@@ -14,6 +14,11 @@
+ 
+ android_app {
+     name: "FaceUnlock",
++    // The native face detection libraries below are only supplied for ARM64.
++    enabled: select(product_variable("device_primary_arch"), {
++        "arm64": true,
++        default: false,
++    }),
+     srcs: ["src/**/*.java", "src/**/*.kt"],
+     static_libs: [
+         "androidx.appcompat_appcompat",

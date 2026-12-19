@@ -1,0 +1,503 @@
+diff --git a/gralloc/Android.mk b/gralloc/Android.mk
+index a9788e5..4215c1f 100644
+--- a/gralloc/Android.mk
++++ b/gralloc/Android.mk
+@@ -41,6 +41,8 @@ LOCAL_SRC_FILES := 	\
+ 	mapper.cpp
+ 
+ LOCAL_MODULE := gralloc.$(TARGET_BOARD_PLATFORM)
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += libhardware_headers
+ LOCAL_CFLAGS += -DLOG_TAG=\"gralloc\" -Wno-missing-field-initializers -DMALI_AFBC_GRALLOC=$(MALI_AFBC_GRALLOC)
+ 
+ ifeq ($(BOARD_USES_EXYNOS5_GRALLOC_RANGE_FLUSH), true)
+diff --git a/libcsc/Android.mk b/libcsc/Android.mk
+index de80e8c..d6e9001 100644
+--- a/libcsc/Android.mk
++++ b/libcsc/Android.mk
+@@ -8,19 +8,19 @@ LOCAL_SRC_FILES := \
+ 	csc.c
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include \
+ 	$(LOCAL_PATH)/../include \
+ 	$(LOCAL_PATH)/../libexynosutils
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_EXPORT_C_INCLUDE_DIRS := $(LOCAL_PATH)
+ 
+ LOCAL_CFLAGS :=
+ 
+ LOCAL_MODULE := libcsc
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += libcutils_headers libutils_headers
+ 
+ LOCAL_PRELINK_MODULE := false
+ 
+diff --git a/libdisplay/Android.mk b/libdisplay/Android.mk
+index e0b160f..75a36fa 100644
+--- a/libdisplay/Android.mk
++++ b/libdisplay/Android.mk
+@@ -33,7 +33,6 @@ endif
+ LOCAL_CFLAGS += -DLOG_TAG=\"display\"
+ LOCAL_CFLAGS += -DHLOG_CODE=1
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include \
+ 	$(LOCAL_PATH)/../include \
+@@ -44,8 +43,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/libhwcmodule \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/libhwcutilsmodule
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := \
+ 	ExynosDisplay.cpp \
+@@ -54,6 +52,8 @@ LOCAL_SRC_FILES := \
+ include $(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/libdisplaymodule/Android.mk
+ 
+ LOCAL_MODULE := libexynosdisplay
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += gl_headers libhardware_headers libhardware_legacy_headers
+ 
+ include $(TOP)/hardware/samsung_slsi/exynos/BoardConfigCFlags.mk
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libexynosutils/Android.mk b/libexynosutils/Android.mk
+index 5231aaf..15cbe5c 100644
+--- a/libexynosutils/Android.mk
++++ b/libexynosutils/Android.mk
+@@ -28,13 +28,14 @@ LOCAL_SRC_FILES := ExynosMutex.cpp \
+ 		   Exynos_log.c
+ 
+ LOCAL_MODULE := libexynosutils
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += libhardware_headers
+ 
+ LOCAL_SRC_FILES += exynos_format_v4l2.c
+ LOCAL_C_INCLUDES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := $(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ include $(TOP)/hardware/samsung_slsi/exynos/BoardConfigCFlags.mk
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libfimg4x/Android.mk b/libfimg4x/Android.mk
+index 9acf05d..62c08cc 100644
+--- a/libfimg4x/Android.mk
++++ b/libfimg4x/Android.mk
+@@ -25,13 +25,11 @@ LOCAL_SRC_FILES:= \
+ 	FimgExynos5.cpp
+ 
+ LOCAL_C_INCLUDES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include \
+ 	hardware/samsung_slsi/$(TARGET_SOC)/include \
+ 	hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SHARED_LIBRARIES:= liblog libutils libbinder
+ 
+diff --git a/libfimg5x/Android.mk b/libfimg5x/Android.mk
+index 2034c1b..803bbc6 100644
+--- a/libfimg5x/Android.mk
++++ b/libfimg5x/Android.mk
+@@ -24,13 +24,11 @@ LOCAL_SRC_FILES:= \
+ 	FimgExynos5.cpp
+ 
+ LOCAL_C_INCLUDES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include \
+ 	hardware/samsung_slsi/$(TARGET_SOC)/include \
+ 	hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SHARED_LIBRARIES:= liblog libutils libbinder
+ 
+diff --git a/libg2d/Android.mk b/libg2d/Android.mk
+index c5a067c..27ec894 100644
+--- a/libg2d/Android.mk
++++ b/libg2d/Android.mk
+@@ -19,13 +19,11 @@ LOCAL_PRELINK_MODULE := false
+ LOCAL_SHARED_LIBRARIES := liblog libutils libcutils libexynosutils libexynosv4l2
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libexynosutils
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := exynos_blender.cpp exynos_blender_obj.cpp libg2d.cpp
+ 
+diff --git a/libgscaler/Android.mk b/libgscaler/Android.mk
+index 43cf5ca..adafad6 100644
+--- a/libgscaler/Android.mk
++++ b/libgscaler/Android.mk
+@@ -23,20 +23,19 @@ LOCAL_SHARED_LIBRARIES := liblog libutils libcutils libexynosutils libexynosv4l2
+ # LOCAL_STATIC_LIBRARIES := libsecurepath
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include \
+ 	$(TOP)/hardware/samsung_slsi/exynos5/include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libexynosutils \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libmpp
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := \
+ 	libgscaler_obj.cpp \
+ 	libgscaler.cpp
+ 
+ LOCAL_MODULE := libexynosgscaler
++LOCAL_VENDOR_MODULE := true
+ 
+ include $(TOP)/hardware/samsung_slsi/exynos/BoardConfigCFlags.mk
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libhdmi_dummy/Android.mk b/libhdmi_dummy/Android.mk
+index ef0dee0..741cb53 100644
+--- a/libhdmi_dummy/Android.mk
++++ b/libhdmi_dummy/Android.mk
+@@ -21,7 +21,6 @@ LOCAL_SHARED_LIBRARIES := liblog libion libutils libcutils libexynosutils \
+ 			  libmpp
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include \
+ 	$(LOCAL_PATH)/../include \
+@@ -39,8 +38,7 @@ else
+ LOCAL_C_INCLUDES += $(LOCAL_PATH)/../libdisplay
+ endif
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := \
+ 	ExynosExternalDisplay.cpp
+diff --git a/libhdmi_legacy/Android.mk b/libhdmi_legacy/Android.mk
+index 5b853b2..36e8a7e 100644
+--- a/libhdmi_legacy/Android.mk
++++ b/libhdmi_legacy/Android.mk
+@@ -23,7 +23,6 @@ LOCAL_CFLAGS += -DLOG_TAG=\"hdmi\"
+ LOCAL_CFLAGS += -DHLOG_CODE=2
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include \
+ 	$(LOCAL_PATH)/../include \
+@@ -36,8 +35,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libmpp \
+ 	$(TOP)/system/core/libsync/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := \
+ 	ExynosExternalDisplay.cpp
+@@ -55,6 +53,8 @@ endif
+ include $(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/libhdmimodule/Android.mk
+ 
+ LOCAL_MODULE := libhdmi
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += gl_headers libhardware_headers libhardware_legacy_headers
+ 
+ include $(TOP)/hardware/samsung_slsi/exynos/BoardConfigCFlags.mk
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libhwc/Android.mk b/libhwc/Android.mk
+index f332712..e949976 100644
+--- a/libhwc/Android.mk
++++ b/libhwc/Android.mk
+@@ -30,7 +30,7 @@ LOCAL_MODULE_RELATIVE_PATH := hw
+ LOCAL_SHARED_LIBRARIES := liblog libion libcutils libEGL libGLESv1_CM libhardware \
+ 	libhardware_legacy libutils libsync \
+ 	libexynosv4l2 libexynosutils libhwcutils libexynosdisplay libhdmi \
+-	libmpp libbfqio
++	libmpp
+ #libMcClient
+ 
+ ifeq ($(BOARD_USES_FIMC), true)
+@@ -95,7 +95,6 @@ LOCAL_CFLAGS += -DLOG_TAG=\"hwcomposer\"
+ LOCAL_CFLAGS += -DHLOG_CODE=0
+ 
+ LOCAL_C_INCLUDES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include \
+ 	$(LOCAL_PATH)/../include \
+@@ -114,12 +113,13 @@ else
+ LOCAL_C_INCLUDES += $(LOCAL_PATH)/../libdisplay
+ endif
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := ExynosHWC.cpp
+ 
+ LOCAL_MODULE := hwcomposer.$(TARGET_BOARD_PLATFORM)
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += gl_headers libhardware_headers libhardware_legacy_headers
+ LOCAL_MODULE_TAGS := optional
+ 
+ include $(TOP)/hardware/samsung_slsi/exynos/BoardConfigCFlags.mk
+diff --git a/libhwc/ExynosHWC.cpp b/libhwc/ExynosHWC.cpp
+index 7330a8d..873ef46 100644
+--- a/libhwc/ExynosHWC.cpp
++++ b/libhwc/ExynosHWC.cpp
+@@ -15,7 +15,7 @@
+  */
+ #define ATRACE_TAG ATRACE_TAG_GRAPHICS
+ 
+-#include <bfqio/bfqio.h>
++#include <cutils/iosched_policy.h>
+ #include <sys/types.h>
+ #include <sys/stat.h>
+ #include <unistd.h>
+@@ -632,7 +632,7 @@ void *hwc_vsync_thread(void *data)
+     if (sched_setscheduler(gettid(), SCHED_FIFO, &sched_param) != 0) {
+         ALOGE("Couldn't set SCHED_FIFO for hwc_vsync");
+     }
+-    android_set_rt_ioprio(0, 1);
++    android_set_ioprio(0, IoSchedClass_RT, 1);
+ 
+     uevent_init();
+ 
+diff --git a/libhwcutils/Android.mk b/libhwcutils/Android.mk
+index 93026a5..55171d0 100644
+--- a/libhwcutils/Android.mk
++++ b/libhwcutils/Android.mk
+@@ -39,7 +39,6 @@ endif
+ LOCAL_CFLAGS += -DLOG_TAG=\"hwcutils\"
+ LOCAL_CFLAGS += -DHLOG_CODE=4
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include \
+ 	$(LOCAL_PATH)/../include \
+@@ -55,8 +54,7 @@ else
+ LOCAL_C_INCLUDES += $(LOCAL_PATH)/../libdisplay
+ endif
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_HDMI_INCAPABLE), true)
+ LOCAL_C_INCLUDES += $(TOP)/hardware/samsung_slsi/exynos/libhdmi_dummy
+@@ -103,6 +101,8 @@ endif
+ include $(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/libhwcutilsmodule/Android.mk
+ 
+ LOCAL_MODULE := libhwcutils
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += gl_headers libhardware_headers libhardware_legacy_headers
+ 
+ include $(TOP)/hardware/samsung_slsi/exynos/BoardConfigCFlags.mk
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libion_exynos/Android.mk b/libion_exynos/Android.mk
+index 777f37b..3ce08ec 100644
+--- a/libion_exynos/Android.mk
++++ b/libion_exynos/Android.mk
+@@ -21,6 +21,8 @@ LOCAL_SRC_FILES:= \
+ 	libion.cpp
+ 
+ LOCAL_MODULE := libion_exynos
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += libcutils_headers liblog_headers
+ 
+ LOCAL_MODULE_TAGS := optional
+ 
+diff --git a/libmemtrack/Android.mk b/libmemtrack/Android.mk
+index f8fbdac..38c5406 100644
+--- a/libmemtrack/Android.mk
++++ b/libmemtrack/Android.mk
+@@ -23,4 +23,6 @@ LOCAL_C_INCLUDES += hardware/libhardware/include
+ LOCAL_SHARED_LIBRARIES := liblog
+ LOCAL_SRC_FILES := memtrack_exynos.c mali.c ion.c
+ LOCAL_MODULE := memtrack.$(TARGET_BOARD_PLATFORM)
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += libcutils_headers libhardware_headers
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libmpp/Android.mk b/libmpp/Android.mk
+index b4e90f3..34ba0bc 100644
+--- a/libmpp/Android.mk
++++ b/libmpp/Android.mk
+@@ -19,7 +19,6 @@ LOCAL_PRELINK_MODULE := false
+ LOCAL_SHARED_LIBRARIES := liblog libutils libcutils libexynosutils libexynosv4l2
+ 
+ LOCAL_C_INCLUDES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libexynosutils \
+@@ -27,11 +26,11 @@ LOCAL_C_INCLUDES += \
+ 	$(TOP)/hardware/samsung_slsi/exynos4/include \
+ 	$(TOP)/hardware/samsung_slsi/exynos5/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := MppFactory.cpp
+ LOCAL_MODULE := libmpp
++LOCAL_VENDOR_MODULE := true
+ 
+ ifeq ($(BOARD_USES_FIMC), true)
+ LOCAL_SHARED_LIBRARIES += libexynosfimc
+diff --git a/libscaler/Android.mk b/libscaler/Android.mk
+index 563cadc..6980cdb 100644
+--- a/libscaler/Android.mk
++++ b/libscaler/Android.mk
+@@ -19,13 +19,11 @@ LOCAL_PRELINK_MODULE := false
+ LOCAL_SHARED_LIBRARIES := liblog libutils libcutils libexynosutils libexynosv4l2
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libexynosutils
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := libscaler.cpp libscaler-v4l2.cpp libscalerblend-v4l2.cpp libscaler-swscaler.cpp
+ ifeq ($(BOARD_USES_SCALER_M2M1SHOT), true)
+@@ -40,6 +38,7 @@ LOCAL_CFLAGS += -DSCALER_USE_PREMUL_FMT
+ endif
+ 
+ LOCAL_MODULE := libexynosscaler
++LOCAL_VENDOR_MODULE := true
+ 
+ include $(TOP)/hardware/samsung_slsi/exynos/BoardConfigCFlags.mk
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libstagefrighthw/Android.mk b/libstagefrighthw/Android.mk
+index 7983b09..d1851b6 100644
+--- a/libstagefrighthw/Android.mk
++++ b/libstagefrighthw/Android.mk
+@@ -35,6 +35,7 @@ LOCAL_SHARED_LIBRARIES :=    \
+         liblog
+ 
+ LOCAL_MODULE := libstagefrighthw
++LOCAL_VENDOR_MODULE := true
+ 
+ LOCAL_MODULE_TAGS := optional
+ include $(BUILD_SHARED_LIBRARY)
+diff --git a/libswconverter/Android.mk b/libswconverter/Android.mk
+index 1594173..1abb784 100644
+--- a/libswconverter/Android.mk
++++ b/libswconverter/Android.mk
+@@ -37,6 +37,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/include
+ 
+ LOCAL_MODULE := libswconverter
++LOCAL_VENDOR_MODULE := true
+ 
+ LOCAL_PRELINK_MODULE := false
+ 
+diff --git a/libv4l2/Android.mk b/libv4l2/Android.mk
+index faa67e0..fab81d3 100644
+--- a/libv4l2/Android.mk
++++ b/libv4l2/Android.mk
+@@ -22,12 +22,10 @@ LOCAL_SRC_FILES := \
+ 	exynos_mc.c
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libexynosutils
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SHARED_LIBRARIES := \
+ 	liblog \
+@@ -35,6 +33,7 @@ LOCAL_SHARED_LIBRARIES := \
+ 	libexynosutils 
+ 
+ LOCAL_MODULE := libexynosv4l2
++LOCAL_VENDOR_MODULE := true
+ LOCAL_PRELINK_MODULE := false
+ 
+ include $(TOP)/hardware/samsung_slsi/exynos/BoardConfigCFlags.mk
+diff --git a/libvideocodec/Android.mk b/libvideocodec/Android.mk
+index 741067d..ee091b7 100644
+--- a/libvideocodec/Android.mk
++++ b/libvideocodec/Android.mk
+@@ -76,6 +76,8 @@ endif
+ LOCAL_SHARED_LIBRARIES = libion
+ 
+ LOCAL_MODULE := libExynosVideoApi
++LOCAL_VENDOR_MODULE := true
++LOCAL_HEADER_LIBRARIES += libutils_headers
+ LOCAL_MODULE_TAGS := optional
+ LOCAL_PRELINK_MODULE := false
+ LOCAL_ARM_MODE := arm
+diff --git a/libvppdisplay/Android.mk b/libvppdisplay/Android.mk
+index 4634e90..5304b16 100644
+--- a/libvppdisplay/Android.mk
++++ b/libvppdisplay/Android.mk
+@@ -30,7 +30,6 @@ ifeq ($(BOARD_USES_FB_PHY_LINEAR),true)
+ endif
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/include \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include \
+ 	$(LOCAL_PATH)/../include \
+@@ -42,8 +41,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/libhwcutilsmodule \
+ 	$(TOP)/hardware/samsung_slsi/$(TARGET_SOC)/libdisplaymodule
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ ifeq ($(BOARD_HDMI_INCAPABLE), true)
+ 	LOCAL_C_INCLUDES += $(LOCAL_PATH)/../libhdmi_dummy
+diff --git a/libvppvirtualdisplay/Android.mk b/libvppvirtualdisplay/Android.mk
+index c7ffd79..0f68942 100644
+--- a/libvppvirtualdisplay/Android.mk
++++ b/libvppvirtualdisplay/Android.mk
+@@ -22,7 +22,6 @@ LOCAL_SHARED_LIBRARIES := liblog libutils libcutils libexynosutils \
+ LOCAL_CFLAGS += -DLOG_TAG=\"virtualdisplay\"
+ 
+ LOCAL_C_INCLUDES := \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
+ 	$(LOCAL_PATH)/../include \
+ 	$(LOCAL_PATH)/../libhwcutils \
+ 	$(LOCAL_PATH)/../libvppdisplay \
+@@ -40,8 +39,7 @@ LOCAL_C_INCLUDES := \
+ 	$(TOP)/hardware/samsung_slsi/exynos/libmpp \
+ 	$(TOP)/system/core/libsync/include
+ 
+-LOCAL_ADDITIONAL_DEPENDENCIES += \
+-	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr
++LOCAL_HEADER_LIBRARIES += generated_kernel_headers
+ 
+ LOCAL_SRC_FILES := \
+ 	ExynosVirtualDisplay.cpp
