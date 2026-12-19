@@ -816,6 +816,7 @@ hardware/samsung_slsi/exynos exynos-header-path.patch
 hardware/samsung_slsi/exynos exynos-compile-api.patch
 hardware/samsung_slsi/exynos5420 exynos5420-hal.patch
 hardware/samsung_slsi/openmax openmax-hal.patch
+build/soong build-display-id.patch
 build/make rbe-wrapper.patch
 CHAGALLLTE_BUILD_FIXES
 )

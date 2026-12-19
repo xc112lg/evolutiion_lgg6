@@ -1,0 +1,25 @@
+diff --git a/scripts/gen_build_prop.py b/scripts/gen_build_prop.py
+index 6a5e70d..cca9946 100644
+--- a/scripts/gen_build_prop.py
++++ b/scripts/gen_build_prop.py
+@@ -120,6 +120,9 @@ def parse_args():
+ 
+   config["LineageDesc"] = config["BuildDesc"]
+   config["LineageDevice"] = config["DeviceName"]
++  # The build number shown in Settings; a device sets it with a BuildDisplayId
++  # entry in PRODUCT_BUILD_PROP_OVERRIDES, and empty keeps the default.
++  config["BuildDisplayId"] = ""
+ 
+   if config["BuildNumber"].startswith("eng."):
+     config["BuildNumber"] = config["DateUtc"]
+@@ -222,7 +225,9 @@ def generate_build_info(args):
+   print(f"ro.build.uuid?={config['BuildUUID']}")
+ 
+   # ro.build.display.id is shown under Settings -> About Phone
+-  if config["BuildVariant"] != "eng":
++  if config["BuildDisplayId"]:
++    print(f"ro.build.display.id?={config['BuildDisplayId']}")
++  elif config["BuildVariant"] != "eng":
+     # User builds should show:
+     # release build number or branch.buld_number non-release builds
+ 

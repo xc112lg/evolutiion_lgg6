@@ -8,6 +8,42 @@ index d0618ad..b987ea6 100644
  ### DATA
 -/data/zram(/.*)?                             u:object_r:zram_data_file:s0
 +/data/zram(/.*)?                             u:object_r:samsung_zram_data_file:s0
+diff --git a/common/private/property_contexts b/common/private/property_contexts
+index af75bc7..8751d00 100644
+--- a/common/private/property_contexts
++++ b/common/private/property_contexts
+@@ -2,7 +2,7 @@
+ sys.bluetooth.tty                            u:object_r:exported_bluetooth_prop:s0
+ 
+ ### BUILD
+-ro.build.PDA                                 u:object_r:exported2_default_prop:s0
++ro.build.PDA                                 u:object_r:build_prop:s0
+ 
+ ### CAMERA
+ system.camera.CC.                            u:object_r:exported_camera_prop:s0
+@@ -11,9 +11,6 @@ sys.cameramode.                              u:object_r:exported_camera_prop:s0
+ ro.camera.req.fmq.size                       u:object_r:exported_camera_prop:s0
+ ro.camera.res.fmq.size                       u:object_r:exported_camera_prop:s0
+ 
+-### GFX
+-ro.gfx.driver.1                              u:object_r:exported3_default_prop:s0 exact string
+-
+ ### CSC
+ ro.csc.                                      u:object_r:exported_config_prop:s0
+ 
+@@ -26,9 +23,9 @@ persist.sys.omc_etcpath                      u:object_r:exported_config_prop:s0
+ ro.omc.                                      u:object_r:exported_config_prop:s0
+ 
+ ### RADIO
+-ril.NwNmId                                   u:object_r:exported_radio_prop:s0
+-ril.NwNmId2                                  u:object_r:exported_radio_prop:s0
+-ro.boot.cpboot                               u:object_r:exported_radio_prop:s0
++ril.NwNmId                                   u:object_r:radio_prop:s0
++ril.NwNmId2                                  u:object_r:radio_prop:s0
++ro.boot.cpboot                               u:object_r:radio_prop:s0
+ ro.simbased.changetype                       u:object_r:exported_config_prop:s0
+ 
+ ### RFKILL
 diff --git a/common/public/file.te b/common/public/file.te
 index 05d43ab..378ecf0 100644
 --- a/common/public/file.te
