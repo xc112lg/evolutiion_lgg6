@@ -503,7 +503,7 @@ index 4720a18..8ebb5e1 100644
  typedef enum _EXYNOS_CODEC_TYPE
  {
 diff --git a/osal/Android.mk b/osal/Android.mk
-index a981917..7ccf07f 100644
+index a981917..558e7f5 100644
 --- a/osal/Android.mk
 +++ b/osal/Android.mk
 @@ -11,6 +11,8 @@ LOCAL_MODULE_TAGS := optional
@@ -533,7 +533,7 @@ index a981917..7ccf07f 100644
  
  LOCAL_CFLAGS := \
      -Wno-enum-conversion \
-@@ -168,11 +174,10 @@ ifeq ($(TARGET_BOARD_PLATFORM),exynos4)
+@@ -168,11 +174,11 @@ ifeq ($(TARGET_BOARD_PLATFORM),exynos4)
  LOCAL_CFLAGS += -DUSE_MFC5X_ALIGNMENT
  endif
  
@@ -544,10 +544,11 @@ index a981917..7ccf07f 100644
  
  LOCAL_C_INCLUDES := \
 -	$(TARGET_OUT_INTERMEDIATES)/KERNEL_OBJ/usr/include \
++	$(TARGET_SPECIFIC_HEADER_PATH) \
  	$(EXYNOS_OMX_TOP)/core \
  	$(EXYNOS_OMX_INC)/exynos \
  	$(EXYNOS_OMX_TOP)/osal \
-@@ -185,8 +190,7 @@ LOCAL_C_INCLUDES := \
+@@ -185,8 +191,7 @@ LOCAL_C_INCLUDES := \
  	$(TOP)/hardware/samsung_slsi/$(TARGET_BOARD_PLATFORM)/include \
  	$(TOP)/hardware/samsung_slsi/exynos/include
  
