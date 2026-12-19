@@ -1,3 +1,24 @@
+diff --git a/common/private/file_contexts b/common/private/file_contexts
+index d0618ad..b987ea6 100644
+--- a/common/private/file_contexts
++++ b/common/private/file_contexts
+@@ -1,4 +1,4 @@
+ # file_contexts
+ 
+ ### DATA
+-/data/zram(/.*)?                             u:object_r:zram_data_file:s0
++/data/zram(/.*)?                             u:object_r:samsung_zram_data_file:s0
+diff --git a/common/public/file.te b/common/public/file.te
+index 05d43ab..378ecf0 100644
+--- a/common/public/file.te
++++ b/common/public/file.te
+@@ -1,4 +1,5 @@
+ # file.te
+ 
+ ### DATA
+-type zram_data_file, file_type, data_file_type, core_data_file_type;
++# Keep the legacy /data/zram label distinct from Android's /data/per_boot/zram.
++type samsung_zram_data_file, file_type, data_file_type, core_data_file_type;
 diff --git a/sepolicy.mk b/sepolicy.mk
 index 361a46b..ec8b8ec 100644
 --- a/sepolicy.mk
