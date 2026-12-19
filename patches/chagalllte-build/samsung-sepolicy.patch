@@ -19,6 +19,121 @@ index 05d43ab..378ecf0 100644
 -type zram_data_file, file_type, data_file_type, core_data_file_type;
 +# Keep the legacy /data/zram label distinct from Android's /data/per_boot/zram.
 +type samsung_zram_data_file, file_type, data_file_type, core_data_file_type;
+diff --git a/common/vendor/device.te b/common/vendor/device.te
+index 47639b2..6c093b6 100644
+--- a/common/vendor/device.te
++++ b/common/vendor/device.te
+@@ -1,7 +1,7 @@
+ # device.te
+ type efs_block_device, dev_type;
+ type dqmdbg_block_device, dev_type;
+-type dtbo_block_device, dev_type;
++# dtbo_block_device is declared by the platform public policy.
+ type keydata_block_device, dev_type;
+ type keyrefuge_block_device, dev_type;
+ type modem_block_device, dev_type;
+@@ -10,7 +10,7 @@ type radio_block_device, dev_type;
+ type sec_efs_block_device, dev_type;
+ 
+ type bbd_device, dev_type;
+-type bt_device, dev_type;
++# bt_device is declared by the platform public policy.
+ type cpu_dma_device, dev_type;
+ type drb_device, dev_type;
+ type epic_device, dev_type;
+diff --git a/common/vendor/file_contexts b/common/vendor/file_contexts
+index b962191..0e6b1ed 100644
+--- a/common/vendor/file_contexts
++++ b/common/vendor/file_contexts
+@@ -126,9 +126,7 @@
+ /(vendor|system/vendor)/bin/hw/android\.hardware\.power(@[0-9]\.[0-9])?-service\.samsung-libperfmgr   u:object_r:hal_power_default_exec:s0
+ /(vendor|system/vendor)/bin/hw/android\.hardware\.thermal@[0-9].[0-9]-service\.samsung            u:object_r:hal_thermal_default_exec:s0
+ /(vendor|system/vendor)/bin/hw/android\.hardware\.vibrator@[0-9].[0-9]-service\.samsung-haptic    u:object_r:hal_vibrator_default_exec:s0
+-/(vendor|system/vendor)/bin/hw/vendor\.lineage\.biometrics\.fingerprint\.inscreen@1.0-service.samsung     u:object_r:hal_lineage_fod_default_exec:s0
+ /(vendor|system/vendor)/bin/hw/vendor\.lineage\.powershare@[0-9].[0-9]-service\.samsung           u:object_r:hal_lineage_powershare_default_exec:s0
+-/(vendor|system/vendor)/bin/hw/vendor\.lineage\.fastcharge@[0-9]\.[0-9]-service\.samsung          u:object_r:hal_lineage_fastcharge_default_exec:s0
+ /(vendor|system/vendor)/bin/hw/vendor\.lineage\.touch\@[0-9]\.[0-9]-service.samsung               u:object_r:hal_lineage_touch_default_exec:s0
+ /(vendor|system/vendor)/bin/hw/vendor\.samsung_slsi\.hardware\.configstore@[0-9]\.[0-9]-service   u:object_r:hal_vendor_configstore_default_exec:s0
+ /(vendor|system/vendor)/bin/hw/vendor\.samsung_slsi\.hardware\.ExynosHWCServiceTW@[0-9]\.[0-9]-service    u:object_r:hal_vendor_hwcservice_default_exec:s0
+diff --git a/common/vendor/gpsd.te b/common/vendor/gpsd.te
+index 5baeb0b..cf6fe20 100644
+--- a/common/vendor/gpsd.te
++++ b/common/vendor/gpsd.te
+@@ -7,7 +7,7 @@ init_daemon_domain(gpsd)
+ allow gpsd rild:unix_stream_socket connectto;
+ 
+ get_prop(gpsd, vendor_radio_prop)
+-get_prop(gpsd, exported_radio_prop)
++get_prop(gpsd, radio_prop)
+ get_prop(gpsd, exported_config_prop)
+ 
+ get_prop(gpsd, hwservicemanager_prop)
+diff --git a/common/vendor/hal_lineage_fastcharge_default.te b/common/vendor/hal_lineage_fastcharge_default.te
+deleted file mode 100644
+index a0281d5..0000000
+--- a/common/vendor/hal_lineage_fastcharge_default.te
++++ /dev/null
+@@ -1,6 +0,0 @@
+-# hal_lineage_fastcharge_default
+-
+-set_prop(hal_lineage_fastcharge, vendor_fastcharge_prop)
+-
+-allow hal_lineage_fastcharge_default sysfs_sec_switch:dir search;
+-allow hal_lineage_fastcharge_default sysfs_sec_switch_writable:file rw_file_perms;
+diff --git a/common/vendor/hal_lineage_fod_default.te b/common/vendor/hal_lineage_fod_default.te
+deleted file mode 100644
+index b387a7b..0000000
+--- a/common/vendor/hal_lineage_fod_default.te
++++ /dev/null
+@@ -1,12 +0,0 @@
+-# hal_lineage_fod_default.te
+-
+-binder_call(hal_lineage_fod_default, hal_fingerprint_default)
+-
+-allow hal_lineage_fod_default hal_vendor_fingerprint_hwservice:hwservice_manager find;
+-
+-# /sys/class/backlight/panel/brightness
+-allow hal_lineage_fod_default sysfs_backlight_writable:file rw_file_perms;
+-
+-# /sys/class/sec/tsp/cmd
+-allow hal_lineage_fod_default sysfs_sec_touchscreen:dir r_dir_perms;
+-allow hal_lineage_fod_default sysfs_touchscreen_writable:file rw_file_perms;
+diff --git a/common/vendor/property.te b/common/vendor/property.te
+index 98639bd..804a9a0 100644
+--- a/common/vendor/property.te
++++ b/common/vendor/property.te
+@@ -2,5 +2,4 @@
+ 
+ type vendor_cbd_prop, property_type;
+ type vendor_radio_prop, property_type;
+-type vendor_fastcharge_prop, property_type;
+ type vendor_wifi_prop, property_type;
+diff --git a/common/vendor/property_contexts b/common/vendor/property_contexts
+index 1e179c5..a0d222f 100644
+--- a/common/vendor/property_contexts
++++ b/common/vendor/property_contexts
+@@ -7,8 +7,6 @@ ro.multisim.                   u:object_r:vendor_radio_prop:s0
+ ro.vendor.multisim.            u:object_r:vendor_radio_prop:s0
+ ro.vendor.radio.               u:object_r:vendor_radio_prop:s0
+ 
+-### fastcharge
+-persist.vendor.sec.fastchg_enabled     u:object_r:vendor_fastcharge_prop:s0
+ 
+ ### wifi
+ vendor.wifi.                   u:object_r:vendor_wifi_prop:s0
+diff --git a/common/vendor/rild.te b/common/vendor/rild.te
+index f5098f5..e70d256 100644
+--- a/common/vendor/rild.te
++++ b/common/vendor/rild.te
+@@ -62,7 +62,7 @@ allow rild proc_net:file rw_file_perms;
+ get_prop(rild, exported_config_prop);
+ 
+ # ro.boot.cpboot, ril.NwNmId[0-9]
+-get_prop(rild, exported_radio_prop)
++get_prop(rild, radio_prop)
+ 
+ # vendor.cbd.
+ set_prop(rild, vendor_cbd_prop)
 diff --git a/sepolicy.mk b/sepolicy.mk
 index 361a46b..ec8b8ec 100644
 --- a/sepolicy.mk

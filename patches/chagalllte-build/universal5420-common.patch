@@ -26,3 +26,100 @@ index 8a771b6..cd9e931 100644
  allow adbroot same_process_hal_file:file r_file_perms;
  allow adbroot vendor_file:file { getattr read };
 +')
+diff --git a/sepolicy/vendor/file.te b/sepolicy/vendor/file.te
+index c1853ea..b6c0ae8 100644
+--- a/sepolicy/vendor/file.te
++++ b/sepolicy/vendor/file.te
+@@ -3,6 +3,7 @@
+ # data types
+ type audit_data_file, data_file_type, core_data_file_type, file_type;
+ type camera_vendor_data_file, data_file_type, file_type;
++type display_vendor_data_file, data_file_type, file_type;
+ type gps_data_file, file_type, data_file_type, core_data_file_type;
+ type mediadrm_vendor_data_file, file_type, data_file_type;
+ type security_data_file, file_type, data_file_type, core_data_file_type;
+diff --git a/sepolicy/vendor/file_contexts b/sepolicy/vendor/file_contexts
+index f76db38..edf648a 100644
+--- a/sepolicy/vendor/file_contexts
++++ b/sepolicy/vendor/file_contexts
+@@ -14,7 +14,11 @@
+ # Camera
+ /data/vendor/camera(/.*)?         u:object_r:camera_vendor_data_file:s0
+ 
++# LiveDisplay
++/data/vendor/display(/.*)?        u:object_r:display_vendor_data_file:s0
++
+ # DRM
++/(vendor|system/vendor)/bin/hw/android\.hardware\.drm@1\.1-service\.widevine    u:object_r:hal_drm_widevine_exec:s0
+ /data/vendor/mediadrm(/.*)?    u:object_r:mediadrm_vendor_data_file:s0
+ 
+ # Fingerprint
+diff --git a/sepolicy/vendor/genfs_contexts b/sepolicy/vendor/genfs_contexts
+index c366b57..74685d5 100644
+--- a/sepolicy/vendor/genfs_contexts
++++ b/sepolicy/vendor/genfs_contexts
+@@ -25,8 +25,6 @@ genfscon proc /sec_log    u:object_r:proc_sec:s0
+ 
+ # VM
+ genfscon proc /sys/vm/dirty_ratio               u:object_r:proc_vm:s0
+-genfscon proc /sys/vm/dirty_bytes               u:object_r:proc_vm:s0
+-genfscon proc /sys/vm/dirty_background_bytes    u:object_r:proc_vm:s0
+ genfscon proc /sys/vm/min_free_kbytes           u:object_r:proc_vm:s0
+ 
+ genfscon proc /sys/vm/swappiness                u:object_r:proc_vm:s0
+diff --git a/sepolicy/vendor/hal_drm_clearkey.te b/sepolicy/vendor/hal_drm_clearkey.te
+index 2482102..f9e825f 100644
+--- a/sepolicy/vendor/hal_drm_clearkey.te
++++ b/sepolicy/vendor/hal_drm_clearkey.te
+@@ -1,10 +1,10 @@
+ # hal_drm_clearkey.te
+ 
+-# policy for /vendor/bin/hw/android.hardware.drm clearkey service
++# Policy for the AIDL ClearKey service shipped by this product.
+ 
+-vndbinder_use(hal_drm_clearkey);
+ 
+-allow hal_drm_clearkey { appdomain -isolated_app }:fd use;
+ 
+-allow hal_drm_clearkey mediadrm_vendor_data_file:dir create_dir_perms;
+-allow hal_drm_clearkey mediadrm_vendor_data_file:file create_file_perms;
++allow hal_drm_clearkey_aidl { appdomain -isolated_app }:fd use;
++
++allow hal_drm_clearkey_aidl mediadrm_vendor_data_file:dir create_dir_perms;
++allow hal_drm_clearkey_aidl mediadrm_vendor_data_file:file create_file_perms;
+diff --git a/sepolicy/vendor/hal_drm_widevine.te b/sepolicy/vendor/hal_drm_widevine.te
+index 348d99e..b7a2c92 100644
+--- a/sepolicy/vendor/hal_drm_widevine.te
++++ b/sepolicy/vendor/hal_drm_widevine.te
+@@ -1,5 +1,10 @@
+ # hal_drm_widevine.te
+ 
++type hal_drm_widevine, domain;
++hal_server_domain(hal_drm_widevine, hal_drm)
++type hal_drm_widevine_exec, exec_type, vendor_file_type, file_type;
++init_daemon_domain(hal_drm_widevine)
++
+ vndbinder_use(hal_drm_widevine);
+ 
+ allow hal_drm_widevine mediacodec:fd use;
+diff --git a/sepolicy/vendor/property.te b/sepolicy/vendor/property.te
+index 445d933..fbada41 100644
+--- a/sepolicy/vendor/property.te
++++ b/sepolicy/vendor/property.te
+@@ -1,2 +1,5 @@
+ # camera
+ vendor_internal_prop(camera_prop)
++
++# Read by SurfaceFlinger and its vendor HWC implementation.
++vendor_restricted_prop(vendor_hwc_prop)
+diff --git a/sepolicy/vendor/property_contexts b/sepolicy/vendor/property_contexts
+index 8bf4ccb..958c2f6 100644
+--- a/sepolicy/vendor/property_contexts
++++ b/sepolicy/vendor/property_contexts
+@@ -3,3 +3,6 @@ persist.sys.camera                u:object_r:camera_prop:s0
+ 
+ # radio
+ persist.ril.      u:object_r:radio_prop:s0
++
++# HWC
++ro.vendor.hwc.relax_bars    u:object_r:vendor_hwc_prop:s0 exact bool
