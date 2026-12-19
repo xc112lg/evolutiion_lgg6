@@ -1,0 +1,47 @@
+diff --git a/server/BandwidthController.cpp b/server/BandwidthController.cpp
+index 8a96738..5309171 100644
+--- a/server/BandwidthController.cpp
++++ b/server/BandwidthController.cpp
+@@ -29,6 +29,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <algorithm>
+ #include <string>
+ #include <vector>
+ 
+@@ -36,6 +37,7 @@
+ #include <sys/stat.h>
+ #include <sys/types.h>
+ #include <sys/wait.h>
++#include <unistd.h>
+ 
+ #include <linux/netlink.h>
+ #include <linux/rtnetlink.h>
+@@ -252,6 +254,26 @@ std::vector<std::string> getBasicAccountingCommands() {
+             ("-A bw_mangle_POSTROUTING -m bpf --object-pinned " XT_BPF_EGRESS_PROG_PATH),
+             COMMIT_AND_CLOSE};
+     // clang-format on
++
++    // Kernels without eBPF have no xt_bpf programs. Without the allow list the
++    // Data Saver chain would reject every app, so it is not hooked up either.
++    if (access(XT_BPF_INGRESS_PROG_PATH, F_OK)) {
++        ipt_basic_accounting_commands.erase(
++                std::remove_if(ipt_basic_accounting_commands.begin(),
++                               ipt_basic_accounting_commands.end(),
++                               [](const std::string& cmd) {
++                                   return cmd.find(" -m bpf ") != std::string::npos ||
++                                          cmd == "-A bw_happy_box -j bw_data_saver";
++                               }),
++                ipt_basic_accounting_commands.end());
++        // xt_qtaguid counts per UID only for packets that an owner match
++        // looks at; these rules feed the per-app data usage.
++        auto filterEnd = std::find(ipt_basic_accounting_commands.begin(),
++                                   ipt_basic_accounting_commands.end(), "COMMIT");
++        ipt_basic_accounting_commands.insert(filterEnd,
++                                             {"-A bw_INPUT -m owner --socket-exists",
++                                              "-A bw_OUTPUT -m owner --socket-exists"});
++    }
+     return ipt_basic_accounting_commands;
+ }
+ 

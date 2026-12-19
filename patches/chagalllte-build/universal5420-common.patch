@@ -123,3 +123,15 @@ index 8bf4ccb..958c2f6 100644
 +
 +# HWC
 +ro.vendor.hwc.relax_bars    u:object_r:vendor_hwc_prop:s0 exact bool
+diff --git a/sepolicy/vendor/vendor_init.te b/sepolicy/vendor/vendor_init.te
+index 00169fa..affee7c 100644
+--- a/sepolicy/vendor/vendor_init.te
++++ b/sepolicy/vendor/vendor_init.te
+@@ -1,5 +1,7 @@
+ # vendor_init.te
+ 
++set_prop(vendor_init, vendor_hwc_prop)
++
+ allow vendor_init {
+     anr_data_file
+     dhcp_data_file

@@ -816,6 +816,9 @@ hardware/samsung_slsi/exynos exynos-header-path.patch
 hardware/samsung_slsi/exynos exynos-compile-api.patch
 hardware/samsung_slsi/exynos5420 exynos5420-hal.patch
 hardware/samsung_slsi/openmax openmax-hal.patch
+packages/modules/Connectivity legacy-networking.patch
+packages/modules/DnsResolver legacy-dns.patch
+system/netd legacy-netd.patch
 bootable/deprecated-ota updater-wipeonfork.patch
 build/soong build-display-id.patch
 build/make rbe-wrapper.patch
