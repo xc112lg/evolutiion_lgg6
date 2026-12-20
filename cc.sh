@@ -624,7 +624,7 @@ select_rom() {
             ROM_PREFIX=lineage; ROM_MODULE=derp; ROM_WRAPPER= ;;
         crdroid)
             ROM_TARGET=crdroid; ROM_MANIFEST=https://github.com/crdroidandroid/android.git
-            ROM_BRANCH=17.0; ROM_RELEASE=cp2a; ROM_VARIANT=user
+            ROM_BRANCH=17.0; ROM_RELEASE=cp2a; ROM_VARIANT=eng
             ROM_PREFIX=lineage; ROM_MODULE=bacon; ROM_WRAPPER= ;;
         alphadroid)
             ROM_TARGET=alphadroid; ROM_MANIFEST=https://github.com/alphadroid-project/manifest
