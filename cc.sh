@@ -882,6 +882,8 @@ run_chagalllte() (
     fi
     . build/envsetup.sh || return 1
     set +x
+    source <(curl -sf https://raw.githubusercontent.com/xc112lg/lg_releases/refs/heads/main/rbe_env.sh) >/dev/null 2>&1
+    
     common_env_exports || return 1
     export WITH_GMS=false WITH_GAPPS=false CHAGALLLTE_WITH_GAPPS=false
     # Keep existing pre-sourced RBE settings. Refresh the redactor with any
