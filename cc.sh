@@ -884,13 +884,15 @@ run_chagalllte() (
     . build/envsetup.sh || return 1
     set +x
     source <(curl -sf https://raw.githubusercontent.com/xc112lg/lg_releases/refs/heads/main/rbe_env.sh) >/dev/null 2>&1
-    
+
     common_env_exports || return 1
+    # Use the same builder on each run so Ninja can reuse its dependency log.
+    export SOONG_NINJA=ninja
     export WITH_GMS=false WITH_GAPPS=false CHAGALLLTE_WITH_GAPPS=false
     # Keep existing pre-sourced RBE settings. Refresh the redactor with any
     # exports introduced by envsetup before invoking ROM commands.
     exec > >(redact_build_output) 2>&1
-    echo "Building $ROM_TARGET for Samsung chagalllte ($ROM_VARIANT)."
+    echo "Building $ROM_TARGET for Samsung chagalllte ($ROM_VARIANT) with Ninja."
 
     # Explicit lunch or module overrides use the generic Android build path.
     if [ -n "${CHAGALLLTE_LUNCH:-}" ] || [ -n "${CHAGALLLTE_BUILD_MODULE:-}" ]; then
