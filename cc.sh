@@ -158,7 +158,7 @@ Overrides:
   CHAGALLLTE_BUILD_MODULE=bacon           override build module
   CHAGALLLTE_EXTRACT_UTILS_BRANCH=lineage-18.1  legacy shell helper branch
   CHAGALLLTE_LEGACY_EXTRACT_UTILS=/path/to/checkout  use local helper (offline)
-  CHAGALLLTE_AUTO_UPLOAD=1               publish only after a successful build
+  CHAGALLLTE_AUTO_UPLOAD=0               disable automatic OTA publishing
 EOF
 }
 
@@ -722,8 +722,38 @@ PY_CHAGA_PRODUCT
 
 # Only chagalllte release artifacts are eligible. Publishing is opt-in and
 # intentionally excludes the former device's Telegram notification settings.
+chagalllte_release_gh() {
+    python3 - "$@" <<'PY_CHAGA_GH'
+import os
+from pathlib import Path
+import re
+import shlex
+import sys
+
+if not (os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")):
+    for path in (Path(".env"), Path("../.env")):
+        if not path.is_file():
+            continue
+        for line in path.read_text().splitlines():
+            entry = re.fullmatch(r"\s*(?:export\s+)?(GH_TOKEN|GITHUB_TOKEN)\s*=(.*)", line)
+            if not entry:
+                continue
+            try:
+                fields = shlex.split(entry[2], comments=True)
+            except ValueError:
+                continue
+            if len(fields) == 1 and fields[0]:
+                os.environ[entry[1]] = fields[0]
+        if os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"):
+            break
+
+os.execvp("gh", ["gh", *sys.argv[1:]])
+PY_CHAGA_GH
+}
+
 upload_chagalllte() (
     set +x
+    local build_started="${1:-}"
     local release_repo="${CHAGALLLTE_RELEASE_REPO:-xc112lg/chagalllte_releases}"
     local zip="${CHAGALLLTE_RELEASE_ZIP:-}"
     local tag="${CHAGALLLTE_RELEASE_TAG:-${ROM_TARGET}-chagalllte-$(date -u +%Y%m%d-%H%M%S)}"
@@ -733,6 +763,7 @@ upload_chagalllte() (
         local files=() ota=() f
         for f in "$dir"/*.zip; do
             [ -s "$f" ] || continue
+            [ -z "$build_started" ] || [ "$f" -nt "$build_started" ] || continue
             case "$f" in
                 *target_files*|*target-files*) ;;
                 *-ota.zip) ota+=("$f") ;;
@@ -740,23 +771,42 @@ upload_chagalllte() (
             esac
         done
         if [ "${#files[@]}" -eq 0 ]; then files=("${ota[@]}"); fi
+        if [ "${#files[@]}" -eq 0 ] && [ -n "$build_started" ]; then
+            echo "This build produced no new OTA ZIP to publish."
+            return 0
+        fi
         if [ "${#files[@]}" -ne 1 ]; then
             echo "Select the intended chagalllte ZIP with CHAGALLLTE_RELEASE_ZIP." >&2
             return 1
         fi
         zip="${files[0]}"
     fi
+    if [ -n "$build_started" ] && [ ! "$zip" -nt "$build_started" ]; then
+        echo "The selected ZIP was not produced by this build: $zip" >&2
+        return 1
+    fi
     # Prevent accidental publication of a stale or unrelated device artifact.
     python3 - "$zip" "$dir" <<'PY_CHAGA_ZIP' || return 1
 from pathlib import Path
 import sys
+import zipfile
 p, root = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 if not p.is_file() or p.suffix != ".zip" or root not in p.parents or not p.stat().st_size:
     sys.exit("Select a nonempty ZIP inside out/target/product/chagalllte.")
+try:
+    with zipfile.ZipFile(p) as ota:
+        metadata = dict(line.split("=", 1) for line in
+                        ota.read("META-INF/com/android/metadata").decode().splitlines()
+                        if "=" in line)
+except (OSError, KeyError, ValueError, zipfile.BadZipFile):
+    sys.exit("The ZIP does not contain readable Android OTA metadata.")
+if "chagalllte" not in metadata.get("pre-device", "").split("|"):
+    sys.exit("OTA metadata does not target chagalllte.")
 PY_CHAGA_ZIP
-    gh release create "$tag" "$zip" --repo "$release_repo" \
+    chagalllte_release_gh release create "$tag" "$zip" --repo "$release_repo" --draft \
         --title "${ROM_TARGET} chagalllte $tag" \
         --notes "Unofficial Samsung Galaxy Tab S 10.5 LTE (SM-T805) build. Test before daily use." || return 1
+    chagalllte_release_gh release edit "$tag" --repo "$release_repo" --draft=false || return 1
 )
 
 # Load BuildBuddy RBE as in the Blossom dispatcher's common_env_exports().
@@ -894,6 +944,12 @@ run_chagalllte() (
     exec > >(redact_build_output) 2>&1
     echo "Building $ROM_TARGET for Samsung chagalllte ($ROM_VARIANT) with Ninja."
 
+    local build_started=
+    if [ "${CHAGALLLTE_AUTO_UPLOAD:-1}" = 1 ]; then
+        build_started=$(mktemp) || return 1
+        trap 'rm -f -- "$build_started"' EXIT
+    fi
+
     # Explicit lunch or module overrides use the generic Android build path.
     if [ -n "${CHAGALLLTE_LUNCH:-}" ] || [ -n "${CHAGALLLTE_BUILD_MODULE:-}" ]; then
         lunch "${CHAGALLLTE_LUNCH:-${ROM_PREFIX}_chagalllte-${ROM_RELEASE}-${ROM_VARIANT}}" || return 1
@@ -922,8 +978,8 @@ run_chagalllte() (
         esac
     fi
     echo "Samsung build complete: out/target/product/chagalllte"
-    if [ "${CHAGALLLTE_AUTO_UPLOAD:-0}" = 1 ]; then
-        upload_chagalllte || return 1
+    if [ -n "$build_started" ]; then
+        upload_chagalllte "$build_started" || return 1
     fi
 )
 

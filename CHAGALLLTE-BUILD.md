@@ -4,6 +4,8 @@ Run from a dedicated Android source directory. `cc.sh crdroid` syncs crDroid 17.
 
 Provide `BUILDBUDDY_API_KEY` in the environment, or copy `rbe-credentials.env.example` to `.rbe-credentials.env` in the Android source root and set its permissions to 600. The actual credential file is ignored by Git.
 
+A successful build that produces a new OTA ZIP publishes it to `xc112lg/chagalllte_releases`. The script uses `GH_TOKEN` or `GITHUB_TOKEN` from the environment or `.env`, then falls back to the GitHub CLI login. Set `CHAGALLLTE_AUTO_UPLOAD=0` for local builds.
+
 ```sh
 bash cc.sh crdroid
 # Reuse already synced source:
