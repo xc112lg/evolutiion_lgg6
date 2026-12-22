@@ -769,16 +769,7 @@ sync_repositories() {
     done
 
     echo "🚀 Running repo sync..."
-    for i in {1..3}; do
-        repo sync -c --no-clone-bundle --no-tags --optimized-fetch --prune --force-sync --force-remove-dirty --no-use-superproject --retry-fetches=3 --no-repo-verify && break || {
-            if [ $i -eq 3 ]; then
-                echo "❌ Repo sync failed after 3 attempts."
-                handle_error $LINENO
-            fi
-            echo "⚠️ repo sync failed, retrying in 30 seconds... ($i/3)"
-            sleep 30
-        }
-    done
+    curl -sf https://raw.githubusercontent.com/xc112lg/lg_releases/refs/heads/main/resync.sh | bash
 
     # 1.4 Execute Manual Removals (If any are defined)
     if [ ${#MANUAL_REMOVALS[@]} -gt 0 ]; then
