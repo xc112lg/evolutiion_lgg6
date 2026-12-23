@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eightscrow <183341520+eightscrow@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:00:00 +0000
+Subject: ExynosMPP: Keep the buffer free thread alive while it runs
+
+BufferFreeThread::run() requires an existing strong reference. Acquire one before starting the thread and release it with decStrong() when the MPP is destroyed, avoiding incStrongRequireStrong() aborting the composer HAL.
+---
+diff --git a/libhwcutils/ExynosMPP.cpp b/libhwcutils/ExynosMPP.cpp
+index 7335ab7..938c962 100644
+--- a/libhwcutils/ExynosMPP.cpp
++++ b/libhwcutils/ExynosMPP.cpp
+@@ -54,6 +54,7 @@ ExynosMPP::ExynosMPP(ExynosDisplay *display, int gscIndex)
+     mDoubleOperation = false;
+     mBufferFreeThread = new BufferFreeThread(this);
+     mBufferFreeThread->mRunning = true;
++    mBufferFreeThread->forceIncStrong(this);
+     mBufferFreeThread->run("MPPThread");
+ }
+ 
+@@ -62,7 +63,7 @@ ExynosMPP::~ExynosMPP()
+     if (mBufferFreeThread != NULL) {
+         mBufferFreeThread->mRunning = false;
+         mBufferFreeThread->requestExitAndWait();
+-        delete mBufferFreeThread;
++        mBufferFreeThread->decStrong(this);
+     }
+ }
+ 

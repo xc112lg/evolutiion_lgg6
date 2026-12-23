@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eightscrow <183341520+eightscrow@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 00:00:00 +0000
+Subject: chagalllte: Document the perfetto memfd_create fix
+
+Add the perfetto patch and register its source revision and apply command alongside the other device patches.
+---
+diff --git a/patches/README.md b/patches/README.md
+index 5e42348..a62d753 100644
+--- a/patches/README.md
++++ b/patches/README.md
+@@ -8,6 +8,7 @@ Apply from the Android source root after syncing these revisions:
+ | bootable/deprecated-ota | LineageOS/android_bootable_deprecated-ota | a60893a68b92701ff76b366c44910915c5f1fed4 |
+ | build/make | LineageOS/android_build | 90d006387398ae6899145e6531a304500cfa0f70 |
+ | build/soong | LineageOS/android_build_soong | e25cd8c9937ec7a739a209a310986064d4785dce |
++| external/perfetto | platform/external/perfetto | ece66975738007dd0978b911d8a2077e49b8f31e |
+ | frameworks/av | LineageOS/android_frameworks_av | a4cbc7eac824fcf845a8115d23b76807e94fa8d3 |
+ | frameworks/base | LineageOS/android_frameworks_base | 2b6dce09677a79238196ffb0dbb7d1ccd8243abe |
+ | frameworks/native | LineageOS/android_frameworks_native | 2366c0f273df2d37a667e96c1c267d3459bf4568 |
+@@ -38,6 +39,7 @@ git -C art am ../device/samsung/chagalllte/patches/art/0001-art-Conditionally-re
+ git -C bootable/deprecated-ota am ../../device/samsung/chagalllte/patches/bootable_deprecated-ota/0001-updater-Emulate-MADV_WIPEONFORK-where-the-kernel-lac.patch
+ git -C build/make am ../../device/samsung/chagalllte/patches/build_make/0001-build-Squash-of-allowing-a-device-to-generically-def.patch
+ git -C build/soong am ../../device/samsung/chagalllte/patches/build_soong/0001-gen_build_prop-Let-devices-set-the-displayed-build-n.patch
++git -C external/perfetto am ../../device/samsung/chagalllte/patches/external_perfetto/0001-perfetto-Don-t-reject-memfd_create-on-older-kernels.patch
+ git -C frameworks/av am ../../device/samsung/chagalllte/patches/frameworks_av/0001-codec2-Read-the-ION-usage-properties-outside-the-APE.patch
+ git -C frameworks/base am ../../device/samsung/chagalllte/patches/frameworks_base/0001-CpuMonitorService-Don-t-report-a-WTF-when-CPU-stats-.patch
+ git -C frameworks/base am ../../device/samsung/chagalllte/patches/frameworks_base/0002-hwui-Return-null-from-Bitmap.copy-on-a-failed-readba.patch
+diff --git a/patches/external_perfetto/0001-perfetto-Don-t-reject-memfd_create-on-older-kernels.patch b/patches/external_perfetto/0001-perfetto-Don-t-reject-memfd_create-on-older-kernels.patch
+new file mode 100644
+index 0000000..eff4697
+--- /dev/null
++++ b/patches/external_perfetto/0001-perfetto-Don-t-reject-memfd_create-on-older-kernels.patch
+@@ -0,0 +1,38 @@
++From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
++From: eightscrow <183341520+eightscrow@users.noreply.github.com>
++Date: Wed, 23 Dec 2026 00:00:00 +0000
++Subject: perfetto: Don't reject memfd_create on kernels below 3.17
++
++The 3.4.113 kernel used by universal5420 has memfd_create and file
++sealing backported. Probing the syscall directly avoids traced crashing
++in PosixSharedMemory::Create with ENOSYS.
++---
++ src/tracing/ipc/memfd.cc | 15 ++-------------
++ 1 file changed, 2 insertions(+), 13 deletions(-)
++
++diff --git a/src/tracing/ipc/memfd.cc b/src/tracing/ipc/memfd.cc
++index eb8c0b10..3ee2ab83 100644
++--- a/src/tracing/ipc/memfd.cc
+++++ b/src/tracing/ipc/memfd.cc
++@@ -49,19 +49,8 @@
++ namespace perfetto {
++ bool HasMemfdSupport() {
++   static bool kSupportsMemfd = [] {
++-    // Check kernel version supports memfd_create(). Some older kernels segfault
++-    // executing memfd_create() rather than returning ENOSYS (b/116769556).
++-    static constexpr int kRequiredMajor = 3;
++-    static constexpr int kRequiredMinor = 17;
++-    struct utsname uts;
++-    int major, minor;
++-    if (uname(&uts) == 0 && strcmp(uts.sysname, "Linux") == 0 &&
++-        sscanf(uts.release, "%d.%d", &major, &minor) == 2 &&
++-        ((major < kRequiredMajor ||
++-          (major == kRequiredMajor && minor < kRequiredMinor)))) {
++-      return false;
++-    }
++-
+++    // Probe the syscall directly instead of rejecting kernels older than 3.17:
+++    // memfd_create is backported to many older Android kernels.
++     base::ScopedFile fd;
++     fd.reset(static_cast<int>(syscall(__NR_memfd_create, "perfetto_shmem",
++                                       MFD_CLOEXEC | MFD_ALLOW_SEALING)));
