@@ -1,0 +1,37 @@
+diff --git a/service/src/com/android/server/ConnectivityService.java b/service/src/com/android/server/ConnectivityService.java
+index c840933..9bb5f34 100644
+--- a/service/src/com/android/server/ConnectivityService.java
++++ b/service/src/com/android/server/ConnectivityService.java
+@@ -1484,16 +1484,20 @@ public class ConnectivityService extends IConnectivityManager.Stub
+     private final AtomicInteger mNextNetworkProviderId = new AtomicInteger(
+             NetworkProvider.FIRST_PROVIDER_ID);
+ 
++    // Keep these diagnostic logs independent of the default time zone during boot.
+     // NetworkRequest activity String log entries.
+     private static final int MAX_NETWORK_REQUEST_LOGS = 20;
+-    private final LocalLog mNetworkRequestInfoLogs = new LocalLog(MAX_NETWORK_REQUEST_LOGS);
++    private final LocalLog mNetworkRequestInfoLogs =
++            new LocalLog(MAX_NETWORK_REQUEST_LOGS, false /* useLocalTimestamps */);
+ 
+     // NetworkInfo blocked and unblocked String log entries
+     private static final int MAX_NETWORK_INFO_LOGS = 40;
+-    private final LocalLog mNetworkInfoBlockingLogs = new LocalLog(MAX_NETWORK_INFO_LOGS);
++    private final LocalLog mNetworkInfoBlockingLogs =
++            new LocalLog(MAX_NETWORK_INFO_LOGS, false /* useLocalTimestamps */);
+ 
+     private static final int MAX_WAKELOCK_LOGS = 20;
+-    private final LocalLog mWakelockLogs = new LocalLog(MAX_WAKELOCK_LOGS);
++    private final LocalLog mWakelockLogs =
++            new LocalLog(MAX_WAKELOCK_LOGS, false /* useLocalTimestamps */);
+     private int mTotalWakelockAcquisitions = 0;
+     private int mTotalWakelockReleases = 0;
+     private long mTotalWakelockDurationMs = 0;
+@@ -10554,7 +10558,7 @@ public class ConnectivityService extends IConnectivityManager.Stub
+     private static final int MAX_OEM_NETWORK_PREFERENCE_LOGS = 20;
+     @NonNull
+     private final LocalLog mOemNetworkPreferencesLogs =
+-            new LocalLog(MAX_OEM_NETWORK_PREFERENCE_LOGS);
++            new LocalLog(MAX_OEM_NETWORK_PREFERENCE_LOGS, false /* useLocalTimestamps */);
+ 
+     /**
+      * Determine whether a given package has a mapping in the current OemNetworkPreferences.

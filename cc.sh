@@ -911,6 +911,7 @@ apply_chagalllte_build_fixes() (
 device/samsung_slsi/sepolicy samsung-sepolicy.patch
 device/samsung/chagalllte chagalllte-vanilla.patch
 device/samsung/chagalllte chagalllte-patch-docs.patch
+device/samsung/chagalllte chagalllte-first-boot.patch
 device/samsung/universal5420-common universal5420-common.patch
 packages/apps/FaceUnlock faceunlock-arm64.patch
 hardware/samsung_slsi/exynos exynos-hal.patch
@@ -920,6 +921,7 @@ hardware/samsung_slsi/exynos exynos-mpp-thread-ref.patch
 hardware/samsung_slsi/exynos5420 exynos5420-hal.patch
 hardware/samsung_slsi/openmax openmax-hal.patch
 packages/modules/Connectivity legacy-networking.patch
+packages/modules/Connectivity connectivity-boot-log-timestamps.patch
 packages/modules/DnsResolver legacy-dns.patch
 system/netd legacy-netd.patch
 system/core tombstoned-otmpfile.patch
