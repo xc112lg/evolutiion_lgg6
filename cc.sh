@@ -838,22 +838,50 @@ common_env_exports() {
 apply_chagalllte_debloat() {
     local file="vendor/lineage/config/crdroid.mk"
 
-    if [[ ! -f "$file" ]]; then
-        echo "Debloat skipped: $file not found."
-        return 0
-    fi
+    [[ -f "$file" ]] || return 0
 
-    sed -i -E \
-        '/^[[:space:]]*(GameSpace|LMOFreeformSidebar|OmniJaws|OmniStyle|ThemeStore)[[:space:]]*\\?[[:space:]]*$/d' \
-        "$file" || return 1
+    python3 - "$file" <<'PY_DEBLOAT' || return 1
+import re
+import sys
+from pathlib import Path
 
-    # Fix the trailing continuation after removing ThemeStore.
-    sed -i -E \
-        '/^[[:space:]]*LMOFreeform[[:space:]]*\\[[:space:]]*$/s/[[:space:]]*\\[[:space:]]*$//' \
-        "$file" || return 1
+path = Path(sys.argv[1])
+
+remove = {
+    "GameSpace",
+    "LMOFreeformSidebar",
+    "OmniJaws",
+    "OmniStyle",
+    "ThemeStore",
+}
+
+def debloat(match):
+    prefix = match.group(1)
+    packages = match.group(2).replace("\\\n", " ").split()
+
+    if not remove.intersection(packages):
+        return match.group(0)
+
+    packages = [p for p in packages if p not in remove]
+
+    if not packages:
+        return ""
+
+    return prefix + " \\\n    " + " \\\n    ".join(packages)
+
+data = path.read_text()
+
+data = re.sub(
+    r"(?m)^([ \t]*PRODUCT_PACKAGES[ \t]*[+:?]?=)[ \t]*"
+    r"((?:[^\n]*\\\n)*[^\n]*)",
+    debloat,
+    data,
+)
+
+path.write_text(data)
+PY_DEBLOAT
 
     echo "Chagalllte source debloat completed."
-    return 0
 }
 
 
