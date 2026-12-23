@@ -834,6 +834,29 @@ common_env_exports() {
 }
 
 # Keep the build compatibility fixes with the dispatcher, including curl | bash.
+
+apply_chagalllte_debloat() {
+    local file="vendor/lineage/config/crdroid.mk"
+
+    if [[ ! -f "$file" ]]; then
+        echo "Debloat skipped: $file not found."
+        return 0
+    fi
+
+    sed -i -E \
+        '/^[[:space:]]*(GameSpace|LMOFreeformSidebar|OmniJaws|OmniStyle|ThemeStore)[[:space:]]*\\?[[:space:]]*$/d' \
+        "$file" || return 1
+
+    # Fix the trailing continuation after removing ThemeStore.
+    sed -i -E \
+        '/^[[:space:]]*LMOFreeform[[:space:]]*\\[[:space:]]*$/s/[[:space:]]*\\[[:space:]]*$//' \
+        "$file" || return 1
+
+    echo "Chagalllte source debloat completed."
+    return 0
+}
+
+
 apply_chagalllte_build_fixes() (
     set +x
     local script_dir work tree name file
@@ -924,6 +947,7 @@ run_chagalllte() (
     # Patch mode skips ROM sync; it may fetch the legacy helper on first use.
     fix_chagalllte_vendor "$PWD" || return 1
     apply_chagalllte_build_fixes || return 1
+    apply_chagalllte_debloat || return 1
     [ "$MODE" = patch ] && return 0
     ensure_chagalllte_kernel_toolchain || return 1
 
