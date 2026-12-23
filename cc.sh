@@ -895,7 +895,6 @@ system/netd legacy-netd.patch
 bootable/deprecated-ota updater-wipeonfork.patch
 build/soong build-display-id.patch
 build/make rbe-wrapper.patch
-vendor/lineage chagalllte-eng-debloat.patch
 CHAGALLLTE_BUILD_FIXES
 )
 
