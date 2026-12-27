@@ -966,6 +966,57 @@ ensure_chagalllte_kernel_toolchain() (
     echo "Kernel GCC 4.9 is ready."
 )
 
+# SM-T805: both SoundPool and the boot notification can trigger a panic
+# during Vorbis setup. Keep UI lookup names, Android sniffs the RIFF header.
+prepare_crdroid_sounds() {
+    python3 - <<'PY_AUDIO'
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+sounds = Path("frameworks/base/data/sounds")
+mobile = Path("vendor/lineage/config/common_mobile.mk")
+aosp = mobile.with_name("aosp_audio.mk")
+package = sounds / "AudioPackage14.mk"
+argon = sounds / "notifications/ogg/Argon.ogg"
+sources = {argon, sounds / "effects/ogg/Effect_Tick_48k.ogg"}
+data = package.read_text().replace("\\\n", " ")
+for variable, directory in [("EFFECT_FILES", "effects/ogg"),
+                            ("MATERIAL_EFFECT_FILES", "effects/material/ogg")]:
+    names = re.search(r"^" + variable + r"\s*:=([^\n]+)", data, re.M)
+    if not names:
+        raise SystemExit(f"Missing {variable} in {package}")
+    sources.update(sounds / directory / (name + ".ogg") for name in names[1].split())
+sources.add(sounds / "effects/ogg/screenshot.ogg")
+
+# Stage all conversions before changing the copy lists. Preserve original sources.
+with tempfile.TemporaryDirectory(dir=sounds) as tmp:
+    for source in sorted(sources):
+        output = Path(tmp) / source.with_suffix(".wav").name
+        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(source),
+                        "-map", "0:a:0", "-c:a", "pcm_s16le", str(output)], check=True)
+        output.replace(source.with_suffix(".wav"))
+
+for path, replacements in [
+    (package, [("/effects/ogg/$(fn).ogg", "/effects/ogg/$(fn).wav"),
+               ("/effects/material/ogg/$(fn).ogg", "/effects/material/ogg/$(fn).wav"),
+               ("/effects/ogg/screenshot.ogg", "/effects/ogg/screenshot.wav")]),
+    (aosp, [("/effects/ogg/Effect_Tick_48k.ogg", "/effects/ogg/Effect_Tick_48k.wav"),
+            ("/notifications/ogg/Argon.ogg:", "/notifications/ogg/Argon.wav:"),
+            ("/notifications/Argon.ogg", "/notifications/Argon.wav")]),
+    (mobile, [("ro.config.notification_sound=Argon.ogg", "ro.config.notification_sound=Argon.wav")]),
+]:
+    content = path.read_text()
+    for old, new in replacements:
+        if old not in content and new not in content:
+            raise SystemExit(f"Unexpected audio configuration in {path}: missing {old}")
+        content = content.replace(old, new)
+    if content != path.read_text():
+        path.write_text(content)
+PY_AUDIO
+}
+
 run_chagalllte() (
     set +x
     select_rom || return 1
@@ -982,6 +1033,9 @@ run_chagalllte() (
     fix_chagalllte_vendor "$PWD" || return 1
     apply_chagalllte_build_fixes || return 1
     apply_chagalllte_debloat || return 1
+    if [ "$ROM_TARGET" = crdroid ]; then
+        prepare_crdroid_sounds || return 1
+    fi
     [ "$MODE" = patch ] && return 0
     ensure_chagalllte_kernel_toolchain || return 1
 
