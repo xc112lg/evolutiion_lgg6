@@ -974,6 +974,8 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+import shutil
+import sys
 
 sounds = Path("frameworks/base/data/sounds")
 mobile = Path("vendor/lineage/config/common_mobile.mk")
@@ -992,9 +994,20 @@ sources.add(sounds / "effects/ogg/screenshot.ogg")
 
 # Stage all conversions before changing the copy lists. Preserve original sources.
 with tempfile.TemporaryDirectory(dir=sounds) as tmp:
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffmpeg:
+        # Use a private binary wheel without modifying the host Python installation.
+        tools = Path(tmp) / "tools"
+        print("Fetching temporary FFmpeg for crDroid sound conversion...", flush=True)
+        if subprocess.call([sys.executable, "-m", "pip", "install", "--target", str(tools),
+                            "--only-binary=:all:", "--no-deps", "imageio-ffmpeg==0.6.0"]):
+            raise SystemExit("Install ffmpeg or python3-pip and retry cc.sh crdroid.")
+        ffmpeg = next((tools / "imageio_ffmpeg/binaries").glob("ffmpeg-linux-*"), None)
+        if not ffmpeg:
+            raise SystemExit("Missing Linux FFmpeg binary. Install ffmpeg and retry.")
     for source in sorted(sources):
         output = Path(tmp) / source.with_suffix(".wav").name
-        subprocess.run(["ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(source),
+        subprocess.run([ffmpeg, "-nostdin", "-v", "error", "-y", "-i", str(source),
                         "-map", "0:a:0", "-c:a", "pcm_s16le", str(output)], check=True)
         output.replace(source.with_suffix(".wav"))
 
