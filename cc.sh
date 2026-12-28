@@ -154,6 +154,7 @@ Overrides:
   CHAGALLLTE_SKIP_SYNC=1                 use existing source
   CHAGALLLTE_MANIFEST_PATH=path.xml       select XML in chagalllte_releases
   CHAGALLLTE_BUILD_VARIANT=user           user, userdebug or eng
+  CHAGALLLTE_BOOT_LOG=1                   crdroid diagnostic userdebug build with rotating logcat
   CHAGALLLTE_LUNCH=product-release-type   override lunch and use generic build
   CHAGALLLTE_BUILD_MODULE=bacon           override build module
   CHAGALLLTE_EXTRACT_UTILS_BRANCH=lineage-18.1  legacy shell helper branch
@@ -659,6 +660,13 @@ select_rom() {
     ROM_MANIFEST="${CHAGALLLTE_ROM_MANIFEST:-$ROM_MANIFEST}"
     ROM_BRANCH="${CHAGALLLTE_ROM_BRANCH:-$ROM_BRANCH}"
     ROM_RELEASE="${CHAGALLLTE_RELEASE_CONFIG:-$ROM_RELEASE}"
+    if [ "${CHAGALLLTE_BOOT_LOG:-0}" = 1 ]; then
+        if [ "$ROM_TARGET" != crdroid ] || [ "${CHAGALLLTE_BUILD_VARIANT:-userdebug}" != userdebug ] || [ -n "${CHAGALLLTE_LUNCH:-}" ]; then
+            echo "Boot logging requires crdroid userdebug with the default lunch target." >&2
+            return 1
+        fi
+        ROM_VARIANT=userdebug
+    fi
     ROM_VARIANT="${CHAGALLLTE_BUILD_VARIANT:-$ROM_VARIANT}"
     ROM_PREFIX="${CHAGALLLTE_PRODUCT_PREFIX:-$ROM_PREFIX}"
     ROM_MODULE="${CHAGALLLTE_BUILD_MODULE:-$ROM_MODULE}"
@@ -966,6 +974,30 @@ ensure_chagalllte_kernel_toolchain() (
     echo "Kernel GCC 4.9 is ready."
 )
 
+configure_chagalllte_boot_log() {
+    python3 - "${CHAGALLLTE_BOOT_LOG:-0}" <<'PY_BOOT_LOG'
+from pathlib import Path
+import sys
+
+path = Path("device/samsung/chagalllte/system_prop.mk")
+original = path.read_text()
+# Use volatile properties so a later normal build stops collecting logs.
+block = """
+# cc.sh diagnostic boot log
+ifeq ($(TARGET_BUILD_VARIANT),userdebug)
+PRODUCT_SYSTEM_PROPERTIES += logd.logpersistd.size=8
+PRODUCT_SYSTEM_PROPERTIES += logd.logpersistd=logcatd
+endif
+# end cc.sh diagnostic boot log
+"""
+updated = original.replace(block, "")
+if sys.argv[1] == "1":
+    updated += block
+if updated != original:
+    path.write_text(updated)
+PY_BOOT_LOG
+}
+
 # SM-T805: both SoundPool and the boot notification can trigger a panic
 # during Vorbis setup. Keep UI lookup names, Android sniffs the RIFF header.
 prepare_crdroid_sounds() {
@@ -1046,6 +1078,7 @@ run_chagalllte() (
     fix_chagalllte_vendor "$PWD" || return 1
     apply_chagalllte_build_fixes || return 1
     apply_chagalllte_debloat || return 1
+    configure_chagalllte_boot_log || return 1
     if [ "$ROM_TARGET" = crdroid ]; then
         prepare_crdroid_sounds || return 1
     fi
