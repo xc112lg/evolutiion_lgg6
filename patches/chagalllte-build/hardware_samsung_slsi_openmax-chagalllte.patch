@@ -1,0 +1,101 @@
+diff --git a/component/video/dec/Exynos_OMX_VdecControl.c b/component/video/dec/Exynos_OMX_VdecControl.c
+index 1af85a9..99b71ab 100644
+--- a/component/video/dec/Exynos_OMX_VdecControl.c
++++ b/component/video/dec/Exynos_OMX_VdecControl.c
+@@ -1320,6 +1320,15 @@ OMX_ERRORTYPE Exynos_OMX_VideoDecodeGetParameter(
+             }
+             Exynos_OSAL_Log(EXYNOS_LOG_ESSENTIAL, "[%p][%s] portDefinition->format.video.eColorFormat: 0x%x", pExynosComponent, __FUNCTION__, portDefinition->format.video.eColorFormat);
+         }
++
++#ifdef USE_STOREMETADATA
++        /* output buffers carry metadata, not decoded pixels */
++        if ((portIndex == OUTPUT_PORT_INDEX) &&
++            (pExynosPort->bStoreMetaData == OMX_TRUE) &&
++            (pExynosPort->bIsANBEnabled == OMX_FALSE)) {
++            portDefinition->nBufferSize = MAX_METADATA_BUFFER_SIZE;
++        }
++#endif
+     }
+         break;
+ #endif
+@@ -1907,9 +1916,13 @@ OMX_ERRORTYPE Exynos_OMX_VideoDecodeGetExtensionIndex(
+         goto EXIT;
+     }
+ 
+-#if 0 //def USE_STOREMETADATA
+-    if (Exynos_OSAL_Strcmp(cParameterName, EXYNOS_INDEX_PARAM_STORE_METADATA_BUFFER) == 0) {
++#ifdef USE_STOREMETADATA
++    if ((Exynos_OSAL_Strcmp(cParameterName, EXYNOS_INDEX_PARAM_STORE_METADATA_BUFFER) == 0) &&
++        (pExynosComponent->codecType == HW_VIDEO_DEC_CODEC) &&
++        (pExynosComponent->pExynosPort[INPUT_PORT_INDEX].portDefinition.format.video.eCompressionFormat == OMX_VIDEO_CodingAVC) &&
++        (pExynosComponent->pExynosPort[OUTPUT_PORT_INDEX].bDynamicDPBMode == OMX_TRUE)) {
+         *pIndexType = (OMX_INDEXTYPE) OMX_IndexParamStoreMetaDataBuffer;
++        ret = OMX_ErrorNone;
+         goto EXIT;
+     }
+ #endif
+diff --git a/component/video/dec/h264/Exynos_OMX_H264dec.c b/component/video/dec/h264/Exynos_OMX_H264dec.c
+index c8d42e6..12a33d6 100644
+--- a/component/video/dec/h264/Exynos_OMX_H264dec.c
++++ b/component/video/dec/h264/Exynos_OMX_H264dec.c
+@@ -168,14 +168,14 @@ static OMX_ERRORTYPE GetIndexToProfileLevel(
+         goto EXIT;
+     }
+ 
+-    nMaxIndex = pH264Dec->hMFCH264Handle.nProfileCnt * nLevelCnt;
++    nMaxIndex = pH264Dec->hMFCH264Handle.nProfileCnt;
+     if (nMaxIndex <= pProfileLevelType->nProfileIndex) {
+         ret = OMX_ErrorNoMore;
+         goto EXIT;
+     }
+ 
+-    pProfileLevelType->eProfile = pH264Dec->hMFCH264Handle.profiles[pProfileLevelType->nProfileIndex / nLevelCnt];
+-    pProfileLevelType->eLevel = 0x1 << (pProfileLevelType->nProfileIndex % nLevelCnt);
++    pProfileLevelType->eProfile = pH264Dec->hMFCH264Handle.profiles[pProfileLevelType->nProfileIndex];
++    pProfileLevelType->eLevel = pH264Dec->hMFCH264Handle.maxLevel;
+ 
+     Exynos_OSAL_Log(EXYNOS_LOG_TRACE, "%s : supported profile(%x), level(%x)", __FUNCTION__, pProfileLevelType->eProfile, pProfileLevelType->eLevel);
+ 
+diff --git a/component/video/enc/h264/Exynos_OMX_H264enc.c b/component/video/enc/h264/Exynos_OMX_H264enc.c
+index 54ae2d3..ea83a6b 100644
+--- a/component/video/enc/h264/Exynos_OMX_H264enc.c
++++ b/component/video/enc/h264/Exynos_OMX_H264enc.c
+@@ -167,14 +167,14 @@ static OMX_ERRORTYPE GetIndexToProfileLevel(
+         goto EXIT;
+     }
+ 
+-    nMaxIndex = pH264Enc->hMFCH264Handle.nProfileCnt * nLevelCnt;
++    nMaxIndex = pH264Enc->hMFCH264Handle.nProfileCnt;
+     if (nMaxIndex <= pProfileLevelType->nProfileIndex) {
+         ret = OMX_ErrorNoMore;
+         goto EXIT;
+     }
+ 
+-    pProfileLevelType->eProfile = pH264Enc->hMFCH264Handle.profiles[pProfileLevelType->nProfileIndex / nLevelCnt];
+-    pProfileLevelType->eLevel = 0x1 << (pProfileLevelType->nProfileIndex % nLevelCnt);
++    pProfileLevelType->eProfile = pH264Enc->hMFCH264Handle.profiles[pProfileLevelType->nProfileIndex];
++    pProfileLevelType->eLevel = pH264Enc->hMFCH264Handle.maxLevel;
+ 
+     Exynos_OSAL_Log(EXYNOS_LOG_TRACE, "%s : supported profile(%x), level(%x)", __FUNCTION__, pProfileLevelType->eProfile, pProfileLevelType->eLevel);
+ 
+diff --git a/osal/Exynos_OSAL_Android.cpp b/osal/Exynos_OSAL_Android.cpp
+index 13a2e0a..5773496 100644
+--- a/osal/Exynos_OSAL_Android.cpp
++++ b/osal/Exynos_OSAL_Android.cpp
+@@ -986,6 +986,16 @@ OMX_ERRORTYPE Exynos_OSAL_SetAndroidParameter(
+             if (pMetaParams->bStoreMetaData == OMX_TRUE) {
+                 pExynosPort->bStoreMetaData = pMetaParams->bStoreMetaData;
+                 ret = setBufferProcessTypeForDecoder(pExynosPort);
++                if (ret != OMX_ErrorNone) {
++                    pExynosPort->bStoreMetaData = OMX_FALSE;
++                    goto EXIT;
++                }
++
++                /*
++                 * The framework enables native buffers before metadata
++                 * mode; output buffers then carry metadata, not handles.
++                 */
++                pExynosPort->bIsANBEnabled = OMX_FALSE;
+             } else if ((pMetaParams->bStoreMetaData == OMX_FALSE) &&
+                        (pExynosPort->bStoreMetaData == OMX_TRUE)) {
+                 /* reset to initialized value */

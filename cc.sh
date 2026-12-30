@@ -964,6 +964,19 @@ external/perfetto perfetto-memfd-probe.patch
 bootable/deprecated-ota updater-wipeonfork.patch
 build/soong build-display-id.patch
 build/make rbe-wrapper.patch
+hardware/lineage/interfaces hardware_lineage_interfaces-chagalllte.patch
+frameworks/opt/telephony frameworks_opt_telephony-chagalllte.patch
+frameworks/base frameworks_base-chagalllte.patch
+frameworks/native frameworks_native-chagalllte.patch
+system/core system_core-chagalllte.patch
+system/libhwbinder system_libhwbinder-chagalllte.patch
+system/memory/lmkd system_memory_lmkd-chagalllte.patch
+system/vold system_vold-chagalllte.patch
+hardware/samsung_slsi/openmax hardware_samsung_slsi_openmax-chagalllte.patch
+hardware/samsung_slsi/exynos hardware_samsung_slsi_exynos-chagalllte.patch
+packages/apps/Launcher3 packages_apps_Launcher3-chagalllte.patch
+vendor/samsung/universal5420-common vendor_samsung_universal5420-common-chagalllte.patch
+build/make build_make-chagalllte.patch
 CHAGALLLTE_BUILD_FIXES
 )
 

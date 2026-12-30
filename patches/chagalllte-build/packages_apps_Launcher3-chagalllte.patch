@@ -1,0 +1,49 @@
+diff --git a/quickstep/src/com/android/launcher3/taskbar/NavbarButtonsViewController.java b/quickstep/src/com/android/launcher3/taskbar/NavbarButtonsViewController.java
+index 99ee31f..65a4706 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/NavbarButtonsViewController.java
++++ b/quickstep/src/com/android/launcher3/taskbar/NavbarButtonsViewController.java
+@@ -993,7 +993,11 @@ public class NavbarButtonsViewController implements TaskbarControllers.LoggableT
+      */
+     private void applyButtonColors(int iconColor) {
+         for (ImageView button : mAllButtons) {
+-            button.setImageTintList(ColorStateList.valueOf(iconColor));
++            // Dark intensity updates arrive every frame; skip unchanged tints.
++            ColorStateList tint = button.getImageTintList();
++            if (tint == null || tint.isStateful() || tint.getDefaultColor() != iconColor) {
++                button.setImageTintList(ColorStateList.valueOf(iconColor));
++            }
+             Drawable background = button.getBackground();
+             if (background instanceof KeyButtonRipple) {
+                 ((KeyButtonRipple) background).setDarkIntensity(
+diff --git a/quickstep/src/com/android/launcher3/taskbar/PerDisplayTaskbarResource.kt b/quickstep/src/com/android/launcher3/taskbar/PerDisplayTaskbarResource.kt
+index 63a3ed4..0edcea7 100644
+--- a/quickstep/src/com/android/launcher3/taskbar/PerDisplayTaskbarResource.kt
++++ b/quickstep/src/com/android/launcher3/taskbar/PerDisplayTaskbarResource.kt
+@@ -169,7 +169,15 @@ class PerDisplayTaskbarResource(
+         displayChangeSafeClosable =
+             windowContext.appComponent.displayController.getListenable(displayId)?.forEachChange(
+                 getTaskbarUiThread()
+-            ) { _, flags ->
++            ) { info, flags ->
++                if (
++                    flags == LauncherDisplayInfo.CHANGE_ROTATION &&
++                        isBuiltForRotation(info.rotation)
++                ) {
++                    // The configuration change of the same rotation already rebuilt the taskbar.
++                    debugMsg("onDisplayInfoChanged: taskbar already built for rotation")
++                    return@forEachChange
++                }
+                 if ((flags and LauncherDisplayInfo.CHANGE_DENSITY) != 0) {
+                     debugMsg("onDisplayInfoChanged: Display density changed")
+                 }
+@@ -189,6 +197,10 @@ class PerDisplayTaskbarResource(
+             }
+     }
+ 
++    private fun isBuiltForRotation(rotation: Int): Boolean =
++        !isExternalDisplay &&
++            taskbar?.deviceProfile?.deviceProperties?.rotationHint == rotation
++
+     private fun removeExistingTaskbar() {
+         taskbar?.onDestroy()
+         taskbar = null

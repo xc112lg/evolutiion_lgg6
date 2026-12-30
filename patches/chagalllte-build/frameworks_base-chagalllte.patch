@@ -1,0 +1,869 @@
+diff --git a/core/java/android/appwidget/AppWidgetManager.java b/core/java/android/appwidget/AppWidgetManager.java
+index 3d18f6916..a101eeb63 100644
+--- a/core/java/android/appwidget/AppWidgetManager.java
++++ b/core/java/android/appwidget/AppWidgetManager.java
+@@ -697,6 +697,7 @@ public class AppWidgetManager {
+                     if (shouldSkipListConversion(viewsCopy, appWidgetIds)) {
+                         Log.d(TAG, "Skipping legacy list conversion, pending config activity");
+                         viewsCopy.replaceAllIntentsWithEmptyList();
++                        action.acceptOrThrow(viewsCopy);
+                     } else {
+                         viewsCopy.collectAllIntents(mMaxBitmapMemory, false /* invalidateData */,
+                                         mServiceCollectionCache)
+diff --git a/core/java/android/os/FileUtils.java b/core/java/android/os/FileUtils.java
+index e02e14764..0709a807c 100644
+--- a/core/java/android/os/FileUtils.java
++++ b/core/java/android/os/FileUtils.java
+@@ -479,7 +479,18 @@ public final class FileUtils {
+                 } else if (S_ISFIFO(st_in.st_mode) || S_ISFIFO(st_out.st_mode)) {
+                     return copyInternalSplice(in, out, count, signal, executor, listener);
+                 } else if (S_ISSOCK(st_in.st_mode) || S_ISSOCK(st_out.st_mode)) {
+-                    return copyInternalSpliceSocket(in, out, count, signal, executor, listener);
++                    try {
++                        return copyInternalSpliceSocket(in, out, count, signal, executor, listener);
++                    } catch (ErrnoException e) {
++                        if (e.errno == EINVAL || e.errno == ENOSYS) {
++                            // A kernel that cannot splice(2) from the socket, such as an AF_UNIX
++                            // stream socket before Linux 4.5, fails the first call before any
++                            // data has moved.
++                            return copyInternalUserspace(in, out, count, signal, executor,
++                                    listener);
++                        }
++                        throw e;
++                    }
+                 }
+             } catch (ErrnoException e) {
+                 throw e.rethrowAsIOException();
+diff --git a/core/java/com/android/internal/security/VerityUtils.java b/core/java/com/android/internal/security/VerityUtils.java
+index 1ce9bd3c1..20be78126 100644
+--- a/core/java/com/android/internal/security/VerityUtils.java
++++ b/core/java/com/android/internal/security/VerityUtils.java
+@@ -66,6 +66,9 @@ public abstract class VerityUtils {
+ 
+     /** Enables fs-verity for the file without signature. */
+     public static void setUpFsverity(@NonNull String filePath) throws IOException {
++        if (!isFsVeritySupported()) {
++            return;
++        }
+         int errno = enableFsverityNative(filePath);
+         if (errno != 0) {
+             throw new IOException("Failed to enable fs-verity on " + filePath + ": "
+@@ -75,6 +78,9 @@ public abstract class VerityUtils {
+ 
+     /** Enables fs-verity for an open file without signature. */
+     public static void setUpFsverity(int fd) throws IOException {
++        if (!isFsVeritySupported()) {
++            return;
++        }
+         int errno = enableFsverityForFdNative(fd);
+         if (errno != 0) {
+             throw new IOException("Failed to enable fs-verity on FD(" + fd + "): "
+@@ -84,6 +90,9 @@ public abstract class VerityUtils {
+ 
+     /** Returns whether the file has fs-verity enabled. */
+     public static boolean hasFsverity(@NonNull String filePath) {
++        if (!isFsVeritySupported()) {
++            return false;
++        }
+         int retval = statxForFsverityNative(filePath);
+         if (retval < 0) {
+             Slog.e(TAG, "Failed to check whether fs-verity is enabled, errno " + -retval + ": "
+diff --git a/core/res/res/values/config.xml b/core/res/res/values/config.xml
+index c1e8a7a47..1eb42e109 100644
+--- a/core/res/res/values/config.xml
++++ b/core/res/res/values/config.xml
+@@ -1516,6 +1516,11 @@
+     <!-- Is the device capable of hot swapping an UICC Card -->
+     <bool name="config_hotswapCapable">false</bool>
+ 
++    <!-- Whether the modem reads a newly inserted UICC card after a radio restart. When true and
++         config_hotswapCapable is false, removing the card offers a radio restart instead of a
++         device restart. -->
++    <bool name="config_hotswapByRadioRestart">false</bool>
++
+     <!-- Component name of the ICC hotswap prompt for restart dialog -->
+     <string name="config_iccHotswapPromptForRestartDialogComponent" translatable="false">@null</string>
+ 
+@@ -5060,6 +5065,10 @@
+          should also be hidden if intended to be permanent. -->
+     <item name="config_appTransitionAnimationDurationScaleDefault" format="float" type="dimen">1.0</item>
+ 
++    <!-- Whether resuming a stopped activity, for example after a back navigation, starts the
++         LAUNCH power mode like starting a new activity does. It ends when the activity is idle. -->
++    <bool name="config_launchPowerModeOnResume">false</bool>
++
+     <!-- Flag indicates that whether non-system apps can be installed on internal storage. -->
+     <bool name="config_allow3rdPartyAppOnInternal">true</bool>
+ 
+diff --git a/core/res/res/values/strings.xml b/core/res/res/values/strings.xml
+index 9f15c6444..c8da75307 100644
+--- a/core/res/res/values/strings.xml
++++ b/core/res/res/values/strings.xml
+@@ -4044,6 +4044,10 @@
+     <string name="sim_added_message">Restart your device to access the mobile network.</string>
+     <!-- See SIM_ADDED_DIALOG.  This is the button of that dialog. -->
+     <string name="sim_restart_button">Restart</string>
++    <!-- See SIM_REMOVED_DIALOG. The message of that dialog when a radio restart reads a new SIM. -->
++    <string name="sim_radio_restart_message">Insert a SIM, then tap Use SIM to connect to the mobile network.</string>
++    <!-- See SIM_REMOVED_DIALOG. The button of that dialog that restarts the radio. -->
++    <string name="sim_radio_restart_button">Use SIM</string>
+     <!-- See Carrier_App_Dialog. This is the message of that dialog. -->
+     <string name="install_carrier_app_notification_title">Activate mobile service</string>
+     <!-- Notification message that shows when the user inserts a SIM card that requires a carrier app download, but the app name is unknown -->
+diff --git a/core/res/res/values/symbols.xml b/core/res/res/values/symbols.xml
+index a87bba310..9a258115e 100644
+--- a/core/res/res/values/symbols.xml
++++ b/core/res/res/values/symbols.xml
+@@ -331,6 +331,7 @@
+   <java-symbol type="bool" name="config_disableLockscreenByDefault" />
+   <java-symbol type="bool" name="config_enableBurnInProtection" />
+   <java-symbol type="bool" name="config_hotswapCapable" />
++  <java-symbol type="bool" name="config_hotswapByRadioRestart" />
+   <java-symbol type="integer" name="config_hsumBootStrategy" />
+   <java-symbol type="integer" name="config_hsuActivitiesAllowlistMode" />
+   <java-symbol type="array" name="hsu_allowlist_activities" />
+@@ -1068,6 +1069,8 @@
+   <java-symbol type="string" name="sim_removed_message" />
+   <java-symbol type="string" name="sim_removed_title" />
+   <java-symbol type="string" name="sim_restart_button" />
++  <java-symbol type="string" name="sim_radio_restart_message" />
++  <java-symbol type="string" name="sim_radio_restart_button" />
+   <java-symbol type="string" name="sipAddressTypeCustom" />
+   <java-symbol type="string" name="sipAddressTypeHome" />
+   <java-symbol type="string" name="sipAddressTypeOther" />
+@@ -3917,6 +3920,7 @@
+   <java-symbol type="integer" name="date_picker_mode" />
+ 
+   <java-symbol type="dimen" name="config_appTransitionAnimationDurationScaleDefault" />
++  <java-symbol type="bool" name="config_launchPowerModeOnResume" />
+ 
+   <!-- Network Recommendation -->
+   <java-symbol type="string" name="config_defaultNetworkRecommendationProviderPackage" />
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/activityembedding/ActivityEmbeddingAnimationAdapter.java b/libs/WindowManager/Shell/src/com/android/wm/shell/activityembedding/ActivityEmbeddingAnimationAdapter.java
+index 26c362611..6cd5fcc00 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/activityembedding/ActivityEmbeddingAnimationAdapter.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/activityembedding/ActivityEmbeddingAnimationAdapter.java
+@@ -20,6 +20,8 @@ import static android.graphics.Matrix.MTRANS_X;
+ import static android.graphics.Matrix.MTRANS_Y;
+ import static android.window.TransitionInfo.FLAG_TRANSLUCENT;
+ 
++import static com.android.wm.shell.transition.TransitionAnimationHelper.isEdgeExtensionEnabled;
++
+ import android.annotation.CallSuper;
+ import android.graphics.Point;
+ import android.graphics.Rect;
+@@ -72,6 +74,8 @@ class ActivityEmbeddingAnimationAdapter {
+     @NonNull
+     final Rect mRect = new Rect();
+     private int mOverrideLayer = LAYER_NO_OVERRIDE;
++    /** Read once per animation, since the effect is set on every frame. */
++    private final boolean mEdgeExtensionEnabled = isEdgeExtensionEnabled();
+ 
+     ActivityEmbeddingAnimationAdapter(@NonNull Animation animation,
+             @NonNull TransitionInfo.Change change, @NonNull TransitionInfo.Root root) {
+@@ -147,7 +151,7 @@ class ActivityEmbeddingAnimationAdapter {
+     /** To be overridden by subclasses to adjust the animation surface change. */
+     void onAnimationUpdateInner(@NonNull SurfaceControl.Transaction t) {
+         // Update the surface position and alpha.
+-        if (mAnimation.getExtensionEdges() != 0x0
++        if (mEdgeExtensionEnabled && mAnimation.getExtensionEdges() != 0x0
+                 && !(mChange.hasFlags(FLAG_TRANSLUCENT)
+                 && mChange.getActivityComponent() != null)) {
+             // Extend non-translucent activities
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/ActivityPlanner.java b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/ActivityPlanner.java
+index 161d9918c..c957a4b2f 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/ActivityPlanner.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/ActivityPlanner.java
+@@ -139,7 +139,8 @@ public class ActivityPlanner implements ITransitionPlanner {
+                     mRoundedContentBounds.forDisplay(change.getEndDisplayId()));
+ 
+             startTransaction.setPosition(change.getLeash(), animRelOffset.x, animRelOffset.y);
+-            if (a.getExtensionEdges() != 0x0
++            if (TransitionAnimationHelper.isEdgeExtensionEnabled()
++                    && a.getExtensionEdges() != 0x0
+                     && (change.hasFlags(FLAG_FILLS_TASK | FLAG_IN_TASK_WITH_EMBEDDED_ACTIVITY))) {
+                 startTransaction.setEdgeExtensionEffect(change.getLeash(),
+                         a.getExtensionEdges());
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/DefaultTransitionHandler.java b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/DefaultTransitionHandler.java
+index 89810e0f4..a59c0b76d 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/DefaultTransitionHandler.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/DefaultTransitionHandler.java
+@@ -69,6 +69,7 @@ import static com.android.wm.shell.transition.DefaultSurfaceAnimator.buildWindow
+ import static com.android.wm.shell.transition.TransitionAnimationHelper.getTransitionBackgroundColorIfSet;
+ import static com.android.wm.shell.transition.TransitionAnimationHelper.getTransitionTypeFromInfo;
+ import static com.android.wm.shell.transition.TransitionAnimationHelper.isCoveredByOpaqueFullscreenChange;
++import static com.android.wm.shell.transition.TransitionAnimationHelper.isEdgeExtensionEnabled;
+ import static com.android.wm.shell.transition.TransitionAnimationHelper.loadAttributeAnimation;
+ 
+ import android.animation.ValueAnimator;
+@@ -382,6 +383,7 @@ public class DefaultTransitionHandler implements Transitions.TransitionHandler {
+         final boolean isDreamTransition = TransitionUtil.isDreamTransition(info);
+         final boolean isOnlyTranslucent = isOnlyTranslucent(info);
+         final boolean isActivityLevel = isActivityLevelOnly(info);
++        final boolean edgeExtensionEnabled = isEdgeExtensionEnabled();
+ 
+         // Don't create a background color layer if there is only one change in the transition.
+         // This is to avoid incorrectly occluding other layers when a transition only contains a
+@@ -620,7 +622,7 @@ public class DefaultTransitionHandler implements Transitions.TransitionHandler {
+                     animRelOffset.x = Math.max(animRelOffset.x, change.getEndRelOffset().x);
+                     animRelOffset.y = Math.max(animRelOffset.y, change.getEndRelOffset().y);
+                 }
+-                if (!isTask && a.getExtensionEdges() != 0x0
++                if (!isTask && edgeExtensionEnabled && a.getExtensionEdges() != 0x0
+                         && (change.hasFlags(FLAG_FILLS_TASK
+                         | FLAG_IN_TASK_WITH_EMBEDDED_ACTIVITY))) {
+                     startTransaction.setEdgeExtensionEffect(
+diff --git a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/TransitionAnimationHelper.java b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/TransitionAnimationHelper.java
+index fcdd2d516..49dea541d 100644
+--- a/libs/WindowManager/Shell/src/com/android/wm/shell/transition/TransitionAnimationHelper.java
++++ b/libs/WindowManager/Shell/src/com/android/wm/shell/transition/TransitionAnimationHelper.java
+@@ -42,6 +42,7 @@ import android.app.WindowConfiguration;
+ import android.graphics.Color;
+ import android.graphics.Insets;
+ import android.graphics.Rect;
++import android.os.SystemProperties;
+ import android.util.SparseArray;
+ import android.view.InsetsSource;
+ import android.view.InsetsState;
+@@ -62,6 +63,17 @@ import com.android.wm.shell.shared.TransitionUtil;
+ /** The helper class that provides methods for adding styles to transition animations. */
+ public class TransitionAnimationHelper {
+ 
++    private static final String EDGE_EXTENSION_PROPERTY = "ro.sys.shell.edge_extension";
++
++    /**
++     * Returns whether transition animations extend the edges of their windows. SurfaceFlinger
++     * composes a layer with an edge extension effect on the GPU for the whole animation; skipping
++     * the effect leaves the uncovered edge empty.
++     */
++    public static boolean isEdgeExtensionEnabled() {
++        return SystemProperties.getBoolean(EDGE_EXTENSION_PROPERTY, true);
++    }
++
+     /** Loads the animation that is defined through attribute id for the given transition. */
+     @Nullable
+     public static Animation loadAttributeAnimation(@WindowManager.TransitionType int type,
+diff --git a/libs/hwui/hwui/Bitmap.cpp b/libs/hwui/hwui/Bitmap.cpp
+index 9cefd8ddb..bdfd96b62 100644
+--- a/libs/hwui/hwui/Bitmap.cpp
++++ b/libs/hwui/hwui/Bitmap.cpp
+@@ -455,6 +455,20 @@ void Bitmap::getSkBitmap(SkBitmap* outBitmap) {
+     outBitmap->setPixelRef(sk_ref_sp(this), 0, 0);
+ }
+ 
++bool Bitmap::tryGetSkBitmap(SkBitmap* outBitmap) {
++#ifdef __ANDROID__ // Layoutlib does not support hardware acceleration
++    if (isHardware()) {
++        if (!outBitmap->tryAllocPixels(mInfo)) {
++            return false;
++        }
++        uirenderer::renderthread::RenderProxy::copyHWBitmapInto(this, outBitmap);
++        return true;
++    }
++#endif
++    getSkBitmap(outBitmap);
++    return true;
++}
++
+ void Bitmap::getBounds(SkRect* bounds) const {
+     SkASSERT(bounds);
+     bounds->setIWH(width(), height());
+diff --git a/libs/hwui/hwui/Bitmap.h b/libs/hwui/hwui/Bitmap.h
+index 5c7e123af..44d20f293 100644
+--- a/libs/hwui/hwui/Bitmap.h
++++ b/libs/hwui/hwui/Bitmap.h
+@@ -123,6 +123,10 @@ public:
+ 
+     void getSkBitmap(SkBitmap* outBitmap);
+ 
++    // Like getSkBitmap(), but returns false instead of aborting when the pixels
++    // for a hardware bitmap readback cannot be allocated.
++    bool tryGetSkBitmap(SkBitmap* outBitmap);
++
+     SkBitmap getSkBitmap() {
+         SkBitmap ret;
+         getSkBitmap(&ret);
+diff --git a/libs/hwui/jni/Bitmap.cpp b/libs/hwui/jni/Bitmap.cpp
+index e01c42fad..fbf0682a8 100644
+--- a/libs/hwui/jni/Bitmap.cpp
++++ b/libs/hwui/jni/Bitmap.cpp
+@@ -444,7 +444,11 @@ static jobject Bitmap_copy(JNIEnv* env, jobject, jlong srcHandle, jint dstConfig
+     const Bitmap& original = bitmapHolder->bitmap();
+     const bool hasGainmap = original.hasGainmap();
+     SkBitmap src;
+-    bitmapHolder->getSkBitmap(&src);
++    if (!bitmapHolder->bitmap().tryGetSkBitmap(&src)) {
++        ALOGW("Failed to allocate pixels to copy a %dx%d hardware bitmap", original.width(),
++              original.height());
++        return NULL;
++    }
+     traceSliceBegin("bitmap_copy", original.getId(), src.computeByteSize(), src.width(),
+                     src.height(), 0, -1, getPremulBitmapCreateFlags(isMutable),
+                     (int32_t)original.pixelStorageType());
+diff --git a/libs/hwui/jni/Typeface.cpp b/libs/hwui/jni/Typeface.cpp
+index 632e143c5..101a9c3ca 100644
+--- a/libs/hwui/jni/Typeface.cpp
++++ b/libs/hwui/jni/Typeface.cpp
+@@ -155,7 +155,8 @@ static void Typeface_registerGenericFamily(JNIEnv *env, jobject, jstring familyN
+ static bool getVerity(const std::string& path) {
+     struct statx out = {};
+     if (statx(AT_FDCWD, path.c_str(), 0 /* flags */, STATX_ALL, &out) != 0) {
+-        ALOGE("statx failed for %s, errno = %d", path.c_str(), errno);
++        // Kernels before Linux 4.11 have no statx and no fs-verity.
++        ALOGE_IF(errno != ENOSYS, "statx failed for %s, errno = %d", path.c_str(), errno);
+         return false;
+     }
+ 
+diff --git a/packages/SystemUI/res/values/config.xml b/packages/SystemUI/res/values/config.xml
+index e25cf317f..2fcb224a5 100644
+--- a/packages/SystemUI/res/values/config.xml
++++ b/packages/SystemUI/res/values/config.xml
+@@ -932,6 +932,10 @@
+     <!-- Flag to enable privacy chip animation, it shall be true for normal case -->
+     <bool name="config_enablePrivacyChipAnimation">true</bool>
+ 
++    <!-- Whether the SIM PIN and PUK screens may send empty codes to query the
++         remaining attempts. Some modems count such a query as a failed attempt. -->
++    <bool name="config_enableSimUnlockAttemptQuery">true</bool>
++
+     <!-- Flag to enable connected display chip, true by default -->
+     <bool name="config_isStatusBarConnectedDisplayChipEnabled">true</bool>
+ 
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardSimPinViewController.java b/packages/SystemUI/src/com/android/keyguard/KeyguardSimPinViewController.java
+index 0b8f1034a..8305bbd5f 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardSimPinViewController.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardSimPinViewController.java
+@@ -296,7 +296,8 @@ public class KeyguardSimPinViewController
+ 
+     private void showDefaultMessage() {
+         setLockedSimMessage();
+-        if (mRemainingAttempts >= 0) {
++        if (mRemainingAttempts >= 0 || !mView.getResources().getBoolean(
++                R.bool.config_enableSimUnlockAttemptQuery)) {
+             return;
+         }
+ 
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardSimPukViewController.java b/packages/SystemUI/src/com/android/keyguard/KeyguardSimPukViewController.java
+index a9c33aaf1..c41eadca4 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardSimPukViewController.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardSimPukViewController.java
+@@ -249,6 +249,10 @@ public class KeyguardSimPukViewController
+         mMessageAreaController.setMessage(msg);
+         mSimImageView.setImageTintList(ColorStateList.valueOf(color));
+ 
++        if (!mView.getResources().getBoolean(R.bool.config_enableSimUnlockAttemptQuery)) {
++            return;
++        }
++
+         // Sending empty PUK here to query the number of remaining PIN attempts
+         new CheckSimPuk("", "", mSubId) {
+             void onSimLockChangedResponse(final PinResult result, int subId) {
+diff --git a/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java b/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java
+index b71ade62d..eb51eb998 100644
+--- a/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java
++++ b/packages/SystemUI/src/com/android/keyguard/KeyguardUpdateMonitor.java
+@@ -1652,7 +1652,11 @@ public class KeyguardUpdateMonitor implements TrustManager.TrustListener, CoreSt
+             @NonNull BiometricSourceType biometricSourceType) {
+         switch (biometricSourceType) {
+             case FINGERPRINT:
+-                return isUnlockingWithBiometricAllowed(isFingerprintClass3());
++                // The generic check blocks a locked out fingerprint only for a Class 3 sensor.
++                // A locked out Class 2 sensor fails every attempt at once, and the error handling
++                // restarts authentication, which loops until the lockout ends.
++                return !isFingerprintLockedOut()
++                        && isUnlockingWithBiometricAllowed(isFingerprintClass3());
+             case FACE:
+                 return getFaceAuthInteractor() != null
+                         && isUnlockingWithBiometricAllowed(
+diff --git a/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaperColorExtractor.java b/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaperColorExtractor.java
+index d21aec690..cdbfca8ef 100644
+--- a/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaperColorExtractor.java
++++ b/packages/SystemUI/src/com/android/systemui/wallpapers/ImageWallpaperColorExtractor.java
+@@ -179,6 +179,8 @@ public class ImageWallpaperColorExtractor {
+             mBitmapWidth = bitmap.getWidth();
+             mBitmapHeight = bitmap.getHeight();
+             mMiniBitmap = createMiniBitmap(bitmap);
++            // The cached colors belong to the previous bitmap.
++            mRecentCalculatedWallpaperColors.evictAll();
+             mColorExtractorCallback.onMiniBitmapUpdated();
+             if (mRecomputeColors) recomputeColorsInternal();
+             recomputeLocalColors();
+diff --git a/services/core/java/com/android/server/am/CachedAppOptimizer.java b/services/core/java/com/android/server/am/CachedAppOptimizer.java
+index 9500af592..7ece5b8b3 100644
+--- a/services/core/java/com/android/server/am/CachedAppOptimizer.java
++++ b/services/core/java/com/android/server/am/CachedAppOptimizer.java
+@@ -946,8 +946,10 @@ public class CachedAppOptimizer {
+      */
+     @GuardedBy("mPhenotypeFlagLock")
+     private void updateUseCompaction() {
++        // Compaction needs pidfd_open(2) and process_madvise(2).
+         mUseCompaction = DeviceConfig.getBoolean(DeviceConfig.NAMESPACE_ACTIVITY_MANAGER,
+-                    KEY_USE_COMPACTION, DEFAULT_USE_COMPACTION);
++                    KEY_USE_COMPACTION, DEFAULT_USE_COMPACTION)
++                && Process.supportsPidFd();
+ 
+         if (mUseCompaction && mCompactionHandler == null) {
+             if (!mCachedAppOptimizerThread.isAlive()) {
+diff --git a/services/core/java/com/android/server/cpu/CpuMonitorService.java b/services/core/java/com/android/server/cpu/CpuMonitorService.java
+index 9843d9604..8b266ea8e 100644
+--- a/services/core/java/com/android/server/cpu/CpuMonitorService.java
++++ b/services/core/java/com/android/server/cpu/CpuMonitorService.java
+@@ -192,7 +192,12 @@ public final class CpuMonitorService extends SystemService {
+     public void onStart() {
+         // Initialize CPU info reader and perform the first read to make sure the CPU stats are
+         // readable without any issues.
+-        if (!mCpuInfoReader.init() || mCpuInfoReader.readCpuInfos() == null) {
++        if (!mCpuInfoReader.init()) {
++            Slogf.w(TAG, "CPU info reader is not supported on this device. Terminating CPU "
++                    + "monitor service");
++            return;
++        }
++        if (mCpuInfoReader.readCpuInfos() == null) {
+             Slogf.wtf(TAG, "Failed to initialize CPU info reader. This happens when the CPU "
+                     + "frequency stats are not available or the sysfs interface has changed in "
+                     + "the Kernel. Cannot monitor CPU without these stats. Terminating CPU monitor "
+diff --git a/services/core/java/com/android/server/input/InputSettingsObserver.java b/services/core/java/com/android/server/input/InputSettingsObserver.java
+index 67340308c..dacbaa4ac 100644
+--- a/services/core/java/com/android/server/input/InputSettingsObserver.java
++++ b/services/core/java/com/android/server/input/InputSettingsObserver.java
+@@ -169,7 +169,15 @@ class InputSettingsObserver extends ContentObserver {
+ 
+     @Override
+     public void onChange(boolean selfChange, Uri uri) {
+-        mObservers.get(uri).accept("setting changed");
++        final Consumer<String> observer = mObservers.get(uri);
++        if (observer != null) {
++            observer.accept("setting changed");
++            return;
++        }
++        // A provider can notify the parent URI of a registered setting.
++        for (Consumer<String> o : mObservers.values()) {
++            o.accept("setting changed");
++        }
+     }
+ 
+     private boolean getBoolean(String settingName, boolean defaultValue) {
+diff --git a/services/core/java/com/android/server/pinner/PinnerService.java b/services/core/java/com/android/server/pinner/PinnerService.java
+index d8bd0e8f1..3ad6d28ac 100644
+--- a/services/core/java/com/android/server/pinner/PinnerService.java
++++ b/services/core/java/com/android/server/pinner/PinnerService.java
+@@ -1152,11 +1152,11 @@ public final class PinnerService extends SystemService {
+         try {
+             int openFlags = (OsConstants.O_RDONLY | OsConstants.O_CLOEXEC);
+             fd = Os.open(fileToPin, openFlags, 0);
+-            mapSize = (int) Math.min(Os.fstat(fd).st_size, Integer.MAX_VALUE);
+-            address = Os.mmap(
+-                    0, mapSize, OsConstants.PROT_READ, OsConstants.MAP_SHARED, fd, /*offset=*/0);
++            long fileSize = Math.min(Os.fstat(fd).st_size, Integer.MAX_VALUE);
+ 
+             PinRange pinRange = new PinRange();
++            ArrayList<PinRange> rangesToPin = new ArrayList<>();
++            long pinEnd = 0;
+             long bytesPinned = 0;
+ 
+             // We pin at page granularity, so make sure the limit is page-aligned
+@@ -1167,8 +1167,8 @@ public final class PinnerService extends SystemService {
+             while (bytesPinned < maxBytesToPin && pinRangeSource.read(pinRange)) {
+                 long pinStart = pinRange.start;
+                 long pinLength = pinRange.length;
+-                pinStart = PinnerUtils.clamp(0, pinStart, mapSize);
+-                pinLength = PinnerUtils.clamp(0, pinLength, mapSize - pinStart);
++                pinStart = PinnerUtils.clamp(0, pinStart, fileSize);
++                pinLength = PinnerUtils.clamp(0, pinLength, fileSize - pinStart);
+                 pinLength = Math.min(maxBytesToPin - bytesPinned, pinLength);
+ 
+                 // mlock doesn't require the region to be page-aligned, but we snap the
+@@ -1186,16 +1186,32 @@ public final class PinnerService extends SystemService {
+                 pinLength = PinnerUtils.clamp(0, pinLength, maxBytesToPin - bytesPinned);
+ 
+                 if (pinLength > 0) {
+-                    if (DEBUG) {
+-                        Slog.d(TAG,
+-                                String.format("pinning at %s %s bytes of %s", pinStart, pinLength,
+-                                        fileToPin));
+-                    }
+-                    Os.mlock(address + pinStart, pinLength);
++                    // Both values are clamped to the file size, which fits an int.
++                    PinRange rangeToPin = new PinRange();
++                    rangeToPin.start = (int) pinStart;
++                    rangeToPin.length = (int) pinLength;
++                    rangesToPin.add(rangeToPin);
++                    pinEnd = Math.max(pinEnd, pinStart + pinLength);
+                 }
+                 bytesPinned += pinLength;
+             }
+ 
++            // Map only up to the end of the last pinned page instead of the whole file.
++            mapSize = Math.min(pinEnd, fileSize);
++            if (mapSize > 0) {
++                address = Os.mmap(0, mapSize, OsConstants.PROT_READ, OsConstants.MAP_SHARED, fd,
++                        /*offset=*/0);
++            }
++
++            for (PinRange rangeToPin : rangesToPin) {
++                if (DEBUG) {
++                    Slog.d(TAG,
++                            String.format("pinning at %s %s bytes of %s", rangeToPin.start,
++                                    rangeToPin.length, fileToPin));
++                }
++                Os.mlock(address + rangeToPin.start, rangeToPin.length);
++            }
++
+             PinnedFile pinnedFile = new PinnedFile(address, mapSize, fileToPin, bytesPinned);
+             address = -1; // Ownership transferred
+             return pinnedFile;
+diff --git a/services/core/java/com/android/server/power/PowerManagerService.java b/services/core/java/com/android/server/power/PowerManagerService.java
+index f03cfb082..0a35d3332 100644
+--- a/services/core/java/com/android/server/power/PowerManagerService.java
++++ b/services/core/java/com/android/server/power/PowerManagerService.java
+@@ -3467,7 +3467,7 @@ public final class PowerManagerService extends SystemService
+                                 final long lastButtonActivityTimeout = mButtonTimeout +
+                                         powerGroup.getLastButtonActivityTimeLocked();
+ 
+-                                if (mButtonTimeout != 0 && now > lastButtonActivityTimeout) {
++                                if (mButtonTimeout != 0 && now >= lastButtonActivityTimeout) {
+                                     mButtonsLight.setBrightness(BRIGHTNESS_OFF_FLOAT);
+                                     powerGroup.setButtonOnLocked(false);
+                                 } else {
+@@ -3478,12 +3478,12 @@ public final class PowerManagerService extends SystemService
+                                         if (buttonBrightness != BRIGHTNESS_OFF_FLOAT &&
+                                                 mButtonTimeout != 0) {
+                                             powerGroup.setButtonOnLocked(true);
+-                                            if (now + mButtonTimeout < nextTimeout) {
+-                                                groupNextTimeout = now + mButtonTimeout;
++                                            if (lastButtonActivityTimeout < groupNextTimeout) {
++                                                groupNextTimeout = lastButtonActivityTimeout;
+                                             }
+                                         }
+                                     } else if (mButtonLightOnKeypressOnly &&
+-                                            lastButtonActivityTimeout < nextTimeout &&
++                                            lastButtonActivityTimeout < groupNextTimeout &&
+                                             powerGroup.getButtonOnLocked()) {
+                                         groupNextTimeout = lastButtonActivityTimeout;
+                                     }
+diff --git a/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java b/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java
+index 2746d50ea..0492da1cb 100644
+--- a/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java
++++ b/services/core/java/com/android/server/power/stats/BatteryStatsImpl.java
+@@ -1963,7 +1963,7 @@ public class BatteryStatsImpl extends BatteryStats {
+ 
+         @Override
+         public CpuTimeInStateCollector.KernelCpuStatsReader getKernelCpuStatsReader() {
+-            return new CpuTimeInStateCollector.KernelCpuStatsReader();
++            return new CpuTimeInStateCollector.KernelCpuStatsReader(mCpuScalingPolicies);
+         }
+ 
+         @Override
+diff --git a/services/core/java/com/android/server/power/stats/CpuTimeInStateCollector.java b/services/core/java/com/android/server/power/stats/CpuTimeInStateCollector.java
+index 025588f11..55b56c908 100644
+--- a/services/core/java/com/android/server/power/stats/CpuTimeInStateCollector.java
++++ b/services/core/java/com/android/server/power/stats/CpuTimeInStateCollector.java
+@@ -1,5 +1,6 @@
+ /*
+  * Copyright (C) 2023 The Android Open Source Project
++ * Modifications copyright (C) 2026 eightscrow
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -20,6 +21,7 @@ import android.hardware.power.stats.EnergyConsumerType;
+ import android.os.BatteryConsumer;
+ import android.os.Handler;
+ import android.os.PersistableBundle;
++import android.os.SystemClock;
+ import android.util.Slog;
+ import android.util.SparseArray;
+ 
+@@ -28,11 +30,15 @@ import com.android.internal.annotations.VisibleForNative;
+ import com.android.internal.annotations.VisibleForTesting;
+ import com.android.internal.os.Clock;
+ import com.android.internal.os.CpuScalingPolicies;
++import com.android.internal.os.KernelCpuProcStringReader;
++import com.android.internal.os.KernelCpuProcStringReader.ProcFileIterator;
+ import com.android.internal.os.PowerProfile;
+ import com.android.internal.os.PowerStats;
+ import com.android.server.power.stats.format.CpuPowerStatsLayout;
+ 
++import java.io.File;
+ import java.io.PrintWriter;
++import java.nio.CharBuffer;
+ import java.util.Arrays;
+ import java.util.Locale;
+ 
+@@ -406,23 +412,225 @@ public class CpuTimeInStateCollector extends CpuPowerStatsCollector {
+     protected void onUidRemoved(int uid) {
+         super.onUidRemoved(uid);
+         mUidStats.remove(uid);
++        if (mKernelCpuStatsReader != null) {
++            mKernelCpuStatsReader.onUidRemoved(uid);
++        }
+     }
+ 
+     /**
+      * Native class that retrieves CPU stats from the kernel.
++     * <p>
++     * Kernels without eBPF time-in-state tracking are read from /proc/uid_time_in_state
++     * instead, whose frequency columns are matched to scaling steps by frequency.
+      */
+     public static class KernelCpuStatsReader {
++        private static final String UID_TIME_IN_STATE_PROC_FILE = "/proc/uid_time_in_state";
++        // /proc/uid_time_in_state reports times in USER_HZ clock ticks.
++        private static final long PROC_TIME_UNIT_MS = 10;
++
++        private final CpuScalingPolicies mCpuScalingPolicies;
++        private boolean mUseProcFile;
++        private KernelCpuProcStringReader mProcReader;
++        private String mProcHeader;
++        // Scaling step of each frequency column of the proc file.
++        private int[] mScalingStepByProcColumn;
++        private long[] mProcLine;
++        // Sum of the UID increments by scaling step; it does not drop when a UID is removed.
++        private long[] mTotalTimeByStepMs;
++        // Last proc row of each UID, by scaling step.
++        private SparseArray<long[]> mUidRowTimeByStepMs = new SparseArray<>();
++        // Time by power bracket reported to the collector for each UID.
++        private final SparseArray<long[]> mUidReportedTimeByBracketMs = new SparseArray<>();
++
++        public KernelCpuStatsReader(CpuScalingPolicies cpuScalingPolicies) {
++            mCpuScalingPolicies = cpuScalingPolicies;
++        }
++
+         protected boolean isSupportedFeature() {
+-            return nativeIsSupportedFeature();
++            if (nativeIsSupportedFeature()) {
++                return true;
++            }
++            mUseProcFile = readProcRows() != null;
++            return mUseProcFile;
+         }
+ 
+         protected long readCpuStats(KernelCpuStatsCallback callback,
+                 int[] scalingStepToPowerBracketMap, long lastUpdateTimestampNanos,
+                 long[] outCpuTimeByScalingStep, long[] tempForUidStats) {
++            if (mUseProcFile) {
++                return readCpuStatsFromProcFile(callback, scalingStepToPowerBracketMap,
++                        lastUpdateTimestampNanos, outCpuTimeByScalingStep, tempForUidStats);
++            }
+             return nativeReadCpuStats(callback, scalingStepToPowerBracketMap,
+                     lastUpdateTimestampNanos, outCpuTimeByScalingStep, tempForUidStats);
+         }
+ 
++        /**
++         * Forgets the time reported for the UID, whose baseline the collector has dropped.
++         */
++        protected void onUidRemoved(int uid) {
++            mUidReportedTimeByBracketMs.remove(uid);
++        }
++
++        private long readCpuStatsFromProcFile(KernelCpuStatsCallback callback,
++                int[] scalingStepToPowerBracketMap, long lastUpdateTimestampNanos,
++                long[] outCpuTimeByScalingStep, long[] tempForUidStats) {
++            SparseArray<long[]> rows = readProcRows();
++            if (rows == null) {
++                // Leave the totals and baselines as they are and retry on the next read.
++                System.arraycopy(mTotalTimeByStepMs, 0, outCpuTimeByScalingStep, 0,
++                        mTotalTimeByStepMs.length);
++                return lastUpdateTimestampNanos;
++            }
++
++            for (int i = 0; i < rows.size(); i++) {
++                int uid = rows.keyAt(i);
++                long[] row = rows.valueAt(i);
++                long[] lastRow = mUidRowTimeByStepMs.get(uid);
++                // A UID removed and recreated between two reads goes unnoticed unless a
++                // counter is lower; the new UID is then charged only beyond the old row.
++                if (lastRow != null) {
++                    for (int step = 0; step < row.length; step++) {
++                        if (row[step] < lastRow[step]) {
++                            // The kernel removed and recreated the UID.
++                            lastRow = null;
++                            break;
++                        }
++                    }
++                }
++                long[] reported = mUidReportedTimeByBracketMs.get(uid);
++                if (reported == null) {
++                    reported = new long[tempForUidStats.length];
++                    mUidReportedTimeByBracketMs.put(uid, reported);
++                }
++                for (int step = 0; step < row.length; step++) {
++                    long delta = lastRow == null ? row[step] : row[step] - lastRow[step];
++                    mTotalTimeByStepMs[step] += delta;
++                    reported[scalingStepToPowerBracketMap[step]] += delta;
++                }
++                System.arraycopy(reported, 0, tempForUidStats, 0, reported.length);
++                callback.processUidStats(uid, tempForUidStats);
++            }
++            // A UID whose row is gone starts from zero if the kernel lists it later.
++            mUidRowTimeByStepMs = rows;
++
++            System.arraycopy(mTotalTimeByStepMs, 0, outCpuTimeByScalingStep, 0,
++                    mTotalTimeByStepMs.length);
++            return SystemClock.uptimeMillis() * NANOS_PER_MILLIS;
++        }
++
++        /**
++         * Returns the rows of the proc file by UID with times by scaling step, or null if the
++         * file cannot be read completely or its frequencies do not match the scaling steps.
++         */
++        private SparseArray<long[]> readProcRows() {
++            if (mProcReader == null) {
++                if (!new File(UID_TIME_IN_STATE_PROC_FILE).exists()) {
++                    return null;
++                }
++                mProcReader = new KernelCpuProcStringReader(UID_TIME_IN_STATE_PROC_FILE);
++            }
++            try (ProcFileIterator iter = mProcReader.open(true)) {
++                if (iter == null || !iter.hasNextLine()) {
++                    return null;
++                }
++                String header = iter.nextLine().toString();
++                if (mProcHeader == null) {
++                    if (!initProcColumns(header)) {
++                        return null;
++                    }
++                } else if (!header.equals(mProcHeader)) {
++                    Slog.w(TAG, "Header of " + UID_TIME_IN_STATE_PROC_FILE + " changed");
++                    return null;
++                }
++
++                SparseArray<long[]> rows = new SparseArray<>();
++                CharBuffer buf;
++                while ((buf = iter.nextLine()) != null) {
++                    // mProcLine has room for one extra number to catch a longer row.
++                    if (KernelCpuProcStringReader.asLongs(buf, mProcLine)
++                            != mScalingStepByProcColumn.length + 1) {
++                        Slog.w(TAG, "Invalid line in " + UID_TIME_IN_STATE_PROC_FILE + ": "
++                                + buf);
++                        return null;
++                    }
++                    long[] row = new long[mScalingStepByProcColumn.length];
++                    for (int column = 0; column < mScalingStepByProcColumn.length; column++) {
++                        row[mScalingStepByProcColumn[column]] =
++                                mProcLine[column + 1] * PROC_TIME_UNIT_MS;
++                    }
++                    rows.put((int) mProcLine[0], row);
++                }
++                return rows;
++            }
++        }
++
++        /**
++         * Maps the header "uid: freq1 freq2 ..." one to one onto the scaling steps. The columns
++         * list the frequencies of each policy in turn, so a frequency that is not a step of the
++         * current policy, or that repeats, belongs to a later policy.
++         */
++        private boolean initProcColumns(String header) {
++            String[] columns = header.trim().split(" +");
++            int stepCount = mCpuScalingPolicies.getScalingStepCount();
++            if (!columns[0].equals("uid:") || columns.length - 1 != stepCount) {
++                Slog.w(TAG, "Header of " + UID_TIME_IN_STATE_PROC_FILE
++                        + " does not match the scaling steps: " + header);
++                return false;
++            }
++
++            int[] policies = mCpuScalingPolicies.getPolicies();
++            int[] firstStepByPolicy = new int[policies.length];
++            for (int i = 1; i < policies.length; i++) {
++                firstStepByPolicy[i] = firstStepByPolicy[i - 1]
++                        + mCpuScalingPolicies.getFrequencies(policies[i - 1]).length;
++            }
++
++            int[] stepByColumn = new int[stepCount];
++            boolean[] stepMapped = new boolean[stepCount];
++            int policyIndex = 0;
++            for (int column = 0; column < stepCount; column++) {
++                int freq;
++                try {
++                    freq = Integer.parseInt(columns[column + 1]);
++                } catch (NumberFormatException e) {
++                    Slog.w(TAG, "Invalid header in " + UID_TIME_IN_STATE_PROC_FILE + ": "
++                            + header);
++                    return false;
++                }
++                int step = -1;
++                for (int i = policyIndex; i < policies.length && step < 0; i++) {
++                    int index = indexOf(mCpuScalingPolicies.getFrequencies(policies[i]), freq);
++                    if (index >= 0 && !stepMapped[firstStepByPolicy[i] + index]) {
++                        policyIndex = i;
++                        step = firstStepByPolicy[i] + index;
++                    }
++                }
++                if (step < 0) {
++                    Slog.w(TAG, "Header of " + UID_TIME_IN_STATE_PROC_FILE
++                            + " does not match the scaling steps: " + header);
++                    return false;
++                }
++                stepMapped[step] = true;
++                stepByColumn[column] = step;
++            }
++
++            mScalingStepByProcColumn = stepByColumn;
++            mProcLine = new long[stepCount + 2];
++            mTotalTimeByStepMs = new long[stepCount];
++            mProcHeader = header;
++            return true;
++        }
++
++        private static int indexOf(int[] array, int value) {
++            for (int i = 0; i < array.length; i++) {
++                if (array[i] == value) {
++                    return i;
++                }
++            }
++            return -1;
++        }
++
+         protected native boolean nativeIsSupportedFeature();
+ 
+         protected native long nativeReadCpuStats(KernelCpuStatsCallback callback,
+diff --git a/services/core/java/com/android/server/wm/ActivityTaskManagerService.java b/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
+index 68f4d6d21..acce5a706 100644
+--- a/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
++++ b/services/core/java/com/android/server/wm/ActivityTaskManagerService.java
+@@ -402,6 +402,8 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
+     @VisibleForTesting
+     final ActivityTaskManagerInternal mInternal;
+     private PowerManagerInternal mPowerManagerInternal;
++    /** Whether resuming a stopped activity starts the LAUNCH power mode. */
++    boolean mLaunchPowerModeOnResume;
+     private UsageStatsManagerInternal mUsageStatsInternal;
+ 
+     GrammaticalInflectionManagerInternal mGrammaticalManagerInternal;
+@@ -927,6 +929,8 @@ public class ActivityTaskManagerService extends IActivityTaskManager.Stub {
+             mTaskSupervisor.initPowerManagement();
+             final PowerManager pm = (PowerManager) mContext.getSystemService(Context.POWER_SERVICE);
+             mPowerManagerInternal = LocalServices.getService(PowerManagerInternal.class);
++            mLaunchPowerModeOnResume = mContext.getResources().getBoolean(
++                    com.android.internal.R.bool.config_launchPowerModeOnResume);
+             mVoiceWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "*voice*");
+             mVoiceWakeLock.setReferenceCounted(false);
+         }
+diff --git a/services/core/java/com/android/server/wm/TaskFragment.java b/services/core/java/com/android/server/wm/TaskFragment.java
+index 4444b8e1f..26d50532d 100644
+--- a/services/core/java/com/android/server/wm/TaskFragment.java
++++ b/services/core/java/com/android/server/wm/TaskFragment.java
+@@ -55,6 +55,7 @@ import static com.android.internal.protolog.WmProtoLogGroups.WM_DEBUG_STATES;
+ import static com.android.server.wm.ActivityRecord.State.PAUSED;
+ import static com.android.server.wm.ActivityRecord.State.PAUSING;
+ import static com.android.server.wm.ActivityRecord.State.RESUMED;
++import static com.android.server.wm.ActivityRecord.State.STOPPED;
+ import static com.android.server.wm.ActivityRecord.State.STOPPING;
+ import static com.android.server.wm.ActivityTaskManagerDebugConfig.DEBUG_RESULTS;
+ import static com.android.server.wm.ActivityTaskManagerDebugConfig.DEBUG_SWITCH;
+@@ -1578,6 +1579,16 @@ class TaskFragment extends WindowContainer<WindowContainer> {
+                 next.setVisibility(true);
+             }
+ 
++            // Resuming a stopped activity runs onRestart/onStart/onResume and redraws it,
++            // like a launch. The mode ends when the activity reports idle. When the
++            // activity above finishes, the visibility update has already cleared
++            // mAppStopped, but the state is still STOPPING or STOPPED here.
++            if (mAtmService.mLaunchPowerModeOnResume
++                    && (next.mAppStopped || next.isState(STOPPING, STOPPED))
++                    && !next.isKeyguardLocked()) {
++                mRootWindowContainer.startPowerModeLaunchIfNeeded(true /* forceSend */, next);
++            }
++
+             ActivityRecord lastResumedActivity =
+                     lastFocusedRootTask == null ? null
+                             : lastFocusedRootTask.getTopResumedActivity();

@@ -1,0 +1,940 @@
+diff --git a/radio/1.4/legacy/Android.bp b/radio/1.4/legacy/Android.bp
+index 8d2894e..4ce3aeb 100644
+--- a/radio/1.4/legacy/Android.bp
++++ b/radio/1.4/legacy/Android.bp
+@@ -12,6 +12,7 @@ cc_binary {
+     init_rc: ["android.hardware.radio@1.4-service.legacy.rc"],
+     srcs: [
+         "Radio.cpp",
++        "RadioConfig.cpp",
+         "RadioIndication.cpp",
+         "RadioResponse.cpp",
+         "service.cpp",
+@@ -19,7 +20,10 @@ cc_binary {
+         "hidl-utils.cpp",
+     ],
+     shared_libs: [
++        "android.hardware.radio-V1-ndk",
++        "android.hardware.radio.config-V1-ndk",
+         "libbase",
++        "libbinder_ndk",
+         "libhidlbase",
+         "libutils",
+         "android.hardware.radio@1.0",
+diff --git a/radio/1.4/legacy/Radio.cpp b/radio/1.4/legacy/Radio.cpp
+index 4af7e35..30b8b3c 100644
+--- a/radio/1.4/legacy/Radio.cpp
++++ b/radio/1.4/legacy/Radio.cpp
+@@ -55,15 +55,45 @@
+         }                                                    \
+     } while (0)
+ 
++// The framework holds a wake lock for each request until its response
++// arrives. A request that the backend cannot serve is answered here instead
++// of being dropped. A failed callback only means that the client is gone;
++// checking the status keeps libhidl from aborting on it.
++#define RESPOND(method, ...)                                           \
++    do {                                                               \
++        auto realRadioResponse = mRadioResponse->mRealRadioResponse;   \
++        if (realRadioResponse != nullptr) {                            \
++            realRadioResponse->method(__VA_ARGS__).isOk();             \
++        }                                                              \
++        return Void();                                                 \
++    } while (0)
++
+ namespace android::hardware::radio::implementation {
+ 
+-Radio::Radio(sp<V1_0::IRadio> realRadio) : mRealRadio(realRadio) {}
++static V1_0::RadioResponseInfo responseInfo(int32_t serial, V1_0::RadioError error) {
++    V1_0::RadioResponseInfo info = {};
++    info.type = V1_0::RadioResponseType::SOLICITED;
++    info.serial = serial;
++    info.error = error;
++    return info;
++}
++
++Radio::Radio(sp<V1_0::IRadio> realRadio, std::shared_ptr<RadioConfig> radioConfig)
++    : mRealRadio(realRadio), mRadioConfig(radioConfig) {
++    mRadioResponse->mRadioConfig = radioConfig;
++    mRadioIndication->mRadioConfig = radioConfig;
++}
+ 
+ // Methods from ::android::hardware::radio::V1_0::IRadio follow.
+ Return<void> Radio::setResponseFunctions(const sp<V1_0::IRadioResponse>& radioResponse,
+                                          const sp<V1_0::IRadioIndication>& radioIndication) {
+     mRadioResponse->mRealRadioResponse = V1_4::IRadioResponse::castFrom(radioResponse);
+     mRadioIndication->mRealRadioIndication = V1_4::IRadioIndication::castFrom(radioIndication);
++    // Serials of a previous client must not match the requests of this one.
++    mRadioResponse->clearEmergencyDialSerials();
++    if (mRadioConfig != nullptr) {
++        mRadioConfig->onRadioClientChanged();
++    }
+     WRAP_V1_0_CALL(setResponseFunctions, mRadioResponse, mRadioIndication);
+ }
+ 
+@@ -185,6 +215,9 @@ Return<void> Radio::setupDataCall(int32_t serial, V1_0::RadioTechnology radioTec
+ }
+ 
+ Return<void> Radio::iccIOForApp(int32_t serial, const V1_0::IccIo& iccIo) {
++    if (mRadioConfig != nullptr) {
++        mRadioConfig->onIccIoRequest(serial, iccIo);
++    }
+     WRAP_V1_0_CALL(iccIOForApp, serial, iccIo);
+ }
+ 
+@@ -619,8 +652,8 @@ Return<void> Radio::setCarrierInfoForImsiEncryption(
+         int32_t serial, const V1_1::ImsiEncryptionInfo& imsiEncryptionInfo) {
+     MAYBE_WRAP_V1_1_CALL(setCarrierInfoForImsiEncryption, serial, imsiEncryptionInfo);
+ 
+-    // TODO implement
+-    return Void();
++    RESPOND(setCarrierInfoForImsiEncryptionResponse,
++            responseInfo(serial, V1_0::RadioError::REQUEST_NOT_SUPPORTED));
+ }
+ 
+ Return<void> Radio::setSimCardPower_1_1(int32_t serial, V1_1::CardPowerState powerUp) {
+@@ -629,43 +662,46 @@ Return<void> Radio::setSimCardPower_1_1(int32_t serial, V1_1::CardPowerState pow
+     if(powerUp != V1_1::CardPowerState::POWER_UP_PASS_THROUGH)
+         WRAP_V1_0_CALL(setSimCardPower, serial, (bool) powerUp);
+ 
+-    return Void();
++    // A 1.0 backend has no pass-through power state.
++    RESPOND(setSimCardPowerResponse_1_1,
++            responseInfo(serial, V1_0::RadioError::REQUEST_NOT_SUPPORTED));
+ }
+ 
+ Return<void> Radio::startNetworkScan(int32_t serial, const V1_1::NetworkScanRequest& request) {
+     MAYBE_WRAP_V1_1_CALL(startNetworkScan, serial, request);
+ 
+-    // TODO implement
+-    return Void();
++    RESPOND(startNetworkScanResponse,
++            responseInfo(serial, V1_0::RadioError::REQUEST_NOT_SUPPORTED));
+ }
+ 
+ Return<void> Radio::stopNetworkScan(int32_t serial) {
+     MAYBE_WRAP_V1_1_CALL(stopNetworkScan, serial);
+ 
+-    // TODO implement
+-    return Void();
++    // No scan can be running, as none is ever started.
++    RESPOND(stopNetworkScanResponse, responseInfo(serial, V1_0::RadioError::NONE));
+ }
+ 
+ Return<void> Radio::startKeepalive(int32_t serial, const V1_1::KeepaliveRequest& keepalive) {
+     MAYBE_WRAP_V1_1_CALL(startKeepalive, serial, keepalive);
+ 
+-    // TODO implement
+-    return Void();
++    // A 1.0 modem has no keepalive offload slots.
++    RESPOND(startKeepaliveResponse, responseInfo(serial, V1_0::RadioError::NO_RESOURCES),
++            V1_1::KeepaliveStatus{});
+ }
+ 
+ Return<void> Radio::stopKeepalive(int32_t serial, int32_t sessionHandle) {
+     MAYBE_WRAP_V1_1_CALL(stopKeepalive, serial, sessionHandle);
+ 
+-    // TODO implement
+-    return Void();
++    // No keepalive session can exist, as none is ever started.
++    RESPOND(stopKeepaliveResponse, responseInfo(serial, V1_0::RadioError::INVALID_ARGUMENTS));
+ }
+ 
+ // Methods from ::android::hardware::radio::V1_2::IRadio follow.
+ Return<void> Radio::startNetworkScan_1_2(int32_t serial, const V1_2::NetworkScanRequest& request) {
+     MAYBE_WRAP_V1_2_CALL(startNetworkScan_1_2, serial, request);
+ 
+-    // TODO implement
+-    return Void();
++    RESPOND(startNetworkScanResponse,
++            responseInfo(serial, V1_0::RadioError::REQUEST_NOT_SUPPORTED));
+ }
+ 
+ Return<void> Radio::setIndicationFilter_1_2(
+@@ -681,8 +717,10 @@ Return<void> Radio::setSignalStrengthReportingCriteria(int32_t serial, int32_t h
+     MAYBE_WRAP_V1_2_CALL(setSignalStrengthReportingCriteria, serial, hysteresisMs, hysteresisDb,
+                          thresholdsDbm, accessNetwork);
+ 
+-    // TODO implement
+-    return Void();
++    // A 1.0 backend reports signal strength on its own schedule and cannot
++    // apply criteria.
++    RESPOND(setSignalStrengthReportingCriteriaResponse,
++            responseInfo(serial, V1_0::RadioError::INTERNAL_ERR));
+ }
+ 
+ Return<void> Radio::setLinkCapacityReportingCriteria(
+@@ -693,8 +731,9 @@ Return<void> Radio::setLinkCapacityReportingCriteria(
+                          hysteresisUlKbps, thresholdsDownlinkKbps, thresholdsUplinkKbps,
+                          accessNetwork);
+ 
+-    // TODO implement
+-    return Void();
++    // A 1.0 backend has no link capacity reporting.
++    RESPOND(setLinkCapacityReportingCriteriaResponse,
++            responseInfo(serial, V1_0::RadioError::INTERNAL_ERR));
+ }
+ 
+ Return<void> Radio::setupDataCall_1_2(int32_t serial, V1_2::AccessNetwork accessNetwork,
+@@ -706,8 +745,9 @@ Return<void> Radio::setupDataCall_1_2(int32_t serial, V1_2::AccessNetwork access
+     MAYBE_WRAP_V1_2_CALL(setupDataCall_1_2, serial, accessNetwork, dataProfileInfo, modemCognitive,
+                          roamingAllowed, isRoaming, reason, addresses, dnses);
+ 
+-    // TODO implement
+-    return Void();
++    // Clients of this 1.4 service use setupDataCall_1_4.
++    RESPOND(setupDataCallResponse, responseInfo(serial, V1_0::RadioError::REQUEST_NOT_SUPPORTED),
++            V1_0::SetupDataCallResult{});
+ }
+ 
+ Return<void> Radio::deactivateDataCall_1_2(int32_t serial, int32_t cid,
+@@ -722,22 +762,27 @@ Return<void> Radio::setSystemSelectionChannels(
+         const hidl_vec<V1_1::RadioAccessSpecifier>& specifiers) {
+     MAYBE_WRAP_V1_3_CALL(setSystemSelectionChannels, serial, specifyChannels, specifiers);
+ 
+-    // TODO implement
+-    return Void();
++    // A 1.0 backend always selects from all channels, which is what an
++    // empty request asks for; it cannot restrict them.
++    RESPOND(setSystemSelectionChannelsResponse,
++            responseInfo(serial, specifyChannels ? V1_0::RadioError::INTERNAL_ERR
++                                                 : V1_0::RadioError::NONE));
+ }
+ 
+ Return<void> Radio::enableModem(int32_t serial, bool on) {
+     MAYBE_WRAP_V1_3_CALL(enableModem, serial, on);
+ 
+-    // TODO implement
+-    return Void();
++    // The only modem stack of a 1.0 backend is always enabled and cannot be
++    // disabled.
++    RESPOND(enableModemResponse,
++            responseInfo(serial, on ? V1_0::RadioError::NONE : V1_0::RadioError::INVALID_STATE));
+ }
+ 
+ Return<void> Radio::getModemStackStatus(int32_t serial) {
+     MAYBE_WRAP_V1_3_CALL(getModemStackStatus, serial);
+ 
+-    // TODO implement
+-    return Void();
++    // See enableModem().
++    RESPOND(getModemStackStatusResponse, responseInfo(serial, V1_0::RadioError::NONE), true);
+ }
+ 
+ hidl_string getProtocolStringFromInt(const V1_4::PdpProtocolType protocol){
+@@ -809,7 +854,8 @@ Return<void> Radio::setDataProfile_1_4(int32_t serial,
+     if(legacyProfiles.size())
+         WRAP_V1_0_CALL(setDataProfile, serial, hidl_vec(legacyProfiles), mRadioResponse->mDataRoaming);
+ 
+-    return Void();
++    // A 1.0 backend keeps only persistent profiles; there is nothing to set.
++    RESPOND(setDataProfileResponse, responseInfo(serial, V1_0::RadioError::NONE));
+ }
+ 
+ Return<void> Radio::emergencyDial(int32_t serial, const V1_0::Dial& dialInfo,
+@@ -820,8 +866,17 @@ Return<void> Radio::emergencyDial(int32_t serial, const V1_0::Dial& dialInfo,
+     MAYBE_WRAP_V1_4_CALL(emergencyDial, serial, dialInfo, categories, urns, routing,
+                          hasKnownUserIntentEmergency, isTesting);
+ 
+-    // TODO implement
+-    return Void();
++    // A 1.0 dial cannot mark a call as a test, so a test must not reach the
++    // modem as a real emergency call.
++    if (isTesting) {
++        RESPOND(emergencyDialResponse, responseInfo(serial, V1_0::RadioError::INTERNAL_ERR));
++    }
++
++    // A 1.0 modem places an emergency call for an emergency number that it
++    // is asked to dial, as the framework relied on before IRadio 1.4. The
++    // dialResponse of this serial goes back as emergencyDialResponse.
++    mRadioResponse->addEmergencyDialSerial(serial);
++    WRAP_V1_0_CALL(dial, serial, dialInfo);
+ }
+ 
+ Return<void> Radio::startNetworkScan_1_4(int32_t serial, const V1_2::NetworkScanRequest& request) {
+@@ -834,8 +889,12 @@ Return<void> Radio::startNetworkScan_1_4(int32_t serial, const V1_2::NetworkScan
+     legacyRequest.specifiers = request.specifiers;
+ 
+     MAYBE_WRAP_V1_1_CALL(startNetworkScan, serial, legacyRequest);
+-    // TODO implement
+-    return Void();
++
++    // Not in the 1.4 error list, but the framework maps it to
++    // NetworkScan.ERROR_UNSUPPORTED, and Settings then falls back to
++    // getAvailableNetworks(), which the backend serves.
++    RESPOND(startNetworkScanResponse_1_4,
++            responseInfo(serial, V1_0::RadioError::REQUEST_NOT_SUPPORTED));
+ }
+ 
+ Return<void> Radio::getPreferredNetworkTypeBitmap(int32_t serial) {
+@@ -952,7 +1011,8 @@ Return<void> Radio::setAllowedCarriers_1_4(int32_t serial,
+         WRAP_V1_0_CALL(setAllowedCarriers, serial, isAllCarriersAllowed, legacyCarriers);
+     }
+ 
+-    return Void();
++    RESPOND(setAllowedCarriersResponse_1_4,
++            responseInfo(serial, V1_0::RadioError::REQUEST_NOT_SUPPORTED));
+ }
+ 
+ Return<void> Radio::getAllowedCarriers_1_4(int32_t serial) {
+diff --git a/radio/1.4/legacy/Radio.h b/radio/1.4/legacy/Radio.h
+index f79096b..56f7383 100644
+--- a/radio/1.4/legacy/Radio.h
++++ b/radio/1.4/legacy/Radio.h
+@@ -10,9 +10,12 @@
+ #include <hidl/MQDescriptor.h>
+ #include <hidl/Status.h>
+ 
++#include "RadioConfig.h"
+ #include "RadioIndication.h"
+ #include "RadioResponse.h"
+ 
++#include <memory>
++
+ namespace android::hardware::radio::implementation {
+ 
+ using ::android::sp;
+@@ -25,7 +28,8 @@ using ::android::hardware::Void;
+ 
+ struct Radio : public V1_4::IRadio {
+   public:
+-    Radio(sp<V1_0::IRadio> realRadio);
++    // radioConfig, if given, is fed with the slot traffic of this radio.
++    Radio(sp<V1_0::IRadio> realRadio, std::shared_ptr<RadioConfig> radioConfig = nullptr);
+ 
+     // Methods from ::android::hardware::radio::V1_0::IRadio follow.
+     Return<void> setResponseFunctions(const sp<V1_0::IRadioResponse>& radioResponse,
+@@ -261,6 +265,7 @@ struct Radio : public V1_4::IRadio {
+ 
+   private:
+     sp<V1_0::IRadio> mRealRadio;
++    std::shared_ptr<RadioConfig> mRadioConfig;
+     sp<RadioResponse> mRadioResponse = new RadioResponse();
+     sp<RadioIndication> mRadioIndication = new RadioIndication();
+ 
+diff --git a/radio/1.4/legacy/RadioConfig.cpp b/radio/1.4/legacy/RadioConfig.cpp
+new file mode 100644
+index 0000000..e805e74
+--- /dev/null
++++ b/radio/1.4/legacy/RadioConfig.cpp
+@@ -0,0 +1,255 @@
++/*
++ * SPDX-FileCopyrightText: 2026 eightscrow
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#define LOG_TAG "android.hardware.radio@1.4-service.legacy"
++
++#include "RadioConfig.h"
++
++#include <android-base/logging.h>
++
++namespace android::hardware::radio::implementation {
++
++namespace aidl_config = ::aidl::android::hardware::radio::config;
++namespace aidl_radio = ::aidl::android::hardware::radio;
++using ::ndk::ScopedAStatus;
++
++// EF_ICCID (3GPP TS 31.102) and the READ BINARY command (ETSI TS 102 221).
++constexpr int32_t kEfIccid = 0x2FE2;
++constexpr int32_t kCommandReadBinary = 0xB0;
++
++static aidl_radio::RadioResponseInfo responseInfo(
++        int32_t serial, aidl_radio::RadioError error = aidl_radio::RadioError::NONE) {
++    aidl_radio::RadioResponseInfo info;
++    info.type = aidl_radio::RadioResponseType::SOLICITED;
++    info.serial = serial;
++    info.error = error;
++    return info;
++}
++
++static int hexValue(char c) {
++    if (c >= '0' && c <= '9') return c - '0';
++    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
++    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
++    return -1;
++}
++
++// Decodes EF_ICCID the way the framework's IccUtils.bcdToString() decodes it
++// for the SIM records, so that both report the same digits.
++static std::string decodeIccid(const std::string& hex) {
++    if (hex.size() % 2 != 0) return "";
++
++    std::string iccid;
++    for (size_t i = 0; i < hex.size(); i += 2) {
++        int high = hexValue(hex[i]);
++        int low = hexValue(hex[i + 1]);
++        if (high < 0 || low < 0) return "";
++
++        if (low > 9) break;
++        iccid += static_cast<char>('0' + low);
++        if (high == 0xF) continue;
++        if (high > 9) break;
++        iccid += static_cast<char>('0' + high);
++    }
++
++    // ITU-T E.118 ICCIDs have at most 20 digits; reject reads too short to be one.
++    if (iccid.size() < 10 || iccid.size() > 20) return "";
++    return iccid;
++}
++
++// As IccIoResult.success() in the framework.
++static bool isIccIoSuccess(const V1_0::IccIoResult& result) {
++    return result.sw1 == 0x90 || result.sw1 == 0x91 || result.sw1 == 0x9E || result.sw1 == 0x9F;
++}
++
++ScopedAStatus RadioConfig::getHalDeviceCapabilities(int32_t serial) {
++    // A 1.0 modem supports none of the features that modemReducedFeatureSet1 excludes.
++    if (auto response = respond()) {
++        response->getHalDeviceCapabilitiesResponse(responseInfo(serial), true);
++    }
++    return ScopedAStatus::ok();
++}
++
++ScopedAStatus RadioConfig::getNumOfLiveModems(int32_t serial) {
++    if (auto response = respond()) {
++        response->getNumOfLiveModemsResponse(responseInfo(serial), 1);
++    }
++    return ScopedAStatus::ok();
++}
++
++ScopedAStatus RadioConfig::getPhoneCapability(int32_t serial) {
++    aidl_config::PhoneCapability capability;
++    capability.maxActiveData = 1;
++    capability.maxActiveInternetData = 1;
++    capability.isInternetLingeringSupported = false;
++    capability.logicalModemIds = {0};
++
++    if (auto response = respond()) {
++        response->getPhoneCapabilityResponse(responseInfo(serial), capability);
++    }
++    return ScopedAStatus::ok();
++}
++
++ScopedAStatus RadioConfig::getSimSlotsStatus(int32_t serial) {
++    aidl_radio::RadioResponseInfo info = responseInfo(serial);
++    std::vector<aidl_config::SimSlotStatus> slots;
++    {
++        std::lock_guard<std::mutex> lock(mLock);
++        if (mCardStateKnown) {
++            slots = slotStatusLocked();
++        } else {
++            // simSlotsStatusChanged follows once the card status is known.
++            info.error = aidl_radio::RadioError::RADIO_NOT_AVAILABLE;
++        }
++    }
++
++    if (auto response = respond()) {
++        response->getSimSlotsStatusResponse(info, slots);
++    }
++    return ScopedAStatus::ok();
++}
++
++ScopedAStatus RadioConfig::setNumOfLiveModems(int32_t serial, int8_t numOfLiveModems) {
++    if (auto response = respond()) {
++        response->setNumOfLiveModemsResponse(responseInfo(
++                serial, numOfLiveModems == 1 ? aidl_radio::RadioError::NONE
++                                             : aidl_radio::RadioError::INVALID_ARGUMENTS));
++    }
++    return ScopedAStatus::ok();
++}
++
++ScopedAStatus RadioConfig::setPreferredDataModem(int32_t serial, int8_t modemId) {
++    // Data always uses the only modem.
++    if (auto response = respond()) {
++        response->setPreferredDataModemResponse(responseInfo(
++                serial, modemId == 0 ? aidl_radio::RadioError::NONE
++                                     : aidl_radio::RadioError::INVALID_ARGUMENTS));
++    }
++    return ScopedAStatus::ok();
++}
++
++ScopedAStatus RadioConfig::setResponseFunctions(
++        const std::shared_ptr<aidl_config::IRadioConfigResponse>& radioConfigResponse,
++        const std::shared_ptr<aidl_config::IRadioConfigIndication>& radioConfigIndication) {
++    std::lock_guard<std::mutex> lock(mLock);
++    mResponse = radioConfigResponse;
++    mIndication = radioConfigIndication;
++    return ScopedAStatus::ok();
++}
++
++ScopedAStatus RadioConfig::setSimSlotsMapping(
++        int32_t serial, const std::vector<aidl_config::SlotPortMapping>& slotMap) {
++    // Logical slot 0 can only map to port 0 of physical slot 0.
++    bool valid = slotMap.size() == 1 && slotMap[0].physicalSlotId == 0 && slotMap[0].portId == 0;
++    if (auto response = respond()) {
++        response->setSimSlotsMappingResponse(responseInfo(
++                serial, valid ? aidl_radio::RadioError::NONE
++                              : aidl_radio::RadioError::INVALID_ARGUMENTS));
++    }
++    return ScopedAStatus::ok();
++}
++
++void RadioConfig::onIccIoRequest(int32_t serial, const V1_0::IccIo& iccIo) {
++    if (iccIo.fileId != kEfIccid || iccIo.command != kCommandReadBinary) return;
++
++    std::lock_guard<std::mutex> lock(mLock);
++    mIccidReadSerials.insert(serial);
++}
++
++void RadioConfig::onIccIoResponse(const V1_0::RadioResponseInfo& info,
++                                  const V1_0::IccIoResult& result) {
++    {
++        std::lock_guard<std::mutex> lock(mLock);
++        if (mIccidReadSerials.erase(info.serial) == 0) return;
++        if (info.error != V1_0::RadioError::NONE || !isIccIoSuccess(result)) return;
++        if (mCardState != V1_0::CardState::PRESENT) return;
++
++        std::string iccid = decodeIccid(result.simResponse);
++        if (iccid.empty()) {
++            LOG(WARNING) << "EF_ICCID does not hold an ICCID";
++            return;
++        }
++        if (iccid == mIccid) return;
++        mIccid = iccid;
++    }
++    notifySlotStatus();
++}
++
++void RadioConfig::onCardStatus(const V1_0::RadioResponseInfo& info,
++                               const V1_0::CardStatus& cardStatus) {
++    if (info.error != V1_0::RadioError::NONE) return;
++    {
++        std::lock_guard<std::mutex> lock(mLock);
++        bool changed = !mCardStateKnown || cardStatus.cardState != mCardState;
++        mCardStateKnown = true;
++        mCardState = cardStatus.cardState;
++        // A card that left takes its ICCID; the next card is read anew.
++        if (mCardState != V1_0::CardState::PRESENT && !mIccid.empty()) {
++            mIccid.clear();
++            changed = true;
++        }
++        if (!changed) return;
++    }
++    notifySlotStatus();
++}
++
++void RadioConfig::onRadioState(V1_0::RadioState radioState) {
++    if (radioState != V1_0::RadioState::UNAVAILABLE) return;
++
++    // The framework reads the card again once the radio is back.
++    std::lock_guard<std::mutex> lock(mLock);
++    mCardStateKnown = false;
++    mIccid.clear();
++    mIccidReadSerials.clear();
++}
++
++void RadioConfig::onRadioClientChanged() {
++    // Serials of a previous client must not match the requests of this one.
++    std::lock_guard<std::mutex> lock(mLock);
++    mIccidReadSerials.clear();
++}
++
++std::string RadioConfig::getIccid() {
++    std::lock_guard<std::mutex> lock(mLock);
++    return mIccid;
++}
++
++std::shared_ptr<aidl_config::IRadioConfigResponse> RadioConfig::respond() {
++    std::lock_guard<std::mutex> lock(mLock);
++    if (mResponse == nullptr) {
++        LOG(ERROR) << "IRadioConfig request before setResponseFunctions";
++    }
++    return mResponse;
++}
++
++std::vector<aidl_config::SimSlotStatus> RadioConfig::slotStatusLocked() {
++    aidl_config::SimPortInfo port;
++    port.iccId = mIccid;
++    port.logicalSlotId = 0;
++    port.portActive = true;
++
++    aidl_config::SimSlotStatus slot;
++    // V1_0::CardState and the AIDL CardStatus.STATE_* constants have the
++    // same values.
++    slot.cardState = static_cast<int32_t>(mCardState);
++    // A 1.0 card status has no ATR, and the card is no eUICC.
++    slot.atr = "";
++    slot.eid = "";
++    slot.portInfo = {port};
++    return {slot};
++}
++
++void RadioConfig::notifySlotStatus() {
++    std::shared_ptr<aidl_config::IRadioConfigIndication> indication;
++    std::vector<aidl_config::SimSlotStatus> slots;
++    {
++        std::lock_guard<std::mutex> lock(mLock);
++        if (mIndication == nullptr || !mCardStateKnown) return;
++        indication = mIndication;
++        slots = slotStatusLocked();
++    }
++    indication->simSlotsStatusChanged(aidl_radio::RadioIndicationType::UNSOLICITED, slots);
++}
++
++}  // namespace android::hardware::radio::implementation
+diff --git a/radio/1.4/legacy/RadioConfig.h b/radio/1.4/legacy/RadioConfig.h
+new file mode 100644
+index 0000000..c5fbf17
+--- /dev/null
++++ b/radio/1.4/legacy/RadioConfig.h
+@@ -0,0 +1,71 @@
++/*
++ * SPDX-FileCopyrightText: 2026 eightscrow
++ * SPDX-License-Identifier: Apache-2.0
++ */
++
++#pragma once
++
++#include <aidl/android/hardware/radio/config/BnRadioConfig.h>
++#include <android/hardware/radio/1.0/types.h>
++
++#include <memory>
++#include <mutex>
++#include <set>
++#include <string>
++#include <vector>
++
++namespace android::hardware::radio::implementation {
++
++/*
++ * AIDL IRadioConfig for a device with one SIM slot over a 1.0 backend.
++ *
++ * The framework looks for the AIDL IRadioConfig before the HIDL versions,
++ * and a 1.0 backend has no slot interface. It also takes only one client,
++ * the IRadio wrapper of this process, so this class never sends requests to
++ * it: the slot status comes from the card status and EF_ICCID reads that the
++ * framework makes through the wrapper.
++ */
++class RadioConfig : public ::aidl::android::hardware::radio::config::BnRadioConfig {
++  public:
++    ::ndk::ScopedAStatus getHalDeviceCapabilities(int32_t serial) override;
++    ::ndk::ScopedAStatus getNumOfLiveModems(int32_t serial) override;
++    ::ndk::ScopedAStatus getPhoneCapability(int32_t serial) override;
++    ::ndk::ScopedAStatus getSimSlotsStatus(int32_t serial) override;
++    ::ndk::ScopedAStatus setNumOfLiveModems(int32_t serial, int8_t numOfLiveModems) override;
++    ::ndk::ScopedAStatus setPreferredDataModem(int32_t serial, int8_t modemId) override;
++    ::ndk::ScopedAStatus setResponseFunctions(
++            const std::shared_ptr<::aidl::android::hardware::radio::config::IRadioConfigResponse>&
++                    radioConfigResponse,
++            const std::shared_ptr<::aidl::android::hardware::radio::config::IRadioConfigIndication>&
++                    radioConfigIndication) override;
++    ::ndk::ScopedAStatus setSimSlotsMapping(
++            int32_t serial,
++            const std::vector<::aidl::android::hardware::radio::config::SlotPortMapping>& slotMap)
++            override;
++
++    // Traffic of the IRadio wrapper of the slot.
++    void onIccIoRequest(int32_t serial, const V1_0::IccIo& iccIo);
++    void onIccIoResponse(const V1_0::RadioResponseInfo& info, const V1_0::IccIoResult& result);
++    void onCardStatus(const V1_0::RadioResponseInfo& info, const V1_0::CardStatus& cardStatus);
++    void onRadioState(V1_0::RadioState radioState);
++    void onRadioClientChanged();
++
++    // The ICCID read from the card, or an empty string while it is unknown.
++    std::string getIccid();
++
++  private:
++    std::shared_ptr<::aidl::android::hardware::radio::config::IRadioConfigResponse> respond();
++    std::vector<::aidl::android::hardware::radio::config::SimSlotStatus> slotStatusLocked();
++    void notifySlotStatus();
++
++    std::mutex mLock;
++    std::shared_ptr<::aidl::android::hardware::radio::config::IRadioConfigResponse> mResponse;
++    std::shared_ptr<::aidl::android::hardware::radio::config::IRadioConfigIndication> mIndication;
++    // Unknown until the first card status after the radio became available.
++    bool mCardStateKnown = false;
++    V1_0::CardState mCardState = V1_0::CardState::ABSENT;
++    std::string mIccid;
++    std::set<int32_t> mIccidReadSerials;
++};
++
++}  // namespace android::hardware::radio::implementation
+diff --git a/radio/1.4/legacy/RadioIndication.cpp b/radio/1.4/legacy/RadioIndication.cpp
+index 202b180..aeea9b0 100644
+--- a/radio/1.4/legacy/RadioIndication.cpp
++++ b/radio/1.4/legacy/RadioIndication.cpp
+@@ -6,12 +6,16 @@
+ 
+ #include "RadioIndication.h"
+ #include "Helpers.h"
++#include "RadioConfig.h"
+ 
+ namespace android::hardware::radio::implementation {
+ 
+ // Methods from ::android::hardware::radio::V1_0::IRadioIndication follow.
+ Return<void> RadioIndication::radioStateChanged(V1_0::RadioIndicationType type,
+                                                 V1_0::RadioState radioState) {
++    if (mRadioConfig != nullptr) {
++        mRadioConfig->onRadioState(radioState);
++    }
+     return mRealRadioIndication->radioStateChanged(type, radioState);
+ }
+ 
+diff --git a/radio/1.4/legacy/RadioIndication.h b/radio/1.4/legacy/RadioIndication.h
+index 41cc5e6..9277381 100644
+--- a/radio/1.4/legacy/RadioIndication.h
++++ b/radio/1.4/legacy/RadioIndication.h
+@@ -10,8 +10,12 @@
+ #include <hidl/MQDescriptor.h>
+ #include <hidl/Status.h>
+ 
++#include <memory>
++
+ namespace android::hardware::radio::implementation {
+ 
++class RadioConfig;
++
+ using ::android::sp;
+ using ::android::hardware::hidl_array;
+ using ::android::hardware::hidl_memory;
+@@ -22,6 +26,7 @@ using ::android::hardware::Void;
+ 
+ struct RadioIndication : public V1_4::IRadioIndication {
+     sp<V1_4::IRadioIndication> mRealRadioIndication;
++    std::shared_ptr<RadioConfig> mRadioConfig;
+     // Methods from ::android::hardware::radio::V1_0::IRadioIndication follow.
+     Return<void> radioStateChanged(V1_0::RadioIndicationType type,
+                                    V1_0::RadioState radioState) override;
+diff --git a/radio/1.4/legacy/RadioResponse.cpp b/radio/1.4/legacy/RadioResponse.cpp
+index 3190c9d..2fd4c71 100644
+--- a/radio/1.4/legacy/RadioResponse.cpp
++++ b/radio/1.4/legacy/RadioResponse.cpp
+@@ -6,10 +6,26 @@
+ 
+ #include "RadioResponse.h"
+ #include "Helpers.h"
++#include "RadioConfig.h"
+ #include<string>
+ 
+ namespace android::hardware::radio::implementation {
+ 
++void RadioResponse::addEmergencyDialSerial(int32_t serial) {
++    std::lock_guard<std::mutex> lock(mEmergencyDialLock);
++    mEmergencyDialSerials.insert(serial);
++}
++
++void RadioResponse::clearEmergencyDialSerials() {
++    std::lock_guard<std::mutex> lock(mEmergencyDialLock);
++    mEmergencyDialSerials.clear();
++}
++
++bool RadioResponse::takeEmergencyDialSerial(int32_t serial) {
++    std::lock_guard<std::mutex> lock(mEmergencyDialLock);
++    return mEmergencyDialSerials.erase(serial) > 0;
++}
++
+ // Methods from ::android::hardware::radio::V1_0::IRadioResponse follow.
+ Return<void> RadioResponse::getIccCardStatusResponse(const V1_0::RadioResponseInfo& info,
+                                                      const V1_0::CardStatus& cardStatus) {
+@@ -17,6 +33,14 @@ Return<void> RadioResponse::getIccCardStatusResponse(const V1_0::RadioResponseIn
+     newCS.base.base = cardStatus;
+     newCS.base.physicalSlotId = -1;
+     newCS.base.iccid = hidl_string(" ");
++    if (mRadioConfig != nullptr) {
++        mRadioConfig->onCardStatus(info, cardStatus);
++        // The ICCID that the framework read from this card, once it has.
++        std::string iccid = mRadioConfig->getIccid();
++        if (!iccid.empty()) {
++            newCS.base.iccid = iccid;
++        }
++    }
+     return mRealRadioResponse->getIccCardStatusResponse_1_4(info, newCS);
+ }
+ 
+@@ -68,6 +92,9 @@ Return<void> RadioResponse::getCurrentCallsResponse(const V1_0::RadioResponseInf
+ }
+ 
+ Return<void> RadioResponse::dialResponse(const V1_0::RadioResponseInfo& info) {
++    if (takeEmergencyDialSerial(info.serial)) {
++        return mRealRadioResponse->emergencyDialResponse(info);
++    }
+     return mRealRadioResponse->dialResponse(info);
+ }
+ 
+@@ -199,6 +226,9 @@ Return<void> RadioResponse::setupDataCallResponse(const V1_0::RadioResponseInfo&
+ 
+ Return<void> RadioResponse::iccIOForAppResponse(const V1_0::RadioResponseInfo& info,
+                                                 const V1_0::IccIoResult& iccIo) {
++    if (mRadioConfig != nullptr) {
++        mRadioConfig->onIccIoResponse(info, iccIo);
++    }
+     return mRealRadioResponse->iccIOForAppResponse(info, iccIo);
+ }
+ 
+diff --git a/radio/1.4/legacy/RadioResponse.h b/radio/1.4/legacy/RadioResponse.h
+index aecd38d..48dde5b 100644
+--- a/radio/1.4/legacy/RadioResponse.h
++++ b/radio/1.4/legacy/RadioResponse.h
+@@ -10,8 +10,14 @@
+ #include <hidl/MQDescriptor.h>
+ #include <hidl/Status.h>
+ 
++#include <memory>
++#include <mutex>
++#include <set>
++
+ namespace android::hardware::radio::implementation {
+ 
++class RadioConfig;
++
+ using ::android::sp;
+ using ::android::hardware::hidl_array;
+ using ::android::hardware::hidl_memory;
+@@ -22,6 +28,7 @@ using ::android::hardware::Void;
+ 
+ struct RadioResponse : public V1_4::IRadioResponse {
+     sp<V1_4::IRadioResponse> mRealRadioResponse;
++    std::shared_ptr<RadioConfig> mRadioConfig;
+     V1_0::RadioTechnology mRat = V1_0::RadioTechnology::UNKNOWN;
+     bool mDataRoaming = false;
+     // Methods from ::android::hardware::radio::V1_0::IRadioResponse follow.
+@@ -306,6 +313,16 @@ struct RadioResponse : public V1_4::IRadioResponse {
+             V1_4::SimLockMultiSimPolicy multiSimPolicy) override;
+     Return<void> getSignalStrengthResponse_1_4(const V1_0::RadioResponseInfo& info,
+                                                const V1_4::SignalStrength& signalStrength) override;
++
++    // Serials of emergencyDial requests sent to the backend as dial.
++    void addEmergencyDialSerial(int32_t serial);
++    void clearEmergencyDialSerials();
++
++  private:
++    bool takeEmergencyDialSerial(int32_t serial);
++
++    std::mutex mEmergencyDialLock;
++    std::set<int32_t> mEmergencyDialSerials;
+ };
+ 
+ }  // namespace android::hardware::radio::implementation
+diff --git a/radio/1.4/legacy/android.hardware.radio@1.4-service.legacy.rc b/radio/1.4/legacy/android.hardware.radio@1.4-service.legacy.rc
+index c3b2060..256642d 100644
+--- a/radio/1.4/legacy/android.hardware.radio@1.4-service.legacy.rc
++++ b/radio/1.4/legacy/android.hardware.radio@1.4-service.legacy.rc
+@@ -1,9 +1,10 @@
+ service vendor.radio-1-4-legacy /vendor/bin/hw/android.hardware.radio@1.4-service.legacy
+-    interface android.hardware.radio@1.0::IRadio default
+-    interface android.hardware.radio@1.1::IRadio default
+-    interface android.hardware.radio@1.2::IRadio default
+-    interface android.hardware.radio@1.3::IRadio default
+-    interface android.hardware.radio@1.4::IRadio default
++    interface android.hardware.radio@1.0::IRadio slot1
++    interface android.hardware.radio@1.1::IRadio slot1
++    interface android.hardware.radio@1.2::IRadio slot1
++    interface android.hardware.radio@1.3::IRadio slot1
++    interface android.hardware.radio@1.4::IRadio slot1
++    interface aidl android.hardware.radio.config.IRadioConfig/default
+     class hal
+     user system
+     group system
+diff --git a/radio/1.4/legacy/service.cpp b/radio/1.4/legacy/service.cpp
+index 460abbd..86d6c3b 100644
+--- a/radio/1.4/legacy/service.cpp
++++ b/radio/1.4/legacy/service.cpp
+@@ -7,20 +7,30 @@
+ #define LOG_TAG "android.hardware.radio@1.4-service.legacy"
+ 
+ #include <android-base/logging.h>
++#include <android/binder_manager.h>
++#include <android/binder_process.h>
++#include <android/hidl/manager/1.0/IServiceManager.h>
+ #include <hidl/HidlTransportSupport.h>
++#include <hidl/ServiceManagement.h>
+ 
+ #include "Radio.h"
++#include "RadioConfig.h"
+ #include "hidl-utils.h"
+ 
+ #include <map>
++#include <memory>
++#include <string>
+ 
+ using namespace android::hardware::radio;
+ using namespace android::hardware::hidl_utils;
+ 
+ using android::hardware::configureRpcThreadpool;
++using android::hardware::defaultServiceManager;
+ using android::hardware::joinRpcThreadpool;
++using android::hidl::manager::V1_0::IServiceManager;
+ 
+ using android::hardware::radio::implementation::Radio;
++using android::hardware::radio::implementation::RadioConfig;
+ 
+ using android::OK;
+ using android::sp;
+@@ -28,12 +38,40 @@ using android::status_t;
+ 
+ #define MAX_SLOT_ID 4
+ 
++// The registration of this service as slotN covers every IRadio version, so
++// it replaces a 1.0 backend registered as slotN, and this service could not
++// find the backend after a restart of its own. A backend that the
++// device declares as slotN-backend keeps its own registration.
++static std::string getBackendInstance(int slotId) {
++    std::string slot = "slot" + std::to_string(slotId);
++    std::string backend = slot + "-backend";
++
++    auto manager = defaultServiceManager();
++    if (manager != nullptr) {
++        auto transport = manager->getTransport(V1_0::IRadio::descriptor, backend);
++        if (transport.isOk() && static_cast<IServiceManager::Transport>(transport) ==
++                                        IServiceManager::Transport::HWBINDER) {
++            return backend;
++        }
++    }
++
++    return slot;
++}
++
+ int main() {
+     // Note: Starts from slot 1
+     std::map<int, sp<V1_4::IRadio>> slotIdToRadio;
+ 
++    // A single-slot device may declare AIDL IRadioConfig, which is then
++    // served here from the traffic of slot 1 (see RadioConfig.h).
++    const std::string radioConfigInstance = std::string(RadioConfig::descriptor) + "/default";
++    std::shared_ptr<RadioConfig> radioConfig;
++    if (AServiceManager_isDeclared(radioConfigInstance.c_str())) {
++        radioConfig = ndk::SharedRefBase::make<RadioConfig>();
++    }
++
+     for (int slotId = 1; slotId <= MAX_SLOT_ID; slotId++) {
+-        sp<V1_0::IRadio> realRadio = V1_0::IRadio::getService("slot" + std::to_string(slotId));
++        sp<V1_0::IRadio> realRadio = V1_0::IRadio::getService(getBackendInstance(slotId));
+         if (realRadio == nullptr) {
+             LOG(INFO) << "Cannot get radio service for slot " << slotId;
+ 
+@@ -45,10 +83,15 @@ int main() {
+             break;
+         }
+ 
+-        slotIdToRadio[slotId] = new Radio(realRadio);
++        slotIdToRadio[slotId] = new Radio(realRadio, slotId == 1 ? radioConfig : nullptr);
+         linkDeathToDeath(realRadio);
+     }
+ 
++    if (radioConfig != nullptr && slotIdToRadio.size() > 1) {
++        LOG(ERROR) << "IRadioConfig is only served for a single slot.";
++        return 1;
++    }
++
+     configureRpcThreadpool(1, true);
+ 
+     for (auto const& [slotId, radio] : slotIdToRadio) {
+@@ -59,6 +102,17 @@ int main() {
+         }
+     }
+ 
++    if (radioConfig != nullptr) {
++        ABinderProcess_setThreadPoolMaxThreadCount(0);
++        ABinderProcess_startThreadPool();
++        binder_status_t status = AServiceManager_addService(radioConfig->asBinder().get(),
++                                                            radioConfigInstance.c_str());
++        if (status != STATUS_OK) {
++            LOG(ERROR) << "Cannot register RadioConfig HAL service.";
++            return 1;
++        }
++    }
++
+     LOG(INFO) << "Radio HAL service ready.";
+ 
+     joinRpcThreadpool();
