@@ -23,3 +23,5 @@ After flashing the rebuilt ROM, verify `adb shell getenforce` reports `Permissiv
 The patch installer accepts already-applied patches and stops on conflicts. RBE uses the patched BuildBuddy reclient, 900 remote jobs, and remote execution with local fallback, matching the Blossom environment. Build logs redact exported values. Remote execution can upload build inputs to the configured BuildBuddy service.
 
 The dispatcher installs the maintainer-pinned ARM GCC 4.9 toolchain (`111258a10e017f067b27e6cfcea7619d753f3309`) when missing, without changing the manifest or replacing an existing checkout.
+
+For the December 29 log fixes, patch list, regression results, and remaining build/device validation, see [patch status](CHAGALLLTE-PATCH-STATUS.md).

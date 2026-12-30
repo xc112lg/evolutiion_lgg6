@@ -1,0 +1,38 @@
+diff --git a/libhwc/ExynosHWC.cpp b/libhwc/ExynosHWC.cpp
+--- a/libhwc/ExynosHWC.cpp
++++ b/libhwc/ExynosHWC.cpp
+@@ -561,7 +561,8 @@ void handle_tui_uevent(struct exynos5_hwc_composer_device_1_t *pdev __unused,
+ 
+ void handle_vsync_event(struct exynos5_hwc_composer_device_1_t *pdev)
+ {
+-    if (!pdev->procs)
++    const hwc_procs_t* procs = pdev->procs;
++    if (!procs || !procs->vsync)
+         return;
+ 
+     int err = lseek(pdev->vsync_fd, 0, SEEK_SET);
+@@ -571,17 +572,18 @@ void handle_vsync_event(struct exynos5_hwc_composer_device_1_t *pdev)
+     }
+ 
+     char buf[4096];
+-    err = read(pdev->vsync_fd, buf, sizeof(buf));
+-    if (err < 0) {
++    err = read(pdev->vsync_fd, buf, sizeof(buf) - 1);
++    if (err <= 0) {
+         ALOGE("error reading vsync timestamp: %s", strerror(errno));
+         return;
+     }
+-    buf[sizeof(buf) - 1] = '\0';
++    buf[err] = 0;
+ 
+     errno = 0;
+-    uint64_t timestamp = strtoull(buf, NULL, 0);
+-    if (!errno)
+-        pdev->procs->vsync(pdev->procs, 0, timestamp);
++    char* end = NULL;
++    uint64_t timestamp = strtoull(buf, &end, 0);
++    if (!errno && end != buf)
++        procs->vsync(procs, 0, timestamp);
+ }
+ 
+ void *hwc_update_stat_thread(void *data)

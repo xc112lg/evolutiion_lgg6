@@ -1,0 +1,176 @@
+[
+  {
+    "project": "device/samsung_slsi/sepolicy",
+    "patch": "samsung-sepolicy.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "device/samsung/chagalllte",
+    "patch": "chagalllte-vanilla.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "device/samsung/chagalllte",
+    "patch": "chagalllte-patch-docs.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "device/samsung/chagalllte",
+    "patch": "chagalllte-first-boot.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "device/samsung/chagalllte",
+    "patch": "chagalllte-mobicore-label.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "device/samsung/universal5420-common",
+    "patch": "universal5420-common.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "packages/apps/FaceUnlock",
+    "patch": "faceunlock-arm64.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "hardware/samsung_slsi/exynos",
+    "patch": "exynos-hal.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "hardware/samsung_slsi/exynos",
+    "patch": "exynos-header-path.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "hardware/samsung_slsi/exynos",
+    "patch": "exynos-compile-api.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "hardware/samsung_slsi/exynos",
+    "patch": "exynos-mpp-thread-ref.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "hardware/samsung_slsi/exynos",
+    "patch": "exynos-vsync-validation.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "hardware/samsung_slsi/exynos5420",
+    "patch": "exynos5420-hal.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "hardware/samsung_slsi/openmax",
+    "patch": "openmax-hal.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "packages/modules/Connectivity",
+    "patch": "legacy-networking.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "packages/modules/Connectivity",
+    "patch": "connectivity-boot-log-timestamps.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "packages/modules/DnsResolver",
+    "patch": "legacy-dns.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "system/netd",
+    "patch": "legacy-netd.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "system/core",
+    "patch": "tombstoned-otmpfile.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "frameworks/av",
+    "patch": "codec2-ion-properties.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "frameworks/av",
+    "patch": "codec2-ion-buffer-lifetime.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "frameworks/av",
+    "patch": "codec2-legacy-ion-cleanup.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "frameworks/av",
+    "patch": "audio-hal-fallback.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "system/memory/libion",
+    "patch": "legacy-ion-cleanup.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "art",
+    "patch": "art-memfd-backport.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "external/perfetto",
+    "patch": "perfetto-memfd-probe.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "bootable/deprecated-ota",
+    "patch": "updater-wipeonfork.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "build/soong",
+    "patch": "build-display-id.patch",
+    "state": "applied",
+    "pass": true
+  },
+  {
+    "project": "build/make",
+    "patch": "rbe-wrapper.patch",
+    "state": "applied",
+    "pass": true
+  }
+]

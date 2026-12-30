@@ -925,11 +925,11 @@ apply_chagalllte_build_fixes() (
             curl -fsSL "https://raw.githubusercontent.com/xc112lg/evolutiion_lgg6/main/patches/chagalllte-build/$name" \
                 -o "$file" || return 1
         fi
-        if git -C "$tree" apply --check "$file" >/dev/null 2>&1; then
+        if git -C "$tree" apply --reverse --check "$file" >/dev/null 2>&1; then
+            echo "Build fix already present: $name"
+        elif git -C "$tree" apply --check "$file" >/dev/null 2>&1; then
             git -C "$tree" apply "$file" || return 1
             echo "Applied build fix: $name"
-        elif git -C "$tree" apply --reverse --check "$file" >/dev/null 2>&1; then
-            echo "Build fix already present: $name"
         else
             echo "Build fix conflicts with $tree: $name; preserve and review local changes." >&2
             return 1
@@ -939,12 +939,14 @@ device/samsung_slsi/sepolicy samsung-sepolicy.patch
 device/samsung/chagalllte chagalllte-vanilla.patch
 device/samsung/chagalllte chagalllte-patch-docs.patch
 device/samsung/chagalllte chagalllte-first-boot.patch
+device/samsung/chagalllte chagalllte-mobicore-label.patch
 device/samsung/universal5420-common universal5420-common.patch
 packages/apps/FaceUnlock faceunlock-arm64.patch
 hardware/samsung_slsi/exynos exynos-hal.patch
 hardware/samsung_slsi/exynos exynos-header-path.patch
 hardware/samsung_slsi/exynos exynos-compile-api.patch
 hardware/samsung_slsi/exynos exynos-mpp-thread-ref.patch
+hardware/samsung_slsi/exynos exynos-vsync-validation.patch
 hardware/samsung_slsi/exynos5420 exynos5420-hal.patch
 hardware/samsung_slsi/openmax openmax-hal.patch
 packages/modules/Connectivity legacy-networking.patch
@@ -952,6 +954,11 @@ packages/modules/Connectivity connectivity-boot-log-timestamps.patch
 packages/modules/DnsResolver legacy-dns.patch
 system/netd legacy-netd.patch
 system/core tombstoned-otmpfile.patch
+frameworks/av codec2-ion-properties.patch
+frameworks/av codec2-ion-buffer-lifetime.patch
+frameworks/av codec2-legacy-ion-cleanup.patch
+frameworks/av audio-hal-fallback.patch
+system/memory/libion legacy-ion-cleanup.patch
 art art-memfd-backport.patch
 external/perfetto perfetto-memfd-probe.patch
 bootable/deprecated-ota updater-wipeonfork.patch

@@ -1,0 +1,10 @@
+diff --git a/sepolicy/vendor/file_contexts b/sepolicy/vendor/file_contexts
+--- a/sepolicy/vendor/file_contexts
++++ b/sepolicy/vendor/file_contexts
+@@ -1,3 +1,6 @@
++# Legacy MobiCore daemon uses the existing TEE domain and its init transition.
++/(vendor|system/vendor)/bin/mcDriverDaemon    u:object_r:tee_exec:s0
++
+ # Power HAL
+ /sys/devices/platform/mali\.0/dvfs_min_lock    u:object_r:sysfs_gpu:s0
+ /sys/power/cpufreq_min_limit                   u:object_r:sysfs_power_writable:s0

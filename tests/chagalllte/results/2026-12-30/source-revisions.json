@@ -1,0 +1,20 @@
+{
+  "art": "2dff036e7261bb5c43e001a148f129f6f219f41f",
+  "bootable/deprecated-ota": "a60893a68b92701ff76b366c44910915c5f1fed4",
+  "build/make": "7e64a10addedeafe99bb2d7563fdcd042c485243",
+  "build/soong": "cf0680ac71beca69d626f1e197ee419b1abbc461",
+  "device/samsung/chagalllte": "0fe38c3fa2e42a5f55129af6c04449309c556528",
+  "device/samsung/universal5420-common": "0eb778adf98d9f860c38dfca32e4b3deca9edc21",
+  "device/samsung_slsi/sepolicy": "9968b62f8f76c22143a8fc7491440aa11c32e6f4",
+  "external/perfetto": "ece66975738007dd0978b911d8a2077e49b8f31e",
+  "frameworks/av": "99af06f1d165bcafe24b4f24de9c72abe0a06c25",
+  "hardware/samsung_slsi/exynos": "68b6c0f455aa865795bb3b111fb5839aa05d4bbb",
+  "hardware/samsung_slsi/exynos5420": "3058e274d99531967f68eaa1f2569616db518e3e",
+  "hardware/samsung_slsi/openmax": "b892486ae1af02c321fdb76dec38715f53f06905",
+  "packages/apps/FaceUnlock": "912192e3d3e6f2b5dcad563965e033e1c9f3617c",
+  "packages/modules/Connectivity": "67ba40de1bf03a714c6cf0afc1d5c8e244ad6ed9",
+  "packages/modules/DnsResolver": "0aeaf9d222ec761b9e0443a01c7a06590b9d1b4f",
+  "system/core": "0fdeb7fa0751da34ba766671bb653d99c282bc65",
+  "system/memory/libion": "abd899da1a42064c66067bc84f427bf27edd81f9",
+  "system/netd": "fb7e47052620fd1139522e2b3d1343c8680f7c0f"
+}

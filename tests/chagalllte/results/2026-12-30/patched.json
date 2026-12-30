@@ -1,0 +1,266 @@
+[
+  {
+    "suite": "codec2_libion",
+    "case": "probe_log",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "probe_retry",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "ioctl_errno",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "map_failure",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "map_success",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "invalid_output",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "platform_libion",
+    "case": "probe_log",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "platform_libion",
+    "case": "probe_retry",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "platform_libion",
+    "case": "ioctl_errno",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "platform_libion",
+    "case": "map_failure",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "platform_libion",
+    "case": "map_success",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "platform_libion",
+    "case": "invalid_output",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "ion_usage_platform",
+    "case": "configured",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "ion_usage_platform",
+    "case": "default",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "ion_usage_apex",
+    "case": "configured",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "ion_usage_apex",
+    "case": "default",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "opaque_handle",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "invalid_range",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "overflow",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "failed_allocation",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "shared_fd",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "concurrent_maps",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "audio_factory",
+    "case": "newest",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "audio_factory",
+    "case": "null_factory_fallback",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "audio_factory",
+    "case": "missing_library_fallback",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "audio_factory",
+    "case": "shared_version",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "audio_factory",
+    "case": "all_unavailable",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "audio_factory",
+    "case": "all_null",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "vsync",
+    "case": "valid",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "vsync",
+    "case": "null_callback",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "vsync",
+    "case": "null_procs",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "vsync",
+    "case": "invalid_timestamp",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "vsync",
+    "case": "empty",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  }
+]

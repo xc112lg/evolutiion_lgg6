@@ -1,0 +1,258 @@
+[
+  {
+    "suite": "codec2_libion",
+    "case": "probe_log",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 63: logs == 0"
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "probe_retry",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 67: ion_is_legacy(3) == 0"
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "ioctl_errno",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 69: ion_free(3, 123) == -EINVAL"
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "map_failure",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 76: closes == 1"
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "map_success",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_libion",
+    "case": "invalid_output",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "platform_libion",
+    "case": "probe_log",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 63: logs == 0"
+  },
+  {
+    "suite": "platform_libion",
+    "case": "probe_retry",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 67: ion_is_legacy(3) == 0"
+  },
+  {
+    "suite": "platform_libion",
+    "case": "ioctl_errno",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 69: ion_free(3, 123) == -EINVAL"
+  },
+  {
+    "suite": "platform_libion",
+    "case": "map_failure",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 76: closes == 1"
+  },
+  {
+    "suite": "platform_libion",
+    "case": "map_success",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "platform_libion",
+    "case": "invalid_output",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "ion_usage_platform",
+    "case": "configured",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "ION usage properties ignored"
+  },
+  {
+    "suite": "ion_usage_platform",
+    "case": "default",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "ion_usage_apex",
+    "case": "configured",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "ion_usage_apex",
+    "case": "default",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "opaque_handle",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 288: frees==1"
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "invalid_range",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 294: allocation.map(8192,1,usage,nullptr,&ptr)==C2_BAD_VALUE"
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "overflow",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "failed_allocation",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 306: allocation.map(0,4096,usage,nullptr,&ptr)==allocation.status()"
+  },
+  {
+    "suite": "codec2_ion",
+    "case": "shared_fd",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 315: ioctls==0"
+  },
+  {
+    "suite": "audio_factory",
+    "case": "newest",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "audio_factory",
+    "case": "null_factory_fallback",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 128: createPreferredImpl(true)==reinterpret_cast<void *>(71)"
+  },
+  {
+    "suite": "audio_factory",
+    "case": "missing_library_fallback",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 132: createPreferredImpl(true)==reinterpret_cast<void *>(70)"
+  },
+  {
+    "suite": "audio_factory",
+    "case": "shared_version",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 136: createPreferredImpl(true)==reinterpret_cast<void *>(70)"
+  },
+  {
+    "suite": "audio_factory",
+    "case": "all_unavailable",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "audio_factory",
+    "case": "all_null",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 143: createPreferredImpl(false)==nullptr && closes==4"
+  },
+  {
+    "suite": "vsync",
+    "case": "valid",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "vsync",
+    "case": "null_callback",
+    "expected_failure": true,
+    "exit_code": -11,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "vsync",
+    "case": "null_procs",
+    "expected_failure": false,
+    "exit_code": 0,
+    "pass": true,
+    "stderr": ""
+  },
+  {
+    "suite": "vsync",
+    "case": "invalid_timestamp",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 57: callbacks==0"
+  },
+  {
+    "suite": "vsync",
+    "case": "empty",
+    "expected_failure": true,
+    "exit_code": 1,
+    "pass": true,
+    "stderr": "FAIL line 57: callbacks==0"
+  }
+]

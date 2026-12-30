@@ -1,0 +1,54 @@
+diff --git a/ion_legacy.c b/ion_legacy.c
+index 5ae34ad..691c3f3 100644
+--- a/ion_legacy.c
++++ b/ion_legacy.c
+@@ -48,8 +48,14 @@ int ion_is_legacy(int fd) {
+           * Check for FREE IOCTL here; it is available only in the old
+           * kernels, not the new ones.
+           */
+-        int err = ion_free(fd, (ion_user_handle_t)0);
+-        version = (err == -ENOTTY) ? ION_VERSION_MODERN : ION_VERSION_LEGACY;
++        struct ion_handle_data data = { .handle = 0 };
++        int ret = ioctl(fd, ION_IOC_FREE, &data);
++        int saved_errno = errno;
++        // EINVAL for the deliberately invalid handle identifies the legacy ABI.
++        // Do not report that expected probe as a failed buffer release, or cache
++        // errors such as EBADF/EACCES as a successful ABI detection.
++        if (ret < 0 && saved_errno != EINVAL && saved_errno != ENOTTY) return 1;
++        version = (ret < 0 && saved_errno == ENOTTY) ? ION_VERSION_MODERN : ION_VERSION_LEGACY;
+         atomic_store_explicit(&g_ion_version, version, memory_order_release);
+     }
+     return version == ION_VERSION_LEGACY;
+@@ -71,15 +77,16 @@ int ion_close(int fd) {
+ static int ion_ioctl(int fd, int req, void* arg) {
+     int ret = ioctl(fd, req, arg);
+     if (ret < 0) {
++        const int saved_errno = errno;
+ 	/*
+ 	 * To avoid confusion, do not print an error log if the error came from
+ 	 * issuing an unimplemented IOCTL. Various versions of ION do not
+ 	 * support several IOCTLs and they are issued to check which ION version
+ 	 * the device supports.
+ 	 */
+-	if (errno != ENOTTY)
+-		ALOGE("ioctl %x failed with code %d: %s", req, ret, strerror(errno));
+-        return -errno;
++	if (saved_errno != ENOTTY)
++		ALOGE("ioctl %x failed with code %d: %s", req, ret, strerror(saved_errno));
++        return -saved_errno;
+     }
+     return ret;
+ }
+@@ -137,8 +144,10 @@ int ion_map(int fd, ion_user_handle_t handle, size_t length, int prot, int flags
+     }
+     tmp_ptr = mmap(NULL, length, prot, flags, data.fd, offset);
+     if (tmp_ptr == MAP_FAILED) {
+-        ALOGE("mmap failed: %s", strerror(errno));
+-        return -errno;
++        const int saved_errno = errno;
++        close(data.fd);
++        ALOGE("mmap failed: %s", strerror(saved_errno));
++        return -saved_errno;
+     }
+     *map_fd = data.fd;
+     *ptr = tmp_ptr;
