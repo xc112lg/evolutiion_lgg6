@@ -1,0 +1,20 @@
+diff --git a/camera/Android.mk b/camera/Android.mk
+index 8537c29..d70753f 100644
+--- a/camera/Android.mk
++++ b/camera/Android.mk
+@@ -28,7 +28,6 @@ LOCAL_SHARED_LIBRARIES := libutils liblog
+ include $(BUILD_SHARED_LIBRARY)
+ 
+ # Redirect dependencies on copies to preserve the stock inputs.
+-ifeq ($(CHAGALL_CAMERA_COMPAT_BLOBS),true)
+ CHAGALL_CAMERA_PATCHED_DIR := $(TARGET_OUT_INTERMEDIATES)/CHAGALL_CAMERA_BLOBS
+ CHAGALL_CAMERA_PATCHELF := prebuilts/extract-tools/linux-x86/bin/patchelf-0_18
+ CHAGALL_VENDOR_CAM_SRC := vendor/samsung/universal5420-common/proprietary/vendor/lib/libexynoscamera.so
+@@ -79,7 +78,6 @@ LOCAL_CHECK_ELF_FILES := false
+ LOCAL_PREBUILT_MODULE_FILE := $(CHAGALL_CAMERA_PATCHED_DIR)/libexynoscamera.so
+ LOCAL_REQUIRED_MODULES := libchagall_camera_compat libhwjpeg libvdis
+ include $(BUILD_PREBUILT)
+-endif
+ 
+ include $(CLEAR_VARS)
+ LOCAL_MODULE := camera.exynos5

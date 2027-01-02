@@ -1,5 +1,5 @@
 diff --git a/universal5420-common-vendor.mk b/universal5420-common-vendor.mk
-index bb08e8a..531aa6a 100644
+index bb08e8a..702baa2 100644
 --- a/universal5420-common-vendor.mk
 +++ b/universal5420-common-vendor.mk
 @@ -11,8 +11,6 @@ PRODUCT_COPY_FILES += \
@@ -16,7 +16,7 @@ index bb08e8a..531aa6a 100644
      vendor/samsung/universal5420-common/proprietary/vendor/lib/libwvhidl.so:$(TARGET_COPY_OUT_VENDOR)/lib/libwvhidl.so \
      vendor/samsung/universal5420-common/proprietary/vendor/lib/mediadrm/libwvdrmengine.so:$(TARGET_COPY_OUT_VENDOR)/lib/mediadrm/libwvdrmengine.so
 +
-+ifneq ($(CHAGALL_CAMERA_COMPAT_BLOBS),true)
++ifeq ($(filter %_chagalllte,$(TARGET_PRODUCT)),)
 +PRODUCT_COPY_FILES += \
 +    vendor/samsung/universal5420-common/proprietary/vendor/lib/libexynoscamera.so:$(TARGET_COPY_OUT_VENDOR)/lib/libexynoscamera.so \
 +    vendor/samsung/universal5420-common/proprietary/vendor/lib/libvdis.so:$(TARGET_COPY_OUT_VENDOR)/lib/libvdis.so

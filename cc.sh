@@ -919,10 +919,13 @@ apply_chagalllte_build_fixes() (
     work=$(mktemp -d) || return 1
     trap 'rm -rf -- "$work"' EXIT
     while read -r tree name; do
+        if [[ "$tree" == packages/apps/crDroidSettings && "$ROM_TARGET" != crdroid ]]; then
+            continue
+        fi
         file="$script_dir/patches/chagalllte-build/$name"
         if [ ! -f "$file" ]; then
             file="$work/$name"
-            curl -fsSL "https://raw.githubusercontent.com/xc112lg/evolutiion_lgg6/main/patches/chagalllte-build/$name" \
+            curl -fsSL "https://raw.githubusercontent.com/xc112lg/evolutiion_lgg6/chagalllte-log-fixes/patches/chagalllte-build/$name" \
                 -o "$file" || return 1
         fi
         if git -C "$tree" apply --reverse --check "$file" >/dev/null 2>&1; then
@@ -977,6 +980,10 @@ hardware/samsung_slsi/exynos hardware_samsung_slsi_exynos-chagalllte.patch
 packages/apps/Launcher3 packages_apps_Launcher3-chagalllte.patch
 vendor/samsung/universal5420-common vendor_samsung_universal5420-common-chagalllte.patch
 build/make build_make-chagalllte.patch
+kernel/samsung/exynos5420 tc300k-suspend.patch
+packages/apps/crDroidSettings crdroid-optional-activities.patch
+packages/apps/WallpaperPicker2 chagalllte-preview-size.patch
+device/samsung/chagalllte chagalllte-camera-link.patch
 CHAGALLLTE_BUILD_FIXES
 )
 

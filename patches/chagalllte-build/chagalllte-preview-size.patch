@@ -1,0 +1,29 @@
+diff --git a/src/com/android/wallpaper/picker/customization/ui/CustomizationPickerFragment.kt b/src/com/android/wallpaper/picker/customization/ui/CustomizationPickerFragment.kt
+index 5a28354..67e74b7 100644
+--- a/src/com/android/wallpaper/picker/customization/ui/CustomizationPickerFragment.kt
++++ b/src/com/android/wallpaper/picker/customization/ui/CustomizationPickerFragment.kt
+@@ -640,8 +640,15 @@ class CustomizationPickerFragment :
+             resources.getDimensionPixelSize(
+                 R.dimen.customization_picker_max_preview_expanded_height
+             )
++        // Limit the area resized during scroll on high-resolution legacy tablets.
++        val previewLimit =
++            if (android.os.Build.DEVICE == "chagalllte") {
++                (320 * resources.displayMetrics.density).toInt()
++            } else {
++                maxExpandedPreviewHeight
++            }
+         val minExpandedPagerHeight = minExpandedPreviewHeight + previewLabelHeight
+-        val maxExpandedPagerHeight = maxExpandedPreviewHeight + previewLabelHeight
++        val maxExpandedPagerHeight = minOf(maxExpandedPreviewHeight, previewLimit) + previewLabelHeight
+ 
+         val isHeaderCollapsed = pickerMotionContainer.currentState == R.id.collapsed_header_primary
+         val wallpaperEntryCollapseDistant =
+@@ -653,6 +660,7 @@ class CustomizationPickerFragment :
+                     (optionContainerHeight -
+                         (packThemeSuggestedChip?.height ?: 0) -
+                         (if (isHeaderCollapsed) 0 else wallpaperEntryCollapseDistant)))
++                .coerceAtMost(maxExpandedPagerHeight)
+                 .coerceAtLeast(minCollapsedPagerHeight)
+         pickerMotionContainer
+             .getConstraintSet(R.id.collapsed_header_primary)
